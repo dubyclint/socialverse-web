@@ -23,6 +23,7 @@ export default defineEventHandler(async (event) => {
   const path = event.path || ''
   if (!path.startsWith('/api/')) return
   if (publicApiPrefixes.some(p => path.startsWith(p))) return
+  if (getRequestURL(event).pathname === '/api/announcements/current') return
 
   let mfaPending = false
   try {

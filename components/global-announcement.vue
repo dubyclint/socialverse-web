@@ -26,7 +26,7 @@ let timer: ReturnType<typeof setInterval> | null = null
 
 const load = async () => {
   try {
-    item.value = (await $fetch<{ announcement: Announcement | null }>('/api/announcements/current', { query: { t: Math.floor(Date.now() / 60_000) } })).announcement
+    item.value = (await $fetch<{ announcement: Announcement | null }>('/api/announcements/current')).announcement
   } catch {
     // keep the last known announcement on transient errors
   }

@@ -18,8 +18,8 @@ export default defineNitroPlugin(async () => {
   if (import.meta.prerender) return
 
   const config = useRuntimeConfig()
-  const url = config.upstashRedisRestUrl
-  const token = config.upstashRedisRestToken
+  const url = process.env.UPSTASH_REDIS_REST_URL || config.upstashRedisRestUrl
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || config.upstashRedisRestToken
   if (!url || !token) return
 
   const storage = useStorage() as unknown as MountableStorage

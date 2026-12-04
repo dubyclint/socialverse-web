@@ -74,10 +74,12 @@ export default defineNuxtConfig({
 
   routeRules: {
     '/_nuxt/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
+    '/_nuxt/builds/latest.json': { headers: { 'Cache-Control': 'no-cache' } },
     '/favicon.ico': { headers: { 'Cache-Control': 'public, max-age=86400' } },
     '/manifest.json': { headers: { 'Cache-Control': 'public, max-age=3600' } },
     '/offline.html': { headers: { 'Cache-Control': 'public, max-age=3600' } },
-    '/sw.js': { headers: { 'Cache-Control': 'public, max-age=3600' } },
+    '/sw.js': { headers: { 'Cache-Control': 'no-cache' } },
+    '/register-sw.js': { headers: { 'Cache-Control': 'no-cache' } },
     '/admin/**': { ssr: false },
     '/api/**': { cache: false },
     '/**': {
