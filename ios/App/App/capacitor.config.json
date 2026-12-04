@@ -9,11 +9,17 @@
 		"contentInset": "always"
 	},
 	"server": {
-		"androidScheme": "https",
-		"iosScheme": "https",
-		"hostname": "viorp.com"
+		"androidScheme": "http",
+		"iosScheme": "capacitor",
+		"hostname": "localhost"
 	},
 	"plugins": {
+		"CapacitorUpdater": {
+			"autoUpdate": false,
+			"defaultChannel": "production",
+			"autoDeleteFailed": true,
+			"resetWhenUpdate": true
+		},
 		"SplashScreen": {
 			"launchAutoHide": true,
 			"backgroundColor": "#0A0F1E",
@@ -32,6 +38,7 @@
 		"PreferencesPlugin",
 		"PushNotificationsPlugin",
 		"SplashScreenPlugin",
-		"StatusBarPlugin"
+		"StatusBarPlugin",
+		"CapacitorUpdaterPlugin"
 	]
 }

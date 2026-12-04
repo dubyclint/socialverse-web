@@ -44,6 +44,7 @@ export default defineNuxtConfig({
   ],
 
   supabase: {
+    useSsrCookies: !isCapacitorBuild,
     url: process.env.SUPABASE_URL || process.env.NUXT_PUBLIC_SUPABASE_URL,
     key: process.env.SUPABASE_ANON_KEY || process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY,
     redirect: true,
@@ -125,8 +126,8 @@ export default defineNuxtConfig({
       dmcaAgentName: process.env.NUXT_PUBLIC_DMCA_AGENT_NAME || '',
       dmcaAgentAddress: process.env.NUXT_PUBLIC_DMCA_AGENT_ADDRESS || '',
       dmcaAgentEmail: process.env.NUXT_PUBLIC_DMCA_AGENT_EMAIL || 'copyright@viorp.com',
-      apiUrl: process.env.NUXT_PUBLIC_API_URL,
-      socketUrl: process.env.NUXT_PUBLIC_SOCKET_URL,
+      apiUrl: process.env.NUXT_PUBLIC_API_URL || (isCapacitorBuild ? process.env.NUXT_PUBLIC_SITE_URL || 'https://viorp.com' : ''),
+      socketUrl: process.env.NUXT_PUBLIC_SOCKET_URL || '',
       supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL,
       supabaseKey: process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY,
       enablePremium: true,
