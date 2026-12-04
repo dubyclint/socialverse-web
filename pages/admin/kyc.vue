@@ -8,6 +8,8 @@
     <nav class="sa-tabs">
       <button v-for="t in TABS" :key="t.value" :class="{ active: tab === t.value }" @click="tab = t.value">{{ t.label }}</button>
     </nav>
+    <p v-if="didit && !didit.ready" class="sa-error">Didit fast verification is off — missing: {{ didit.missing.join(', ') }}. Set them in the Northflank secret group and redeploy.</p>
+    <p v-else-if="didit && didit.apiKeyValid === false" class="sa-error">Didit rejected DIDIT_API_KEY. Check the key in Didit Console.</p>
     <p v-if="error" class="sa-error">{{ error }}</p>
     <p v-if="notice" class="sa-ok">{{ notice }}</p>
 
@@ -117,8 +119,12 @@ const direct = (action: 'assign' | 'revoke') =>
   run(() => $fetch('/api/admin/kyc/action', { method: 'POST', body: { action, ...assign } }), action === 'assign' ? 'KYC assigned' : 'KYC revoked')
 const saveSettings = () => run(() => $fetch('/api/admin/kyc/settings', { method: 'PUT', body: settings }), 'Saved')
 
+const didit = ref<{ ready: boolean, missing: string[], apiKeyValid?: boolean | null } | null>(null)
 watch(tab, load)
-onMounted(load)
+onMounted(() => {
+  load()
+  $fetch<typeof didit.value>('/api/admin/kyc/didit-health').then((r) => { didit.value = r }).catch(() => {})
+})
 </script>
 
 <style scoped>

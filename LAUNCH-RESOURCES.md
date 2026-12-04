@@ -37,7 +37,7 @@ A single active session generates about 0.3 req/s on average: feed pages, Veep e
 | `viorp-web-staging` / `viorp-worker-staging` | smallest plans | 1 each | same | `off` / `worker` |
 
 - The Nuxt build needs about 4 GB of heap (`NODE_OPTIONS=--max-old-space-size=4096` in the Dockerfile builder stage). Give the build plan at least 8 GB so the build runner, not the running service, absorbs the memory spike; the runtime image only carries `.output`.
-- Secrets go in a Northflank secret group linked to all four services: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `NUXT_PUBLIC_SITE_URL`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `DIDIT_*`, payment gateway keys.
+- Secrets go in a Northflank secret group linked to all four services: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `NUXT_PUBLIC_SITE_URL`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `DIDIT_API_KEY`, `DIDIT_WORKFLOW_ID` (workflow UUID from Didit Console → Workflows; no fallback), `DIDIT_WEBHOOK_SECRET` (webhook URL `https://<site>/api/webhooks/didit`), payment gateway keys. Admins can check Didit readiness at `GET /api/admin/kyc/didit-health`.
 - Staging sets `NUXT_PUBLIC_SITE_URL` to the staging domain and points at a separate Supabase project (or branch).
 - CORS: the API allows `https://viorp.com`, `capacitor://localhost`, `http(s)://localhost` and `NUXT_PUBLIC_SITE_URL`; add more with `CORS_ALLOWED_ORIGINS` (comma-separated).
 - Single-instance hosts (Zeabur today) can leave `VIORP_JOBS` unset: the web process then runs the jobs itself. Jobs are idempotent SQL functions, so an overlap during a migration is harmless.
