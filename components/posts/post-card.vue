@@ -193,7 +193,7 @@ const viewsCount = ref(props.post.views_count ?? 0)
 if (!props.sponsored) {
   useTrackView(cardEl, props.post.id, 'post', async (id) => {
     viewsCount.value += 1
-    const r = await $fetch<{ views: number }>(`/api/posts/${id}/view`, { method: 'POST' }).catch(() => null)
+    const r = await $fetch<{ views: number }>(`/api/posts/${id}/view`, { method: 'POST', body: { source: viewSource() } }).catch(() => null)
     if (r) viewsCount.value = Math.max(viewsCount.value, r.views)
   })
 }
@@ -228,6 +228,16 @@ const onCommentsSynced = (serverCount: number) => {
   commentsCount.value = serverCount + engagement.pendingFor(props.post.id).comments.length
 }
 
+const viewRoute = useRoute()
+const viewSource = () => {
+  const path = viewRoute.path
+  if (path.startsWith('/profile')) return 'profile'
+  if (path.startsWith('/pages')) return 'page'
+  if (path.startsWith('/search') || path.startsWith('/explore')) return 'search'
+  if (path.startsWith('/posts/')) return 'share'
+  if (path.startsWith('/feed') || path === '/') { const reason = (props.post as { reason?: string }).reason; return reason && reason !== 'following' ? 'suggested' : 'feed' }
+  return 'other'
+}
 const menuOpen = ref(false)
 const pinnedAt = ref<string | null>(props.post.pinned_at ?? null)
 async function togglePin() {

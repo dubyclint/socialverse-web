@@ -245,7 +245,7 @@ const withPending = (p: RankedPost) => {
 }
 const countView = async (p: RankedPost) => {
   p.views_count = (p.views_count || 0) + 1
-  const r = await $fetch<{ views: number }>(`/api/veeps/${p.id}/view`, { method: 'POST' }).catch(() => null)
+  const r = await $fetch<{ views: number }>(`/api/veeps/${p.id}/view`, { method: 'POST', body: { source: 'veep' } }).catch(() => null)
   if (r) p.views_count = Math.max(p.views_count, r.views)
 }
 

@@ -1,10 +1,12 @@
-import { createError, getHeader, type H3Event } from 'h3'
+import { createError, getHeader, readBody, type H3Event } from 'h3'
 import { getOptionalUser } from '~/server/utils/auth'
 import { enforceRateLimit } from '~/server/utils/rate-limit'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { loadCreatorRevenueConfig } from '~/server/utils/creator-revenue'
 
 const UUID = /^[0-9a-f-]{36}$/i
+/** Traffic sources reported by the client; Creator Studio groups views by these. */
+export const VIEW_SOURCES = ['feed', 'profile', 'page', 'veep', 'suggested', 'search', 'share', 'other'] as const
 
 /**
  * Counts one view of a post or Veep (deduped per viewer per day in record_post_view).
@@ -31,7 +33,9 @@ export const recordContentView = async (event: H3Event, postId: string | undefin
     const ua = String(getHeader(event, 'user-agent') || '')
     const device = /android/i.test(ua) ? 'android' : /iphone|ipad|ios/i.test(ua) ? 'ios' : 'web'
     const country = String(getHeader(event, 'cf-ipcountry') || getHeader(event, 'x-vercel-ip-country') || '').slice(0, 2).toUpperCase() || null
-    const { data, error } = await db.rpc('record_post_view' as never, { p_post: postId, p_viewer: user?.id ?? null, p_surface: surface, p_device: device, p_country: country } as never)
+    const reported = String((await readBody<{ source?: string }>(event).catch(() => null))?.source ?? '')
+    const source = (VIEW_SOURCES as readonly string[]).includes(reported) ? reported : surface === 'veep' ? 'veep' : 'other'
+    const { data, error } = await db.rpc('record_post_view' as never, { p_post: postId, p_viewer: user?.id ?? null, p_surface: source, p_device: device, p_country: country } as never)
     if (error) throw createError({ statusCode: 500, statusMessage: 'Could not record view' })
     counted = data === true
   }
