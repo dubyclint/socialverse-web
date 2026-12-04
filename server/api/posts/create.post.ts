@@ -116,13 +116,19 @@ export default defineEventHandler(async (event): Promise<CreatePostResponse> => 
     let scheduledAt = null
     if (body.scheduledAt) {
       const scheduledDate = new Date(body.scheduledAt)
+      if (Number.isNaN(scheduledDate.getTime())) {
+        throw createError({ statusCode: 400, statusMessage: 'Invalid scheduled time' })
+      }
+      if (scheduledDate.getTime() > Date.now() + 365 * 86_400_000) {
+        throw createError({ statusCode: 400, statusMessage: 'Posts can be scheduled up to 1 year ahead' })
+      }
       if (scheduledDate <= new Date()) {
         throw createError({
           statusCode: 400,
           statusMessage: 'Scheduled time must be in the future'
         })
       }
-      scheduledAt = body.scheduledAt
+      scheduledAt = scheduledDate.toISOString()
     }
 
     console.log('[Posts Create API] ✅ Validation passed')
@@ -170,7 +176,7 @@ export default defineEventHandler(async (event): Promise<CreatePostResponse> => 
 
     console.log('[Posts Create API] ✅ Post created successfully')
 
-    if (!body.saveAsDraft && post.content) {
+    if (!body.saveAsDraft && !scheduledAt && post.content) {
       const actorName = pageId
         ? (await getServiceClient().from('pages').select('name').eq('id', pageId).maybeSingle()).data?.name
         : (await supabase.from('user').select('username').eq('user_id', userId).maybeSingle()).data?.username
