@@ -13,6 +13,7 @@ import { notifyMentions } from '~/server/utils/mention-notify'
 import { resolveActor } from '~/server/utils/actor'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { viewerLocale } from '~/server/utils/feed-ranker'
+import { isPostLanguageCode } from '~/shared/languages'
 import { assertAllowed } from '~/server/utils/staff'
 
 interface CreatePostRequest {
@@ -25,6 +26,7 @@ interface CreatePostRequest {
     type: string
   }>
   scheduledAt?: string
+  languageTag?: string | null
   saveAsDraft?: boolean
 }
 
@@ -155,7 +157,9 @@ export default defineEventHandler(async (event): Promise<CreatePostResponse> => 
         content: body.content?.trim() ?? '',
         privacy,
         hashtags: body.tags || [],
-        language: locale.language,
+        language: isPostLanguageCode(body.languageTag) ? body.languageTag : locale.language,
+        language_tag: isPostLanguageCode(body.languageTag) ? body.languageTag : (locale.language ? locale.language.slice(0, 5) : null),
+        country_code: postCountry,
         country: postCountry,
         media_urls: (body.media || []).map(item => item.url).filter(Boolean),
         scheduled_at: scheduledAt,

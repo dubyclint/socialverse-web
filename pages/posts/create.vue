@@ -104,6 +104,15 @@
               </div>
             </div>
             <div class="setting-group">
+              <label class="setting-label">Language</label>
+              <select v-model="languageTag" class="schedule-input">
+                <option value="">Auto-detect</option>
+                <option :value="NO_LANGUAGE.code">{{ NO_LANGUAGE.name }}</option>
+                <optgroup label="Core languages"><option v-for="l in CORE_LANGUAGES" :key="l.code" :value="l.code">{{ l.name }}</option></optgroup>
+                <optgroup label="More languages"><option v-for="l in OFFICIAL_LANGUAGES" :key="l.code" :value="l.code">{{ l.name }}</option></optgroup>
+              </select>
+            </div>
+            <div class="setting-group">
               <label class="setting-label">Schedule (optional)</label>
               <input v-model="scheduleAt" type="datetime-local" class="schedule-input" :min="minSchedule" />
               <p v-if="scheduleAt" class="schedule-hint">Publishes {{ new Date(scheduleAt).toLocaleString() }} · <button type="button" class="schedule-clear" @click="scheduleAt = ''">Post now instead</button></p>
@@ -146,6 +155,7 @@
 <script setup lang="ts">
 import { normalizeMediaFile, refreshDeviceMedia } from '~/utils/media-normalize'
 import { computed, onBeforeUnmount, ref } from 'vue'
+import { CORE_LANGUAGES, NO_LANGUAGE, OFFICIAL_LANGUAGES } from '~/shared/languages'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '~/stores/user'
 import { usePostsStore } from '~/stores/posts'
@@ -187,6 +197,7 @@ const postContent = computed({
 
 const selectedPrivacy = computed(() => postsStore.draft.privacy)
 const scheduleAt = ref('')
+const languageTag = ref('')
 const minSchedule = computed(() => {
   const d = new Date(Date.now() + 5 * 60_000)
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
@@ -348,7 +359,8 @@ const publishPost = async () => {
         privacy: selectedPrivacy.value,
         tags: hashtags,
         media,
-        scheduledAt: scheduleAt.value ? new Date(scheduleAt.value).toISOString() : undefined
+        scheduledAt: scheduleAt.value ? new Date(scheduleAt.value).toISOString() : undefined,
+        languageTag: languageTag.value || undefined
       }
     })
 

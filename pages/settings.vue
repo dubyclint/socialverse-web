@@ -78,6 +78,22 @@
         </template>
 
         <template v-if="activeTab === 'media'">
+          <div v-if="langs" class="row flex-col !items-stretch gap-2">
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">Content languages</span><span class="block text-[11px] text-slate-400">Feed and Veep render your languages first, across borders. New languages get priority for 24 hours.</span></span>
+            <label class="flex items-center justify-between gap-2 text-xs text-slate-300">Primary
+              <select v-model="langs.primary" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-white" @change="saveLangs">
+                <option v-for="l in [...langs.core, ...langs.official]" :key="l.code" :value="l.code">{{ l.name }}</option>
+              </select>
+            </label>
+            <div class="flex flex-wrap gap-1.5">
+              <button v-for="c in langs.custom" :key="c" type="button" class="px-2 py-1 rounded-full bg-violet-700 text-white text-xs" @click="langs.custom = langs.custom.filter(x => x !== c); saveLangs()">{{ langName(c) }} ✕</button>
+            </div>
+            <select v-if="langs.custom.length < langs.max" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-white" value="" @change="addLang(($event.target as HTMLSelectElement).value); ($event.target as HTMLSelectElement).value = ''">
+              <option value="">+ Add a language ({{ langs.custom.length }}/{{ langs.max }})</option>
+              <option v-for="l in [...langs.core, ...langs.official].filter(l => l.code !== langs!.primary && !langs!.custom.includes(l.code))" :key="l.code" :value="l.code">{{ l.name }}</option>
+            </select>
+            <p v-if="langMsg" class="text-[11px] text-slate-400">{{ langMsg }}</p>
+          </div>
           <label class="row cursor-pointer">
             <span class="min-w-0"><span class="block text-sm font-bold text-white">Highest quality uploads</span><span class="block text-[11px] text-slate-400">Off resizes photos to 1600px for faster uploads on mobile data</span></span>
             <input type="checkbox" class="tog" :checked="userSettings.storage_data.uploadQuality === 'original'" @change="updateUserSettings('storage_data', { uploadQuality: ($event.target as HTMLInputElement).checked ? 'original' : 'standard' })">
@@ -199,6 +215,20 @@ const pickTone = (key: string) => {
   void updateUserSettings('notifications', { messageTone: key })
 }
 
+type LangOpt = { code: string, name: string }
+const langs = ref<{ primary: string, custom: string[], overrides: string[], core: LangOpt[], official: LangOpt[], max: number } | null>(null)
+const langMsg = ref('')
+const langName = (code: string) => [...(langs.value?.core ?? []), ...(langs.value?.official ?? [])].find(l => l.code === code)?.name ?? code
+const saveLangs = async () => {
+  if (!langs.value) return
+  langMsg.value = ''
+  try {
+    const r = await $fetch<{ overrides: string[] }>('/api/user/languages', { method: 'PUT', body: { primary: langs.value.primary, custom: langs.value.custom } })
+    langMsg.value = r.overrides.length ? `${r.overrides.map(langName).join(', ')} prioritized for the next 24 hours.` : 'Saved'
+  } catch (e) { langMsg.value = (e as { data?: { statusMessage?: string } })?.data?.statusMessage || 'Could not save languages' }
+}
+const addLang = (code: string) => { if (code && langs.value && !langs.value.custom.includes(code)) { langs.value.custom.push(code); void saveLangs() } }
+
 const toast = ref({ message: '', type: 'success' as 'success' | 'error' })
 const triggerToast = (msg: string, type: 'success' | 'error' = 'success') => {
   toast.value = { message: msg, type }
@@ -280,7 +310,10 @@ const sendPasswordReset = async () => {
 }
 
 watch(activeTab, (t) => { if (t === 'live') void loadLive() }, { immediate: true })
-onMounted(() => { void loadUserSettings() })
+onMounted(() => {
+  void loadUserSettings()
+  $fetch<NonNullable<typeof langs.value>>('/api/user/languages').then((r) => { langs.value = r }).catch(() => {})
+})
 </script>
 
 <style scoped>

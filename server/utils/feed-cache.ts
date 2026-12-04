@@ -16,6 +16,14 @@ export interface CandidatePost {
   page_id: string | null
   language: string | null
   country: string | null
+  language_tag?: string | null
+  country_code?: string | null
+  view_velocity?: number | null
+  prev_view_velocity?: number | null
+  momentum_score?: number | null
+  momentum_retained?: boolean | null
+  is_admin_pushed?: boolean | null
+  is_universal_audio?: boolean | null
 }
 
 export interface CandidateAuthor {
@@ -32,7 +40,7 @@ const CANDIDATE_TTL_SECONDS = 60
 const AUTHOR_TTL_SECONDS = 300
 
 export const CANDIDATE_COLUMNS =
-  'id, user_id, content, media_urls, hashtags, likes_count, comments_count, shares_count, views_count, created_at, title, page_id, language, country'
+  'id, user_id, content, media_urls, hashtags, likes_count, comments_count, shares_count, views_count, created_at, title, page_id, language, country, language_tag, country_code, view_velocity, prev_view_velocity, momentum_score, momentum_retained, is_admin_pushed, is_universal_audio'
 
 /**
  * Public posts only — the pool is shared between viewers, so anything with
@@ -47,17 +55,18 @@ export const CANDIDATE_COLUMNS =
 export const getCandidatePool = defineCachedFunction(
   async (poolSize: number, _tab: FeedTab): Promise<CandidatePost[]> => {
     const client = getServiceClient()
-    const { data, error } = await client
-      .from('posts')
-      .select(CANDIDATE_COLUMNS)
-      .eq('is_draft', false)
-      .is('scheduled_at', null)
-      .eq('privacy', 'public')
-      .order('created_at', { ascending: false })
-      .limit(poolSize)
+    const base = () => client.from('posts').select(CANDIDATE_COLUMNS).eq('is_draft', false).is('scheduled_at', null).eq('privacy', 'public')
+    // Fresh posts plus "significant" posts that keep their slot while momentum holds (Momentum Persistence).
+    const [{ data, error }, { data: retained }] = await Promise.all([
+      base().order('created_at', { ascending: false }).limit(poolSize),
+      base().eq('momentum_retained' as never, true as never).order('momentum_score' as never, { ascending: false }).limit(50)
+    ])
 
     if (error) throw createError({ statusCode: 500, statusMessage: error.message })
-    return data ?? []
+    const rows = (data ?? []) as unknown as CandidatePost[]
+    const ids = new Set(rows.map(r => r.id))
+    for (const r of (retained ?? []) as unknown as CandidatePost[]) if (!ids.has(r.id)) rows.push(r)
+    return rows
   },
   {
     name: 'feed-candidates',
