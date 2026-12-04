@@ -18,7 +18,8 @@ export default defineEventHandler(async (event) => {
       : Promise.resolve({ data: [] })
   ])
   return {
-    verifiedByMe: byMe ?? [],
+    // Failed checks never reveal statement contents.
+    verifiedByMe: ((byMe ?? []) as unknown as { outcome: string, wallet_statements?: unknown }[]).map(v => (v.outcome === 'verified' ? v : { ...v, wallet_statements: null })),
     checksOnMine: ((onMine ?? []) as unknown as { statement_id: string }[]).map(v => ({ ...v, statement_code: codeById.get(v.statement_id) }))
   }
 })

@@ -145,6 +145,8 @@ import VerifiedBadge from '~/components/VerifiedBadge.vue'
 import { useStatusRings } from '~/composables/useStatusRings'
 import VeepPlayer from '~/components/veep/veep-player.vue'
 import type { FeedItem, RankedPost } from '~/server/utils/feed-ranker'
+import { usePublicOrigin } from '~/composables/usePublicOrigin'
+const publicOrigin = usePublicOrigin()
 
 definePageMeta({ layout: false })
 useHead({ title: 'Veep · Viorp' })
@@ -268,7 +270,7 @@ const toggleSave = (p: RankedPost) => {
 }
 
 const share = async (p: RankedPost) => {
-  const url = `${location.origin}/veep?start=${p.id}`
+  const url = `${publicOrigin()}/veep?start=${p.id}`
   try {
     if (navigator.share) await navigator.share({ url, text: p.content?.slice(0, 100) })
     else await navigator.clipboard.writeText(url)

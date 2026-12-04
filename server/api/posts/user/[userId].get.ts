@@ -11,6 +11,7 @@ import { serverSupabaseClient } from '#supabase/server'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { loadRelationships } from '~/server/utils/social-graph'
 import { actingPageId, getLikedPostIds } from '~/server/utils/actor'
+import { getOptionalUser } from '~/server/utils/auth'
 
 interface PostsResponse {
   success: boolean
@@ -35,7 +36,8 @@ export default defineEventHandler(async (event): Promise<PostsResponse> => {
     // ============================================================================
     const supabase = await serverSupabaseClient(event)
     
-    const { data: { session } } = await supabase.auth.getSession()
+    const authed = await getOptionalUser(event)
+    const session = authed ? { user: authed } : null
     const currentUserId = session?.user?.id
 
     // ============================================================================

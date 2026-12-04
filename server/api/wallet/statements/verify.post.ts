@@ -41,13 +41,13 @@ export default defineEventHandler(async (event) => {
     return fail(`This statement has already been verified by ${MAX_EXTERNAL_VERIFICATIONS} external parties`, code.id)
   }
 
-  const { data: bumped } = await db.from('statement_verification_codes' as never)
-    .update({ uses: code.uses + 1, updated_at: new Date().toISOString() } as never).eq('id', code.id).eq('uses', code.uses).select('id')
-  if (!(bumped as unknown[] | null)?.length) throw createError({ statusCode: 409, statusMessage: 'Please try again' })
-  await db.from('statement_verifications' as never).insert({
-    statement_id: statement.id, code_id: code.id, verifier_id: user.id, verifier_name: kyc.legal_name || me?.display_name || me?.username, outcome: 'verified'
+  const { data: rec, error: recError } = await db.rpc('record_statement_verification' as never, {
+    p_statement: statement.id, p_code: code.id, p_verifier: user.id, p_name: kyc.legal_name || me?.display_name || me?.username || null, p_max_external: MAX_EXTERNAL_VERIFICATIONS
   } as never)
+  if (recError) throw createError({ statusCode: 500, statusMessage: 'Could not record verification' })
+  const result = rec as unknown as { ok: boolean, reason?: string, uses_left?: number }
+  if (!result?.ok) return fail(result?.reason || 'This verification code is no longer valid', code.id)
 
   const { user_id: _owner, ...publicView } = statement
-  return { verified: true, usesLeft: code.max_uses - code.uses - 1, statement: publicView }
+  return { verified: true, usesLeft: result.uses_left ?? 0, statement: publicView }
 })

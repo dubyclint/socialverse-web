@@ -1,4 +1,5 @@
 import { createError, getHeader, readBody, type H3Event } from 'h3'
+import { serverSupabaseClient } from '#supabase/server'
 import { getOptionalUser } from '~/server/utils/auth'
 import { enforceRateLimit } from '~/server/utils/rate-limit'
 import { getServiceClient } from '~/server/utils/supabase-admin'
@@ -18,9 +19,16 @@ export const recordContentView = async (event: H3Event, postId: string | undefin
   await enforceRateLimit(event, `view:${surface}`, { limit: 300, windowMs: 60_000 }, user?.id)
 
   const db = getServiceClient()
-  const { data: post } = await db.from('posts').select('id, user_id, page_id, views_count' as never).eq('id', postId).maybeSingle()
-  const row = post as unknown as { id: string, user_id: string | null, page_id: string | null, views_count: number | null } | null
-  if (!row) throw createError({ statusCode: 404, statusMessage: 'Not found' })
+  const { data: post } = await db.from('posts').select('id, user_id, page_id, views_count, privacy, is_draft, scheduled_at' as never).eq('id', postId).maybeSingle()
+  const row = post as unknown as { id: string, user_id: string | null, page_id: string | null, views_count: number | null, privacy: string | null, is_draft: boolean | null, scheduled_at: string | null } | null
+  const unpublished = !row || row.is_draft || (row.scheduled_at && new Date(row.scheduled_at).getTime() > Date.now())
+  if (unpublished) throw createError({ statusCode: 404, statusMessage: 'Not found' })
+  if ((row.privacy ?? 'public') !== 'public') {
+    // Non-public posts count only for viewers RLS lets read them.
+    if (!user) throw createError({ statusCode: 404, statusMessage: 'Not found' })
+    const { data: visible } = await (await serverSupabaseClient(event)).from('posts').select('id').eq('id', postId).maybeSingle()
+    if (!visible) throw createError({ statusCode: 404, statusMessage: 'Not found' })
+  }
 
   let own = !!user && row.user_id === user.id
   if (!own && user && row.page_id) {

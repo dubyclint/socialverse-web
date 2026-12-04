@@ -88,6 +88,10 @@ export const chargeFee = async (userId: string, amount: number, type: 'STATEMENT
 interface LedgerRow { id: string, amount: number | string, transaction_type: string, counterpart_id: string | null, metadata: Record<string, unknown> | null, created_at: string }
 
 const giftSource = (meta: Record<string, unknown> | null): string => {
+  if (meta?.stream_id) return 'stream'
+  if (meta?.chat_room_id || meta?.chat_id) return 'chat'
+  if (meta?.veep_id) return 'veep'
+  if (meta?.post_id) return 'post'
   const s = String(meta?.source ?? meta?.surface ?? meta?.context ?? meta?.target_type ?? '').toLowerCase()
   if (s.includes('veep')) return 'veep'
   if (s.includes('stream') || s.includes('live')) return 'stream'
@@ -110,14 +114,21 @@ export const buildStatementRows = async (userId: string, filter: StatementFilter
   const db = getServiceClient()
   const from = `${start}T00:00:00Z`
   const to = `${end}T23:59:59.999Z`
-  const [{ data: live }, { data: archived }] = await Promise.all([
-    db.from('wallet_ledger').select('id, amount, transaction_type, counterpart_id, metadata, created_at')
-      .eq('wallet_id', userId).gte('created_at', from).lte('created_at', to).order('created_at').limit(20000),
-    db.from('wallet_ledger_archive' as never).select('id, amount, transaction_type, counterpart_id, metadata, created_at')
-      .eq('wallet_id', userId).gte('created_at', from).lte('created_at', to).order('created_at').limit(20000)
-  ])
+  // PostgREST caps each response (1000 rows by default), so page through the whole period.
+  const readAll = async (table: string) => {
+    const out: LedgerRow[] = []
+    for (let offset = 0; ; offset += 1000) {
+      const { data, error } = await db.from(table as never).select('id, amount, transaction_type, counterpart_id, metadata, created_at')
+        .eq('wallet_id', userId).gte('created_at', from).lte('created_at', to).order('created_at').order('id').range(offset, offset + 999)
+      if (error) throw createError({ statusCode: 500, statusMessage: 'Could not read wallet history' })
+      const page = (data ?? []) as unknown as LedgerRow[]
+      out.push(...page)
+      if (page.length < 1000) return out
+    }
+  }
+  const [live, archived] = await Promise.all([readAll('wallet_ledger'), readAll('wallet_ledger_archive')])
   const all = new Map<string, LedgerRow>()
-  for (const r of [...((live ?? []) as unknown as LedgerRow[]), ...((archived ?? []) as unknown as LedgerRow[])]) all.set(r.id, r)
+  for (const r of [...live, ...archived]) all.set(r.id, r)
   const rows = [...all.values()].sort((a, b) => a.created_at.localeCompare(b.created_at))
   const ids = [...new Set(rows.map(r => r.counterpart_id).filter((x): x is string => !!x))]
   const { data: people } = ids.length ? await db.from('user').select('user_id, username').in('user_id', ids.slice(0, 1000)) : { data: [] }

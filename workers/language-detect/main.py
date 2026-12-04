@@ -14,7 +14,8 @@ Pipeline per post:
   5. FastText lid.176 classifies caption + OCR text.
   Speech wins when confident (>= 0.6); otherwise text; otherwise unverifiable.
 """
-import os, subprocess, tempfile, time, traceback
+import ipaddress, os, socket, subprocess, tempfile, time, traceback
+from urllib.parse import urlparse
 import requests
 
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
@@ -22,6 +23,9 @@ KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 HEADERS = {"apikey": KEY, "Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
 VIDEO_EXT = (".mp4", ".mov", ".webm", ".m4v", ".mkv", ".3gp")
 IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp", ".heic")
+
+# Media is only fetched from our own storage hosts (comma-separated MEDIA_HOSTS, default: the Supabase host).
+MEDIA_HOSTS = {h.strip().lower() for h in os.environ.get("MEDIA_HOSTS", urlparse(SUPABASE_URL).hostname or "").split(",") if h.strip()}
 
 _models = {}
 
@@ -50,9 +54,21 @@ def model(name):
 def ff(*args):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *args], check=True, timeout=180)
 
+def safe_media_url(url):
+    u = urlparse(url)
+    host = (u.hostname or "").lower()
+    if u.scheme != "https" or host not in MEDIA_HOSTS:
+        raise ValueError(f"media host not allowed: {host}")
+    for info in socket.getaddrinfo(host, 443):
+        ip = ipaddress.ip_address(info[4][0])
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+            raise ValueError("media host resolves to a private address")
+    return url
+
 def download(url, folder):
+    url = safe_media_url(url)
     path = os.path.join(folder, "src" + os.path.splitext(url.split("?")[0])[1][:6])
-    with requests.get(url, stream=True, timeout=120) as r:
+    with requests.get(url, stream=True, timeout=120, allow_redirects=False) as r:
         r.raise_for_status()
         with open(path, "wb") as f:
             for chunk in r.iter_content(1 << 20):

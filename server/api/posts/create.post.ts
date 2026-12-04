@@ -15,6 +15,7 @@ import { getServiceClient } from '~/server/utils/supabase-admin'
 import { viewerLocale } from '~/server/utils/feed-ranker'
 import { isPostLanguageCode } from '~/shared/languages'
 import { assertAllowed } from '~/server/utils/staff'
+import { getOptionalUser } from '~/server/utils/auth'
 
 interface CreatePostRequest {
   content: string
@@ -46,7 +47,9 @@ export default defineEventHandler(async (event): Promise<CreatePostResponse> => 
     // ============================================================================
     const supabase = await serverSupabaseClient(event)
     
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+    const authed = await getOptionalUser(event)
+    const session = authed ? { user: authed } : null
+    const sessionError = null
 
     if (sessionError || !session?.user) {
       console.error('[Posts Create API] ❌ Unauthorized')

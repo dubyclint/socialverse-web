@@ -92,6 +92,9 @@ export const isBanActive = (state: Pick<AccountState, 'is_banned' | 'banned_unti
 
 const banCache = new Map<string, { banned: boolean, until: string | null, at: number }>()
 
+/** Call after staff change an account's ban state so this instance applies it immediately. */
+export const forgetBanState = (userId: string) => { banCache.delete(userId) }
+
 /** Throws 403 for a suspended account (30 s cache). Used by the API gate for every write. */
 export const assertNotBanned = async (userId: string): Promise<void> => {
   let hit = banCache.get(userId)

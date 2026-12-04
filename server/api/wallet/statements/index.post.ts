@@ -2,7 +2,7 @@ import { createError, readBody } from 'h3'
 import { requireUser } from '~/server/utils/auth'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import {
-  buildStatementRows, chargeFee, getStatementSettings, holderSnapshot, MAX_STATEMENT_DAYS, newCode, STATEMENT_FILTERS, type StatementFilter
+  buildStatementRows, chargeFee, getStatementSettings, holderSnapshot, MAX_STATEMENT_DAYS, newCode, requireVerifiedIdentity, STATEMENT_FILTERS, type StatementFilter
 } from '~/server/utils/wallet-statements'
 
 const DAY = 86_400_000
@@ -22,6 +22,7 @@ export default defineEventHandler(async (event) => {
   if ((end - start) / DAY > MAX_STATEMENT_DAYS) throw createError({ statusCode: 400, statusMessage: 'A statement can cover at most 7 years' })
   if (start < Date.now() - (MAX_STATEMENT_DAYS + 1) * DAY) throw createError({ statusCode: 400, statusMessage: 'History is kept for 7 years' })
 
+  await requireVerifiedIdentity(user.id)
   const settings = await getStatementSettings()
   const [{ rows, totals }, holder] = await Promise.all([
     buildStatementRows(user.id, filter, body!.start!, body!.end!),

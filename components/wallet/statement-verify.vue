@@ -38,7 +38,7 @@
         <div class="flex flex-wrap gap-2">
           <button class="btn" @click="openDoc(s, 'pdf')">PDF / print</button>
           <button class="btn" @click="openDoc(s, 'word')">Word</button>
-          <button class="btn" :disabled="busy" @click="createCode(s)">New verification code ({{ fees.verify_code }} PEW)</button>
+          <button class="btn" :disabled="busy" @click="createCode(s)">New verification code ({{ fees.verify_code }} PEW per 30 days)</button>
           <select v-model="durations[s.id]" class="field !w-auto !mt-0">
             <option v-for="d in DURATIONS" :key="d.ms" :value="d.ms">{{ d.label }}</option>
           </select>

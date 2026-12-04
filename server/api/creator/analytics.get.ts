@@ -16,8 +16,8 @@ export default defineEventHandler(async (event) => {
   const db = revenueDb()
   if (pageId) {
     const { data: role } = await db.from('page_admins').select('role').eq('page_id', pageId).eq('user_id', user.id).maybeSingle()
-    if (!role) await requireStaff(event)
-  } else if (!(creatorId === user.id && await isMonetized(user.id))) await requireStaff(event)
+    if (!role) await requireStaff(event, 'metrics')
+  } else if (!(creatorId === user.id && await isMonetized(user.id))) await requireStaff(event, 'metrics')
   const cfg = await loadCreatorRevenueConfig()
   const gate = cfg.engaged_seconds
   const { data: posts } = await db.from('posts').select('id, views_count, engaged_views_count, likes_count, comments_count, shares_count, content, media_urls, created_at').eq(pageId ? 'page_id' : 'user_id', pageId || creatorId).or(pageId ? `page_id.eq.${pageId}` : 'page_id.is.null').order('created_at', { ascending: false }).limit(200)

@@ -87,10 +87,13 @@ returns numeric language plpgsql security definer set search_path = public as $$
 declare v_balance numeric;
 begin
   if p_amount <= 0 then select balance into v_balance from wallets where user_id = p_user; return v_balance; end if;
+  if exists (select 1 from wallets where user_id = p_user and coalesce(is_locked, false)) then
+    raise exception 'Wallet is locked' using errcode = '55006';
+  end if;
   update wallets set balance = balance - p_amount,
          withdrawable_balance = greatest(0, least(withdrawable_balance, balance - p_amount)),
          updated_at = now()
-   where user_id = p_user and balance >= p_amount
+   where user_id = p_user and balance >= p_amount and not coalesce(is_locked, false)
   returning balance into v_balance;
   if v_balance is null then raise exception 'Insufficient PEW balance' using errcode = '22023'; end if;
   insert into wallet_ledger (wallet_id, amount, transaction_type, reference_id, metadata)
@@ -99,6 +102,30 @@ begin
 end;
 $$;
 revoke all on function public.charge_wallet_fee(uuid, numeric, public.wallet_transaction_ledger_type, uuid, jsonb) from public, anon, authenticated;
+
+-- Records a successful external verification atomically: the statement row lock
+-- serialises concurrent checks so the 3-use and 2-verifier limits cannot be raced.
+create or replace function public.record_statement_verification(p_statement uuid, p_code uuid, p_verifier uuid, p_name text, p_max_external int default 2)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_code record; v_count int;
+begin
+  perform 1 from wallet_statements where id = p_statement for update;
+  select * into v_code from statement_verification_codes where id = p_code and statement_id = p_statement for update;
+  if v_code is null or not v_code.is_active or v_code.expires_at <= now() or v_code.uses >= v_code.max_uses then
+    return jsonb_build_object('ok', false, 'reason', 'This verification code is no longer valid');
+  end if;
+  select count(distinct verifier_id) into v_count from statement_verifications
+   where statement_id = p_statement and outcome = 'verified' and verifier_id <> p_verifier;
+  if v_count >= p_max_external and not exists (select 1 from statement_verifications where statement_id = p_statement and outcome = 'verified' and verifier_id = p_verifier) then
+    return jsonb_build_object('ok', false, 'reason', format('This statement has already been verified by %s external parties', p_max_external));
+  end if;
+  update statement_verification_codes set uses = uses + 1, updated_at = now() where id = p_code;
+  insert into statement_verifications (statement_id, code_id, verifier_id, verifier_name, outcome)
+  values (p_statement, p_code, p_verifier, p_name, 'verified');
+  return jsonb_build_object('ok', true, 'uses_left', v_code.max_uses - v_code.uses - 1);
+end;
+$$;
+revoke all on function public.record_statement_verification(uuid, uuid, uuid, text, int) from public, anon, authenticated;
 
 -- Worker: purge expired verification history (6 months) and statements past retention (7 years).
 create or replace function public.purge_statement_retention() returns int

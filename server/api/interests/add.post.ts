@@ -5,6 +5,7 @@
 // ============================================================================
 
 import { serverSupabaseClient } from '#supabase/server'
+import { getOptionalUser } from '~/server/utils/auth'
 
 interface AddInterestRequest {
   interestId: string
@@ -27,7 +28,9 @@ export default defineEventHandler(async (event): Promise<AddInterestResponse> =>
     
     const supabase = await serverSupabaseClient(event)
     
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+    const authed = await getOptionalUser(event)
+    const session = authed ? { user: authed } : null
+    const sessionError = null
 
     if (sessionError || !session?.user) {
       console.error('[Interests/Add API] ❌ Unauthorized')

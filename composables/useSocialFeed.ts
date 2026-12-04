@@ -6,6 +6,7 @@ import { useUserStore } from '~/stores/user' // Unified store
 import { useContextStore } from '~/stores/context'
 import { useEngagementSync } from '~/composables/use-engagement-sync'
 import type { PerformResult } from '~/composables/use-engagement-sync'
+import { usePublicOrigin } from '~/composables/usePublicOrigin'
 
 const PAGE_SIZE = 12
 
@@ -137,6 +138,7 @@ const toAuthor = (row: UserRow | undefined): FeedAuthor | null => {
 }
 
 export const useSocialFeed = () => {
+  const publicOrigin = usePublicOrigin()
   const router = useRouter()
   const tracking = useFeedTracking()
   const engagement = useEngagementSync()
@@ -647,7 +649,7 @@ export const useSocialFeed = () => {
     })
     if (result.status === 'failed') return null
     if (result.status === 'queued') {
-      return { url: `${window.location.origin}/posts/${postId}`, queued: true }
+      return { url: `${publicOrigin()}/posts/${postId}`, queued: true }
     }
     const post = posts.value.find(p => p.id === postId)
     if (post) post.shares_count = result.data.data.sharesCount

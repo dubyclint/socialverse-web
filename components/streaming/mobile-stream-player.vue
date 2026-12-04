@@ -36,6 +36,8 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useSocket } from '~/composables/use-socket'
 import { useUser } from '~/composables/use-user'
 import { useMobileDetection } from '~/composables/use-mobile-detection'
+import { usePublicOrigin } from '~/composables/usePublicOrigin'
+const publicOrigin = usePublicOrigin()
 
 // Initialize composables
 const { socket, connect, disconnect, on } = useSocket('/streaming')
@@ -136,7 +138,7 @@ const onCanPlay = () => {
 }
 
 const shareStream = async () => {
-  const shareUrl = `${window.location.origin}/stream/${props.streamId}`
+  const shareUrl = `${publicOrigin()}/stream/${props.streamId}`
   const shareData = {
     title: streamTitle.value,
     text: `Watch ${streamerName.value} live on Viorp!`,

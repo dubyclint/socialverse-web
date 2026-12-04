@@ -12,6 +12,7 @@ import {
   STORAGE_CONFIG
 } from '~/server/utils/storage'
 import { serverSupabaseClient } from '#supabase/server'
+import { getOptionalUser } from '~/server/utils/auth'
 
 interface StorageResponse {
   success: boolean
@@ -29,7 +30,9 @@ export default defineEventHandler(async (event): Promise<StorageResponse> => {
     // ============================================================================
     const supabase = await serverSupabaseClient(event)
     
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+    const authed = await getOptionalUser(event)
+    const session = authed ? { user: authed } : null
+    const sessionError = null
 
     if (sessionError || !session?.user) {
       console.error('[Storage API] ❌ Unauthorized')

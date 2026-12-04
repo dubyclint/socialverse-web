@@ -127,6 +127,8 @@ import { useUserStore } from '~/stores/user'
 import { useLiveRoom, type LiveEvent } from '~/composables/use-live-room'
 import LiveGiftGame from '~/components/streaming/live-gift-game.vue'
 import '~/assets/css/live.css'
+import { usePublicOrigin } from '~/composables/usePublicOrigin'
+const publicOrigin = usePublicOrigin()
 
 definePageMeta({ middleware: ['auth', 'profile-completion'], layout: false })
 
@@ -257,7 +259,7 @@ const sendMessage = async () => {
 
 const like = () => { if (isEnded.value) return; room.sendLike(1); burst(1) }
 const share = async () => {
-  const url = `${location.origin}/stream/${streamId.value}`
+  const url = `${publicOrigin()}/stream/${streamId.value}`
   try {
     if (navigator.share) await navigator.share({ title: stream.value?.title || 'Live on Viorp', url })
     else { await navigator.clipboard.writeText(url); chatError.value = 'Link copied' ; setTimeout(() => { chatError.value = '' }, 2000) }

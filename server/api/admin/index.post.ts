@@ -7,6 +7,7 @@ import {
   handleError 
 } from '../../gateway/auth/auth-utils';
 import { getSupabaseAdmin } from '../../utils/supabase';
+import { forgetBanState } from '~/server/utils/staff';
 
 export default defineEventHandler(async (event) => {
   try {
@@ -31,6 +32,7 @@ export default defineEventHandler(async (event) => {
         .single();
 
       if (error) throw error;
+      forgetBanState(user_id);
       result = data;
       
       await logAdminAction(admin.id, 'user_ban', user_id, 'user', { reason });

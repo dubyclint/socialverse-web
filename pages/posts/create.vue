@@ -116,6 +116,14 @@
               <label class="setting-label">Schedule (optional)</label>
               <input v-model="scheduleAt" type="datetime-local" class="schedule-input" :min="minSchedule" />
               <p v-if="scheduleAt" class="schedule-hint">Publishes {{ new Date(scheduleAt).toLocaleString() }} · <button type="button" class="schedule-clear" @click="scheduleAt = ''">Post now instead</button></p>
+              <div v-if="scheduledPosts.length" class="schedule-queue">
+                <p class="schedule-hint">Your scheduled posts</p>
+                <div v-for="sp in scheduledPosts" :key="sp.id" class="schedule-item">
+                  <span class="schedule-item-text">{{ new Date(sp.scheduled_at).toLocaleString() }} · {{ (sp.content || 'Media post').slice(0, 40) }}</span>
+                  <button type="button" class="schedule-clear" @click="manageScheduled(sp.id, 'publish')">Publish now</button>
+                  <button type="button" class="schedule-clear" @click="manageScheduled(sp.id, 'cancel')">Move to drafts</button>
+                </div>
+              </div>
             </div>
             <div class="setting-group">
               <label class="setting-label">Options</label>
@@ -154,7 +162,7 @@
 
 <script setup lang="ts">
 import { normalizeMediaFile, refreshDeviceMedia } from '~/utils/media-normalize'
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { CORE_LANGUAGES, NO_LANGUAGE, OFFICIAL_LANGUAGES } from '~/shared/languages'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '~/stores/user'
@@ -198,6 +206,14 @@ const postContent = computed({
 const selectedPrivacy = computed(() => postsStore.draft.privacy)
 const scheduleAt = ref('')
 const languageTag = ref('')
+const scheduledPosts = ref<{ id: string, content: string | null, scheduled_at: string }[]>([])
+const loadScheduled = () => $fetch<{ posts: { id: string, content: string | null, scheduled_at: string }[] }>('/api/posts/scheduled')
+  .then((r) => { scheduledPosts.value = r.posts ?? [] }).catch(() => {})
+const manageScheduled = async (id: string, action: 'publish' | 'cancel') => {
+  try { await $fetch(`/api/posts/${id}/schedule`, { method: 'POST', body: { action } }) } catch { /* list refresh shows the real state */ }
+  await loadScheduled()
+}
+onMounted(loadScheduled)
 const minSchedule = computed(() => {
   const d = new Date(Date.now() + 5 * 60_000)
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
@@ -637,4 +653,7 @@ onBeforeUnmount(clearMedia)
 .schedule-input { width: 100%; padding: 8px 10px; border-radius: 10px; background: rgba(15, 23, 42, 0.8); border: 1px solid #334155; color: #f8fafc; font-size: 16px; color-scheme: dark; }
 .schedule-hint { margin-top: 6px; font-size: 12px; color: #94a3b8; }
 .schedule-clear { color: #6fffd4; text-decoration: underline; }
+.schedule-queue { margin-top: 8px; display: grid; gap: 4px; }
+.schedule-item { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: #cbd5e1; }
+.schedule-item-text { flex: 1 1 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

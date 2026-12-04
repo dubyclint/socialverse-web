@@ -141,6 +141,8 @@ import PresenceDot from '~/components/presence-dot.vue'
 import VerifiedBadge from '~/components/VerifiedBadge.vue'
 import type { FeedPost, PostLiker } from '~/composables/useSocialFeed'
 import { useEngagementSync } from '~/composables/use-engagement-sync'
+import { usePublicOrigin } from '~/composables/usePublicOrigin'
+const publicOrigin = usePublicOrigin()
 
 const props = withDefaults(
   defineProps<{ post: FeedPost, sponsored?: boolean, viewerAvatar?: string }>(),
@@ -341,7 +343,7 @@ const onShare = async () => {
 
 const copyLink = async () => {
   if (!import.meta.client) return
-  await navigator.clipboard?.writeText(`${window.location.origin}/posts/${props.post.id}`)
+  await navigator.clipboard?.writeText(`${publicOrigin()}/posts/${props.post.id}`)
   flash('Link copied')
 }
 
