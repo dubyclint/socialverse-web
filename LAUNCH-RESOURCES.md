@@ -26,6 +26,13 @@ A single active session generates about 0.3 req/s on average: feed pages, Veep e
 - Keep `/.well-known/assetlinks.json` and `apple-app-site-association` cache-safe and outside the auth redirects.
 - Run background jobs on separate worker instances (section 8), not on web pods.
 
+### Northflank migration from Zeabur
+
+1. Link the GitHub repository in Northflank and create a **Combined Service** for the web app. Use [`northflank.json`](northflank.json) as the [Create Combined Service API](https://northflank.com/docs/v1/api/project/services/create-combined-service) body after replacing `billing.deploymentPlan` with your project's plan ID, or copy its settings into the dashboard. It is not auto-discovered. While validating, select the migration branch and keep the Zeabur service online. Build from the repo root with `Dockerfile`, and keep the image's default command.
+2. Put the existing Zeabur environment values in Northflank **runtime** secrets; do not pass them as Docker build arguments. The web container needs `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY` and `SUPABASE_SERVICE_ROLE_KEY`; the start script also accepts the corresponding `SUPABASE_URL` and `SUPABASE_ANON_KEY` aliases. Set `NUXT_PUBLIC_SITE_URL=https://viorp.com` for production and migrate the configured auth, payment, webhook, media and Redis secrets from Zeabur. Use separate staging credentials.
+3. Start with a single replica and its public HTTP port 8080. Use a TCP probe on 8080 for container health; do not poll Supabase on every liveness check. The build can be verified locally with `docker build -t viorp-web .`. Before DNS changes, smoke-test SSR, sign-in and callbacks, mobile API preflights, Socket.IO and integrations on the Northflank service hostname. Include that hostname in provider redirect allowlists for the test if needed.
+4. After approval, select `main` for the production service, attach `viorp.com` to its HTTP port and follow Northflank's domain verification, DNS and TLS instructions. Verify sign-in, WebSockets and webhooks against the production domain. Keep Zeabur and its previous DNS settings available until the new deployment is stable; restore those records to roll back. Confirm the available Sandbox resources and quotas before relying on them in production.
+
 ## 3. Database (Supabase Postgres)
 
 ### Expected size

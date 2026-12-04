@@ -11,10 +11,12 @@ pnpm-debug.log*
 lerna-debug.log*
 
 # Environment files
-.env.local
-.env.*.local
-.env.development
-.env.test
+.env
+.env.*
+
+# Local Nuxt output
+.nuxt
+.output
 
 # Editor directories and files
 .vscode
@@ -46,6 +48,7 @@ Thumbs.db
 .cache
 
 # Documentation
+*.md
 README.md
 CHANGELOG.md
 LICENSE

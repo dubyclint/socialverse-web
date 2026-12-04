@@ -1,0 +1,20 @@
+{
+  "name": "viorp-web",
+  "billing": { "deploymentPlan": "replace-with-project-plan" },
+  "vcsData": {
+    "projectType": "github",
+    "projectUrl": "https://github.com/dubyclint/socialverse-web",
+    "projectBranch": "main"
+  },
+  "buildSettings": {
+    "dockerfile": {
+      "buildEngine": "buildkit",
+      "dockerFilePath": "/Dockerfile",
+      "dockerWorkDir": "/"
+    }
+  },
+  "deployment": { "instances": 1 },
+  "ports": [
+    { "name": "http", "internalPort": 8080, "public": true, "protocol": "HTTP" }
+  ]
+}
