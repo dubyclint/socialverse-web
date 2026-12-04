@@ -107,6 +107,7 @@
       <button type="button" class="action-btn" aria-label="Share" @click="onShare">
         <Icon name="share" size="18" /> <span>{{ sharesCount }}</span>
       </button>
+      <ViorpViewsBadge v-if="!sponsored" :key="post.id" :post-id="post.id" />
       <button type="button" class="action-btn gift" aria-label="Send a gift" @click="$emit('pewgift', post)">
         <Icon name="gift" size="18" /> <span>{{ post.gifts_count ?? 0 }}</span>
       </button>
@@ -136,6 +137,7 @@ import { useStatusRings } from '~/composables/useStatusRings'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import PresenceDot from '~/components/presence-dot.vue'
 import VerifiedBadge from '~/components/VerifiedBadge.vue'
+import ViorpViewsBadge from '~/components/ViorpViewsBadge.vue'
 import type { FeedPost, PostLiker } from '~/composables/useSocialFeed'
 import { useEngagementSync } from '~/composables/use-engagement-sync'
 

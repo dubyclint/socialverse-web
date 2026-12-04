@@ -10,7 +10,7 @@ const UUID = /^[0-9a-f-]{36}$/i
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
   await enforceRateLimit(event, 'veep:event', { limit: 240, windowMs: 60_000 }, user.id)
-  const b = await readBody<{ postId?: string, kind?: string, watchMs?: number, completed?: boolean, loops?: number }>(event)
+  const b = await readBody<{ postId?: string, kind?: string, watchMs?: number, completed?: boolean, loops?: number, sessionId?: string }>(event)
   const postId = String(b?.postId ?? '')
   if (!UUID.test(postId)) throw createError({ statusCode: 400, statusMessage: 'postId required' })
   const db = getServiceClient()
@@ -43,6 +43,10 @@ export default defineEventHandler(async (event) => {
   const tier = sec >= s.high_s ? 'high' : (sec >= s.engaged_s || completed) ? 'engaged' : sec >= s.standard_s ? 'standard' : 'skip'
   await db.from('veep_events' as never).insert({ post_id: postId, user_id: user.id, watch_ms: Math.round(watchMs), completed, loops: Math.max(0, Math.min(Number(b?.loops) || 0, 100)), tier } as never)
   await db.from('veep_library' as never).upsert({ user_id: user.id, post_id: postId, kind: 'watched', created_at: new Date().toISOString() } as never)
-  if (tier !== 'skip') await db.rpc('veep_count_view' as never, { p_post: postId, p_engaged: tier === 'engaged' || tier === 'high' } as never)
+  if (b?.sessionId === undefined && tier !== 'skip') {
+    await db.rpc('veep_count_view' as never, { p_post: postId, p_engaged: tier === 'engaged' || tier === 'high' } as never)
+  } else if (typeof b?.sessionId === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(b.sessionId) && (tier === 'engaged' || tier === 'high')) {
+    await db.rpc('record_post_view' as never, { p_post: postId, p_viewer: user.id, p_session: b.sessionId, p_upgrade: true } as never)
+  }
   return { ok: true, tier }
 })

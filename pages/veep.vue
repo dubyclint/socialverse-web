@@ -43,6 +43,7 @@
             <button @click="openComments(it.post)"><span class="ic">💬</span><small>{{ n(it.post.comments_count) }}</small></button>
             <button :class="{ saved: saved.has(it.post.id) }" @click="toggleSave(it.post)"><span class="ic">🔖</span><small>{{ saved.has(it.post.id) ? 'Saved' : 'Save' }}</small></button>
             <button @click="share(it.post)"><span class="ic">↗</span><small>{{ n(it.post.shares_count) }}</small></button>
+            <ViorpViewsBadge :post-id="it.post.id" variant="vertical" />
             <button @click="giftFor = it.post"><span class="ic">🎁</span><small>{{ n(it.post.gifts_count) }}</small></button>
             <button v-if="dl(it.post).allow_download !== false" @click="download(it.post)"><span class="ic">⬇</span><small>Download</small></button>
             <button @click="muted = !muted"><span class="ic">{{ muted ? '🔇' : '🔊' }}</span></button>
@@ -139,6 +140,8 @@
 
 <script setup lang="ts">
 import VerifiedBadge from '~/components/VerifiedBadge.vue'
+import ViorpViewsBadge from '~/components/ViorpViewsBadge.vue'
+import { pendingView, viewSessionId } from '~/composables/useTrackView'
 import { useStatusRings } from '~/composables/useStatusRings'
 import VeepPlayer from '~/components/veep/veep-player.vue'
 import type { FeedItem, RankedPost } from '~/server/utils/feed-ranker'
@@ -226,8 +229,9 @@ const onScroll = () => {
 }
 
 // Interaction vector: watch time / completion / loops go to the server and tune later pages.
-const track = (postId: string, w: { watchMs: number, completed: boolean, loops: number }) => {
-  $fetch('/api/veep/event', { method: 'POST', body: { postId, kind: 'watch', ...w } }).catch(() => {})
+const track = async (postId: string, w: { watchMs: number, completed: boolean, loops: number }) => {
+  await pendingView(postId)
+  $fetch('/api/veep/event', { method: 'POST', body: { postId, kind: 'watch', sessionId: viewSessionId(), ...w } }).catch(() => {})
 }
 
 // Likes go through the offline queue, so a bad network keeps the tap instead of reverting it.
