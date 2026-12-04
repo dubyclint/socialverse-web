@@ -36,7 +36,7 @@ export async function loadTicketFor(userId: string, ticketId: string): Promise<{
   const isParty = ticket.user_id === userId || ticket.counterparty_id === userId
   const isStaffView = access.isSupportManager
     || (access.isSupport && (ticket.assigned_to === userId || !ticket.assigned_to))
-    || (ticket.status === 'escalated' && access.canDecideDisputes)
+    || (access.canDecideDisputes && (ticket.status === 'escalated' || ticket.category === 'p2p_dispute' || !!ticket.trade_id))
   if (!isParty && !isStaffView) throw createError({ statusCode: 403, statusMessage: 'Not allowed to view this ticket' })
   return { ticket, access, isParty, isStaffView }
 }

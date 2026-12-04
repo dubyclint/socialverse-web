@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
   const db = getServiceClient()
   const { data: stream } = await db.from('streams').select('creator_id').eq('id', streamId).maybeSingle()
   if (!stream) throw createError({ statusCode: 404, statusMessage: 'Stream not found' })
-  if (stream.creator_id !== user.id && (await loadStaff(user.id))?.role !== 'admin') {
+  if (stream.creator_id !== user.id && !(await loadStaff(user.id))?.permissions.includes('compliance')) {
     throw createError({ statusCode: 403, statusMessage: 'Only the host can moderate this live' })
   }
   const { action, messageId, userId } = body

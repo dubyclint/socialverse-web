@@ -1,10 +1,10 @@
 import { serverSupabaseClient } from '#supabase/server'
-import { requireRole } from '~/server/utils/rbac'
+import { requireStaff } from '~/server/utils/staff'
 import type { Database } from '~/types/database.types'
 
 /** Four-month escrow volume and mean time-to-release, from the P2P trade book. */
 export default defineEventHandler(async (event) => {
-  await requireRole(event, 'moderator')
+  await requireStaff(event, 'p2p')
   const supabase = await serverSupabaseClient<Database>(event)
 
   const now = new Date()

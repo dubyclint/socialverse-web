@@ -3,8 +3,9 @@ import { useState } from '#imports'
 
 export interface StaffInfo {
   id: string
-  role: 'admin' | 'manager'
+  role: 'admin' | 'manager' | 'staff'
   permissions: string[]
+  roles?: string[]
 }
 
 /** The signed-in user's admin/manager role, loaded once per session. */

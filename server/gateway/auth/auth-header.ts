@@ -4,7 +4,10 @@
 import { createClient } from '@supabase/supabase-js'
 import { serverSupabaseClient, serverSupabaseSession, serverSupabaseUser } from '#supabase/server'
 import { isMfaPending } from '~/server/utils/mfa'
+import { assertNotBanned } from '~/server/utils/staff'
 import { useRuntimeConfig } from '#imports'
+
+const BAN_EXEMPT = ['/api/auth/', '/api/account', '/api/support', '/api/legal']
 
 const publicApiPrefixes = [
   '/api/auth/signup',
@@ -66,5 +69,12 @@ export default defineEventHandler(async (event) => {
   // Password-only session on a 2FA account: only the 2FA step itself is reachable.
   if (mfaPending && !path.startsWith('/api/auth/mfa/')) {
     throw createError({ statusCode: 401, statusMessage: 'Two-factor verification required' })
+  }
+  // Staff bans (including bans by delegated compliance managers) block every write
+  // except signing out, account/data requests and support appeals.
+  const uid = (event.context as { user?: { id?: string } }).user?.id
+  if (uid && event.method !== 'GET' && event.method !== 'HEAD' && event.method !== 'OPTIONS'
+    && !BAN_EXEMPT.some(p => path.startsWith(p)) && !path.endsWith('/view')) {
+    await assertNotBanned(uid)
   }
 })

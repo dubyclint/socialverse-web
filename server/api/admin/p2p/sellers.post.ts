@@ -1,5 +1,5 @@
 import { serverSupabaseClient } from '#supabase/server'
-import { requireRole } from '~/server/utils/rbac'
+import { requireStaff } from '~/server/utils/staff'
 import type { Database } from '~/types/database.types'
 
 interface GrantBody {
@@ -12,7 +12,7 @@ interface GrantBody {
 
 /** Grant, adjust or revoke the sell privilege. */
 export default defineEventHandler(async (event) => {
-  const actor = await requireRole(event, 'manager')
+  const actor = await requireStaff(event, 'p2p')
   const body = await readBody<GrantBody>(event)
   const supabase = await serverSupabaseClient<Database>(event)
 
