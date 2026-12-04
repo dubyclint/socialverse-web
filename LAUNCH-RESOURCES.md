@@ -26,6 +26,22 @@ A single active session generates about 0.3 req/s on average: feed pages, Veep e
 - Keep `/.well-known/assetlinks.json` and `apple-app-site-association` cache-safe and outside the auth redirects.
 - Run background jobs on separate worker instances (section 8), not on web pods.
 
+### Northflank setup
+
+`northflank.json` is an importable template for two services built from the same `Dockerfile`:
+
+| Service | Plan | Instances | Port | `VIORP_JOBS` |
+|---|---|---|---|---|
+| `viorp-web` (combined build + deploy) | 2 vCPU / 4 GB deploy, 4 vCPU / 16 GB build | 2+ (autoscale on CPU) | 8080 public, health `/api/health` | `off` |
+| `viorp-worker` (deploys the `viorp-web` image) | 0.2 vCPU / 512 MB | 1 | 8080 internal only | `worker` |
+| `viorp-web-staging` / `viorp-worker-staging` | smallest plans | 1 each | same | `off` / `worker` |
+
+- The Nuxt build needs about 4 GB of heap (`NODE_OPTIONS=--max-old-space-size=4096` in the Dockerfile builder stage). Give the build plan at least 8 GB so the build runner, not the running service, absorbs the memory spike; the runtime image only carries `.output`.
+- Secrets go in a Northflank secret group linked to all four services: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `NUXT_PUBLIC_SITE_URL`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `DIDIT_*`, payment gateway keys.
+- Staging sets `NUXT_PUBLIC_SITE_URL` to the staging domain and points at a separate Supabase project (or branch).
+- CORS: the API allows `https://viorp.com`, `capacitor://localhost`, `http(s)://localhost` and `NUXT_PUBLIC_SITE_URL`; add more with `CORS_ALLOWED_ORIGINS` (comma-separated).
+- Single-instance hosts (Zeabur today) can leave `VIORP_JOBS` unset: the web process then runs the jobs itself. Jobs are idempotent SQL functions, so an overlap during a migration is harmless.
+
 ## 3. Database (Supabase Postgres)
 
 ### Expected size
@@ -112,10 +128,11 @@ A single active session generates about 0.3 req/s on average: feed pages, Veep e
 |---|---|---|
 | Creator payout statements (7-day period) | daily | pg_cron or worker |
 | Deposit/withdrawal reconciliation with gateways | every 10 min | worker + gateway APIs |
-| P2P escrow timeouts (45 min) and dispute escalation | every minute | pg_cron |
+| P2P escrow timeouts (45 min) and dispute escalation | every minute / 15 min | worker (`expire_p2p_trades`, `escalate_stale_p2p_disputes`) |
 | Feed/trending rollups, hashtag scores | every 1–5 min | worker + Redis |
 | Event-table partition creation and pruning | monthly | pg_cron |
-| Status expiry and media cleanup | hourly | worker |
+| Status expiry (24 h) | every 10 min | worker (`expire_user_statuses`) |
+| Scheduled posts and veeps | every minute | worker (`publish_scheduled_content`) |
 | Account deletion purge after the retention window | daily | worker |
 | Push, email and SMS fan-out | continuous | Queue (Upstash QStash, BullMQ on Redis, or SQS) |
 | Video transcoding | on upload | Cloudflare Stream or a GPU/FFmpeg worker pool |

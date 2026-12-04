@@ -80,6 +80,10 @@ export default defineNuxtConfig({
     '/sw.js': { headers: { 'Cache-Control': 'public, max-age=3600' } },
     '/admin/**': { ssr: false },
     '/api/**': { cache: false },
+    // Public, user-independent reads: cached server-side (Upstash when configured) to save Supabase round trips.
+    '/api/interests': { swr: 300 },
+    '/api/translations': { swr: 600 },
+    '/api/legal/fees': { swr: 300 },
     '/**': {
       headers: {
         'X-Content-Type-Options': 'nosniff',

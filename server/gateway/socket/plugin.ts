@@ -1,3 +1,4 @@
+import { isAllowedOrigin } from '~/server/utils/cors-origins'
 // FILE: /server/gateway/socket/plugin.ts
 // ============================================================================
 // SOCKET.IO SERVER PLUGIN - FIXED: Single Initialization & Nitro Integration
@@ -46,7 +47,7 @@ export default defineNitroPlugin((nitroApp: any) => {
     const engine = new Engine()
     io = new SocketIOServer({
       cors: {
-        origin: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+        origin: (origin, cb) => cb(null, !origin || isAllowedOrigin(origin)),
         methods: ['GET', 'POST'],
         credentials: true
       },
