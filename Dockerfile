@@ -33,6 +33,7 @@ ENV HOST=0.0.0.0
 COPY --from=builder /src/.output ./.output
 # Entrypoint maps SUPABASE_* env aliases onto the NUXT_PUBLIC_* names Nitro reads
 COPY --from=builder /src/scripts/start-server.mjs ./scripts/start-server.mjs
+COPY --from=builder /src/scripts/run-timers.mjs ./scripts/run-timers.mjs
 
 EXPOSE 8080
 

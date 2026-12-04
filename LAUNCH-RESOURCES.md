@@ -119,13 +119,21 @@ A single active session generates about 0.3 req/s on average: feed pages, Veep e
 |---|---|---|
 | Creator payout statements (7-day period) | daily | pg_cron or worker |
 | Deposit/withdrawal reconciliation with gateways | every 10 min | worker + gateway APIs |
-| P2P escrow timeouts (45 min) and dispute escalation | every minute | pg_cron |
+| P2P escrow timeouts (45 min) and dispute escalation | every minute | timer worker |
 | Feed/trending rollups, hashtag scores | every 1–5 min | worker + Redis |
 | Event-table partition creation and pruning | monthly | pg_cron |
-| Status expiry and media cleanup | hourly | worker |
+| Status expiry | every minute | timer worker |
+| Status media cleanup | hourly (planned) | worker |
 | Account deletion purge after the retention window | daily | worker |
 | Push, email and SMS fan-out | continuous | Queue (Upstash QStash, BullMQ on Redis, or SQS) |
 | Video transcoding | on upload | Cloudflare Stream or a GPU/FFmpeg worker pool |
+
+### Timer worker on Northflank
+
+1. Apply `supabase/migrations/20261204_background_timers.sql` to staging before enabling the worker. Repeat the migration on production only after verification.
+2. Create a private **Deployment Service** using the image built by the web combined service. Set one instance, no ports, and override the Docker **command** to `scripts/run-timers.mjs` (leave the `node` entrypoint intact). Do not attach the web TCP probe to the worker.
+3. Give this service only `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as runtime secrets. Set `P2P_DISPUTE_ESCALATION_MINUTES` to the approved review window; when unset, existing manual escalation continues. To verify locally with a staging database, run `docker run --rm --env-file /path/to/worker.env viorp-web scripts/run-timers.mjs`.
+4. Verify the `[timers] Started` log and the next due run. The worker soft-deletes statuses when their stored expiry is reached (24 hours by default), flags timed-out funded trades in the P2P alerts feed, and, when configured, escalates overdue open disputes with a ticket audit event. It does not move escrow or delete media. Paid or disputed funds still follow the existing manual settlement flow. Do not schedule the same jobs separately in pg_cron.
 
 ## 9. Observability and operations
 
