@@ -23,6 +23,7 @@
           <span class="handle">@{{ post.author?.username || 'unknown' }}</span>
           <span class="dot">·</span>
           <time :datetime="post.created_at">{{ formatTimeAgo(post.created_at) }}</time>
+          <span v-if="pinnedAt" class="pinned-tag"><Icon name="pin" size="11" /> Pinned</span>
         </span>
       </div>
       <div class="post-menu-wrap">
@@ -31,6 +32,7 @@
         </button>
         <ul v-if="menuOpen" class="post-menu" @click="menuOpen = false">
           <li v-if="isMine"><button type="button" @click="editing = true"><Icon name="edit" size="14" /> Edit post</button></li>
+          <li v-if="isMine"><button type="button" @click="togglePin"><Icon name="pin" size="14" /> {{ pinnedAt ? 'Unpin from profile' : 'Pin to profile' }}</button></li>
           <li v-if="isMine"><button type="button" @click="onDelete"><Icon name="trash" size="14" /> Delete post</button></li>
           <li><button type="button" @click="copyLink"><Icon name="copy" size="14" /> Copy link</button></li>
           <li v-if="!isMine"><button type="button" @click="report"><Icon name="flag" size="14" /> Report</button></li>
@@ -227,6 +229,16 @@ const onCommentsSynced = (serverCount: number) => {
 }
 
 const menuOpen = ref(false)
+const pinnedAt = ref<string | null>(props.post.pinned_at ?? null)
+async function togglePin() {
+  try {
+    const r = await $fetch<{ pinned_at: string | null }>(`/api/posts/${props.post.id}/pin`, { method: 'POST', body: { pinned: !pinnedAt.value } })
+    pinnedAt.value = r.pinned_at
+    flash(r.pinned_at ? 'Pinned to your profile' : 'Unpinned')
+  } catch (e: any) {
+    flash(e?.data?.statusMessage || 'Could not update pin')
+  }
+}
 const commentsOpen = ref(false)
 const likersOpen = ref(false)
 const likersLoading = ref(false)
@@ -441,6 +453,7 @@ const formatTimeAgo = (value: string) => {
 .handle { overflow: hidden; text-overflow: ellipsis; }
 
 .post-menu-wrap { position: relative; flex-shrink: 0; }
+.pinned-tag { display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; color: #6fffd4; font-size: 11px; font-weight: 600; }
 
 .icon-btn {
   background: none;
