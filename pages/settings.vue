@@ -65,6 +65,16 @@
             <span class="min-w-0"><span class="block text-sm font-bold text-white">Notification sound</span><span class="block text-[11px] text-slate-400">Play a sound when a new notification arrives</span></span>
             <input type="checkbox" class="tog" :checked="userSettings.notifications.sound !== false" @change="updateUserSettings('notifications', { sound: userSettings.notifications.sound === false })">
           </label>
+          <label class="row cursor-pointer">
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">Conversation tones</span><span class="block text-[11px] text-slate-400">Play a sound for new chat messages</span></span>
+            <input type="checkbox" class="tog" :checked="userSettings.notifications.conversationTones !== false" @change="updateUserSettings('notifications', { conversationTones: userSettings.notifications.conversationTones === false })">
+          </label>
+          <div class="row">
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">Message ringtone</span><span class="block text-[11px] text-slate-400">Tap a tone to hear it</span></span>
+            <select class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-white" :value="userSettings.notifications.messageTone || 'chime'" @change="pickTone(($event.target as HTMLSelectElement).value)">
+              <option v-for="(t, key) in MESSAGE_TONES" :key="key" :value="key">{{ t.label }}</option>
+            </select>
+          </div>
         </template>
 
         <template v-if="activeTab === 'media'">
@@ -139,6 +149,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useUserSettings } from '~/composables/use-user-settings'
+import { MESSAGE_TONES, useRingtone } from '~/composables/use-ringtone'
 import TwoFactorSettings from '~/components/settings/two-factor-settings.vue'
 import DeviceSecurity from '~/components/settings/device-security.vue'
 
@@ -182,6 +193,11 @@ const setTab = (id: string) => { activeTab.value = id; router.replace({ query: {
 const goBack = () => (window.history.length > 1 ? router.back() : navigateTo('/feed'))
 
 const { settings: userSettings, saving: settingsSaving, error: settingsError, load: loadUserSettings, update: updateUserSettings } = useUserSettings()
+const toneRinger = useRingtone()
+const pickTone = (key: string) => {
+  toneRinger.ping('message', key)
+  void updateUserSettings('notifications', { messageTone: key })
+}
 
 const toast = ref({ message: '', type: 'success' as 'success' | 'error' })
 const triggerToast = (msg: string, type: 'success' | 'error' = 'success') => {
