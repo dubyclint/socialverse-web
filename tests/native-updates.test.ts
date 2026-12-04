@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Capacitor } from '@capacitor/core'
 import { Preferences } from '@capacitor/preferences'
 import { CapacitorUpdater } from '@capgo/capacitor-updater'
+import type { UpdateAvailableEvent } from '@capgo/capacitor-updater'
 
 vi.mock('@capacitor/core', () => ({
   Capacitor: { isNativePlatform: vi.fn(), isPluginAvailable: vi.fn() },
@@ -43,7 +44,7 @@ describe('native OTA lifecycle', () => {
     await hooks.get('app:mounted')?.()
     expect(CapacitorUpdater.notifyAppReady).toHaveBeenCalledOnce()
 
-    const onUpdate = vi.mocked(CapacitorUpdater.addListener).mock.calls[0]![1] as (event: { bundle: typeof downloaded }) => void
+    const onUpdate = vi.mocked(CapacitorUpdater.addListener).mock.calls[0]![1] as unknown as (event: UpdateAvailableEvent) => void
     onUpdate({ bundle: downloaded })
     expect(Preferences.set).toHaveBeenCalledWith({ key: 'viorp:pending-native-bundle', value: 'downloaded' })
     expect(CapacitorUpdater.set).not.toHaveBeenCalled()
