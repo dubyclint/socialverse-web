@@ -1,4 +1,5 @@
 import { applyActingAs, setActingAs } from '~/utils/acting-as'
+import { Capacitor } from '@capacitor/core'
 import { useContextStore } from '~/stores/context'
 
 const RETRY_STATUS = [401, 408, 409, 425, 429, 500, 502, 503, 504]
@@ -25,12 +26,42 @@ export default defineNuxtPlugin(() => {
     if (saved) setActingAs({ id: saved, type: 'PAGE' })
   } catch { /* storage unavailable */ }
 
+  // Native shells serve the bundled SPA from a local origin (capacitor://localhost,
+  // https://localhost), so relative /api calls are sent to the deployed backend with
+  // the Supabase access token as a Bearer (cookies are not shared cross-origin).
+  const apiBase = Capacitor.isNativePlatform()
+    ? String(useRuntimeConfig().public.apiUrl || useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
+    : ''
+  const toApi = (url: string) => (apiBase && url.startsWith('/api/') ? apiBase + url : url)
+  const withBearer = async (headers: Headers) => {
+    if (headers.has('authorization')) return
+    const { data } = await supabase.auth.getSession()
+    if (data.session?.access_token) headers.set('authorization', `Bearer ${data.session.access_token}`)
+  }
+  if (apiBase) {
+    const nativeFetch = window.fetch.bind(window)
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (typeof input === 'string' && input.startsWith('/api/')) {
+        const headers = new Headers(init?.headers)
+        await withBearer(headers)
+        return nativeFetch(toApi(input), { ...init, headers })
+      }
+      return nativeFetch(input, init)
+    }
+  }
+
   const base = globalThis.$fetch
   globalThis.$fetch = base.create({
     retryStatusCodes: RETRY_STATUS,
     retryDelay: ctx => (ctx.response?.status === 401 ? 400 : 0),
-    onRequest({ options }) {
+    async onRequest({ request, options }) {
       applyActingAs(options as { headers?: HeadersInit })
+      if (apiBase && typeof request === 'string' && request.startsWith('/api/')) {
+        options.baseURL = apiBase
+        const headers = new Headers(options.headers as HeadersInit | undefined)
+        await withBearer(headers)
+        options.headers = headers
+      }
     },
     async onResponseError({ response }) {
       if (response.status === 401 && useSupabaseUser().value) await refreshOnce()
