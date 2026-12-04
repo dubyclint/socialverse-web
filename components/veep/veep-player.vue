@@ -67,8 +67,8 @@ let watchedMs = 0
 let completed = false
 let fade: ReturnType<typeof setInterval> | null = null
 
-// Next two items sit at frame zero (preload=auto); on poor networks only metadata is pre-fetched.
-const preload = computed(() => props.active ? 'auto' : props.near ? (props.lowData ? 'metadata' : 'auto') : 'none')
+// Only the playing item downloads fully; the next two pre-fetch metadata so skipped videos cost no egress.
+const preload = computed(() => props.active ? 'auto' : props.near ? 'metadata' : 'none')
 
 const fadeOut = (v: HTMLVideoElement) => {
   if (fade) clearInterval(fade)

@@ -59,6 +59,19 @@ watch(
   (v) => { previewUrl.value = v || '' }
 )
 
+const shrinkAvatar = async (file: File): Promise<File> => {
+  if (file.type === 'image/gif') return file
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale)
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise<Blob | null>(r => canvas.toBlob(r, 'image/webp', 0.85))
+    return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' }) : file
+  } catch { return file }
+}
+
 const handleFileSelect = async (event: Event) => {
   const target = event.target as HTMLInputElement
   const file = target.files?.[0]
@@ -81,7 +94,7 @@ const handleFileSelect = async (event: Event) => {
     previewUrl.value = URL.createObjectURL(file)
 
     const formData = new FormData()
-    formData.append('file', file)
+    formData.append('file', await shrinkAvatar(file))
 
     // Note: If you use a global fetch interceptor (recommended), 
     // you no longer need to pass the Authorization header manually.

@@ -144,6 +144,7 @@ export default defineEventHandler(async (event): Promise<UploadResponse> => {
       .from(bucket)
       .upload(filename, file.data, {
         upsert: true,
+        cacheControl: '31536000',
         contentType: file.type || 'application/octet-stream'
       })
 

@@ -3,6 +3,8 @@
 
 const CACHE_NAME = 'socialverse-v3';
 const RUNTIME_CACHE = 'socialverse-runtime-v3';
+const MEDIA_CACHE = 'socialverse-media-v1';
+const MEDIA_CACHE_MAX = 400;
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -40,7 +42,7 @@ self.addEventListener('activate', (event) => {
       .then((cacheNames) => {
         return Promise.all(
           cacheNames.map((cacheName) => {
-            if (cacheName !== CACHE_NAME && cacheName !== RUNTIME_CACHE) {
+            if (cacheName !== CACHE_NAME && cacheName !== RUNTIME_CACHE && cacheName !== MEDIA_CACHE) {
               console.log('[Service Worker] Deleting old cache:', cacheName);
               return caches.delete(cacheName);
             }
@@ -64,6 +66,12 @@ self.addEventListener('fetch', (event) => {
 
   // Skip non-GET requests
   if (request.method !== 'GET') {
+    return;
+  }
+
+  // Public Supabase Storage images are immutable (unique paths): serve repeats from the device cache.
+  if (isStorageImage(url, request)) {
+    event.respondWith(mediaCacheFirst(request));
     return;
   }
 
@@ -417,4 +425,26 @@ try {
   importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')
 } catch (error) {
   console.warn('[Service Worker] Monetag worker unavailable', error)
+}
+
+function isStorageImage(url, request) {
+  return url.hostname.endsWith('.supabase.co') &&
+    url.pathname.startsWith('/storage/v1/object/public/') &&
+    !request.headers.has('range') &&
+    (request.destination === 'image' || /\.(jpe?g|png|webp|gif|avif|svg)$/i.test(url.pathname));
+}
+
+async function mediaCacheFirst(request) {
+  const cache = await caches.open(MEDIA_CACHE);
+  const hit = await cache.match(request);
+  if (hit) return hit;
+  const response = await fetch(request);
+  // Opaque (no-cors <img>) responses are cached too; they can't be inspected but replay fine.
+  if (response.ok || response.type === 'opaque') {
+    cache.put(request, response.clone()).then(async () => {
+      const keys = await cache.keys();
+      for (let i = 0; i < keys.length - MEDIA_CACHE_MAX; i++) await cache.delete(keys[i]);
+    }).catch(() => {});
+  }
+  return response;
 }

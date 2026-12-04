@@ -34,7 +34,7 @@ export default defineEventHandler(async (event: H3Event) => {
 
   const { error: uploadError } = await supabase.storage
     .from(BUCKET)
-    .upload(objectPath, file.data, { contentType: mime, upsert: false })
+    .upload(objectPath, file.data, { contentType: mime, upsert: false, cacheControl: '31536000' })
 
   if (uploadError) {
     throw createError({ statusCode: 500, statusMessage: `Failed to upload avatar: ${uploadError.message}` })

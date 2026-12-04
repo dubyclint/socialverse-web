@@ -167,3 +167,14 @@ A single active session generates about 0.3 req/s on average: feed pages, Veep e
 | 100k | 2–4 engineers, 1 support/moderation |
 | 1M | 8–12 engineers (backend, mobile, SRE, security), 5–10 moderation/support, a compliance officer |
 | 10M | 30+ engineers, 24/7 SRE, a trust and safety team, legal/compliance per country |
+
+## Supabase cached egress
+
+Cached egress is media served from the Supabase Storage CDN. Mitigations in the app:
+
+- Uploads set `cacheControl: 31536000` (object paths are unique per upload), so browsers/WebViews reuse media instead of refetching every hour. Objects uploaded before this change keep `max-age=3600` until re-uploaded.
+- The service worker (`public/sw.js`) serves public Storage images cache-first (`socialverse-media-v1`, 400 entries).
+- Veeps: only the playing video downloads fully; the next two prefetch metadata only.
+- Avatars are downscaled to 512px WebP in the browser before upload.
+
+If egress still exceeds the plan, put a CDN with free egress (e.g. a Cloudflare-proxied `media.` subdomain) in front of `/storage/v1/object/public/`. That needs the viorp.com DNS (currently `dyna-ns.net`) moved to or delegated through Cloudflare.
