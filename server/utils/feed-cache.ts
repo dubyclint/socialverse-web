@@ -10,6 +10,7 @@ export interface CandidatePost {
   likes_count: number
   comments_count: number
   shares_count: number
+  views_count?: number | null
   created_at: string
   title: string | null
   page_id: string | null
@@ -31,7 +32,7 @@ const CANDIDATE_TTL_SECONDS = 60
 const AUTHOR_TTL_SECONDS = 300
 
 export const CANDIDATE_COLUMNS =
-  'id, user_id, content, media_urls, hashtags, likes_count, comments_count, shares_count, created_at, title, page_id, language, country'
+  'id, user_id, content, media_urls, hashtags, likes_count, comments_count, shares_count, views_count, created_at, title, page_id, language, country'
 
 /**
  * Public posts only — the pool is shared between viewers, so anything with

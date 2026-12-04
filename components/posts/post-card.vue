@@ -1,5 +1,5 @@
 <template>
-  <article class="post-card" :class="{ sponsored }">
+  <article ref="cardEl" class="post-card" :class="{ sponsored }">
     <p v-if="post.repost_of" class="repost-banner">
       <Icon name="refresh" size="14" />
       <NuxtLink :to="authorLink" class="repost-author">{{ authorName }}</NuxtLink>
@@ -107,6 +107,7 @@
       <button type="button" class="action-btn" aria-label="Share" @click="onShare">
         <Icon name="share" size="18" /> <span>{{ sharesCount }}</span>
       </button>
+      <ViorpViewsBadge :views="viewsCount" variant="pill" />
       <button type="button" class="action-btn gift" aria-label="Send a gift" @click="$emit('pewgift', post)">
         <Icon name="gift" size="18" /> <span>{{ post.gifts_count ?? 0 }}</span>
       </button>
@@ -185,6 +186,15 @@ const commentsCount = ref(initial.comments)
 const sharesCount = ref(initial.shares)
 const content = ref(props.post.content)
 const textEl = ref<HTMLElement | null>(null)
+const cardEl = ref<HTMLElement | null>(null)
+const viewsCount = ref(props.post.views_count ?? 0)
+if (!props.sponsored) {
+  useTrackView(cardEl, props.post.id, 'post', async (id) => {
+    viewsCount.value += 1
+    const r = await $fetch<{ views: number }>(`/api/posts/${id}/view`, { method: 'POST' }).catch(() => null)
+    if (r) viewsCount.value = Math.max(viewsCount.value, r.views)
+  })
+}
 const textOpen = ref(false)
 const textLong = ref(false)
 const measureText = () => { const el = textEl.value; if (el && !textOpen.value) textLong.value = el.scrollHeight > el.clientHeight + 2 }

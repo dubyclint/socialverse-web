@@ -16,7 +16,9 @@
             :near="i > active && i <= active + 2"
             :muted="muted"
             :low-data="lowData"
+            :track-id="it.post.id"
             @watched="w => track(it.post.id, w)"
+            @viewed="countView(it.post)"
             :engaged-seconds="adEngagedSeconds"
             @engaged="sec => requestViewAd(it.post.id, sec)"
           />
@@ -43,6 +45,7 @@
             <button @click="openComments(it.post)"><span class="ic">💬</span><small>{{ n(it.post.comments_count) }}</small></button>
             <button :class="{ saved: saved.has(it.post.id) }" @click="toggleSave(it.post)"><span class="ic">🔖</span><small>{{ saved.has(it.post.id) ? 'Saved' : 'Save' }}</small></button>
             <button @click="share(it.post)"><span class="ic">↗</span><small>{{ n(it.post.shares_count) }}</small></button>
+            <ViorpViewsBadge :views="it.post.views_count || 0" variant="vertical" />
             <button @click="giftFor = it.post"><span class="ic">🎁</span><small>{{ n(it.post.gifts_count) }}</small></button>
             <button v-if="dl(it.post).allow_download !== false" @click="download(it.post)"><span class="ic">⬇</span><small>Download</small></button>
             <button @click="muted = !muted"><span class="ic">{{ muted ? '🔇' : '🔊' }}</span></button>
@@ -240,6 +243,12 @@ const withPending = (p: RankedPost) => {
     p.liked_by_me = pending
   }
 }
+const countView = async (p: RankedPost) => {
+  p.views_count = (p.views_count || 0) + 1
+  const r = await $fetch<{ views: number }>(`/api/veeps/${p.id}/view`, { method: 'POST' }).catch(() => null)
+  if (r) p.views_count = Math.max(p.views_count, r.views)
+}
+
 const like = async (p: RankedPost) => {
   const want = !p.liked_by_me
   p.liked_by_me = want; p.likes_count = Math.max(0, p.likes_count + (want ? 1 : -1))

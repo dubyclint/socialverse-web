@@ -82,6 +82,7 @@ export interface RankedPost {
   comments_count: number
   shares_count: number
   gifts_count: number
+  views_count: number
   liked_by_me: boolean
   author: FeedAuthor | null
   repost_of: RepostSource | null
@@ -324,6 +325,7 @@ export const rankPosts = async (
       comments_count: row.comments_count ?? 0,
       shares_count: row.shares_count ?? 0,
       gifts_count: 0,
+      views_count: row.views_count ?? 0,
       liked_by_me: likedPostIds.has(row.id),
       repost_of: null,
       author: pageAuthor

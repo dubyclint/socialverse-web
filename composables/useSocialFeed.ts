@@ -29,6 +29,7 @@ export interface FeedPost {
   comments_count: number
   shares_count: number
   gifts_count: number
+  views_count?: number
   liked_by_me: boolean
   author: FeedAuthor | null
   repost_of: RepostSource | null

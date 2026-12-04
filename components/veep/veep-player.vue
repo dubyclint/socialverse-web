@@ -1,5 +1,5 @@
 <template>
-  <div class="vp" @click="togglePlay">
+  <div ref="root" class="vp" @click="togglePlay">
     <video
       v-if="video"
       ref="el"
@@ -31,8 +31,11 @@
 <script setup lang="ts">
 import { acquireMediaBlob, releaseMediaBlob } from '~/composables/useMediaBlob'
 /** One full-screen Veep media canvas: pre-buffers when near, plays when active, crossfades audio, reports watch time. */
-const props = defineProps<{ src: string, video: boolean, active: boolean, near: boolean, muted: boolean, lowData: boolean, poster?: string, engagedSeconds?: number }>()
-const emit = defineEmits<{ watched: [{ watchMs: number, completed: boolean, loops: number }], engaged: [seconds: number] }>()
+const props = defineProps<{ src: string, video: boolean, active: boolean, near: boolean, muted: boolean, lowData: boolean, poster?: string, engagedSeconds?: number, trackId?: string }>()
+const emit = defineEmits<{ watched: [{ watchMs: number, completed: boolean, loops: number }], engaged: [seconds: number], viewed: [id: string] }>()
+const root = ref<HTMLElement | null>(null)
+// Organic Veeps count a view after 1.5 s at 60% visibility (ads pass no trackId).
+if (props.trackId) useTrackView(root, props.trackId, 'veep', id => emit('viewed', id))
 let engagedSent = false
 // A transparent poster stops Android WebView from drawing its large grey play placeholder before playback.
 const BLANK_POSTER = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
