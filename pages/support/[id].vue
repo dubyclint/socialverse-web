@@ -24,6 +24,11 @@
       </div>
     </section>
 
+    <details v-if="trade && viewer?.canDecide" class="card">
+      <summary>Trade chat</summary>
+      <TradeChat :key="trade.id" :trade-id="trade.id" :closed="trade.status !== 'disputed'" />
+    </details>
+
     <section v-if="viewer?.isStaffView && !viewer?.isParty" class="card staff">
       <div class="actions">
         <button v-if="viewer.canClaim" class="btn primary" :disabled="busy" @click="action('claim')">Claim ticket</button>
@@ -48,7 +53,7 @@
       </li>
     </ul>
 
-    <footer v-if="ticket && ticket.status !== 'closed' && canReply" class="composer">
+    <footer v-if="ticket && ticket.status !== 'closed' && viewer?.canReply" class="composer">
       <label class="clip" title="Attach evidence">📎<input type="file" accept="image/*,application/pdf" hidden @change="attach" /></label>
       <div class="min-w-0">
         <div v-if="pending.length" class="pending"><span v-for="p in pending" :key="p">📄 attached</span></div>
@@ -61,11 +66,13 @@
 </template>
 
 <script setup lang="ts">
+import TradeChat from '~/components/trade-chat.vue'
+
 definePageMeta({ middleware: ['auth'], layout: 'default' })
 
 interface Msg { id: string, sender_id: string | null, body: string, attachments: string[], is_staff: boolean, is_system: boolean, created_at: string }
 interface Ticket { id: string, subject: string, category: string, status: string, assigned_to: string | null, escalation_note: string | null }
-interface Viewer { isParty: boolean, isStaffView: boolean, canClaim: boolean, canDecide: boolean, isSupportManager: boolean }
+interface Viewer { isParty: boolean, isStaffView: boolean, canClaim: boolean, canDecide: boolean, canReply: boolean, isSupportManager: boolean }
 interface Trade { id: string, kind: string, status: string, amount: number, source_amount: number, asset_code: string, paid_declared_at: string | null, seller_confirmed_at: string | null, dispute_reason: string | null, decision_note: string | null }
 
 const route = useRoute()
@@ -86,7 +93,6 @@ const thread = ref<HTMLElement | null>(null)
 let poller: ReturnType<typeof setInterval> | null = null
 
 const isMine = computed(() => ticket.value?.assigned_to === me.value)
-const canReply = computed(() => viewer.value?.isParty || isMine.value || ticket.value?.status === 'escalated')
 const nameOf = (uid: string | null) => { const p = people.value.find(x => x.user_id === uid); return p?.display_name || (p ? `@${p.username}` : 'User') }
 const assignedName = computed(() => ticket.value?.assigned_to ? nameOf(ticket.value.assigned_to) : '')
 const errMsg = (e: unknown) => (e as { data?: { statusMessage?: string } })?.data?.statusMessage || 'Something went wrong'

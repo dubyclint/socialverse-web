@@ -8,7 +8,7 @@
       </div>
     </header>
     <nav class="tabs">
-      <button v-for="s in scopes" :key="s.key" :class="{ on: scope === s.key }" @click="scope = s.key; load()">{{ s.label }}</button>
+      <button v-for="s in scopes.filter(x => x.key !== 'disputes' || canDecide)" :key="s.key" :class="{ on: scope === s.key }" @click="scope = s.key; load()">{{ s.label }}</button>
     </nav>
     <p v-if="error" class="err">{{ error }}</p>
     <ul class="list">
@@ -32,8 +32,9 @@ definePageMeta({ middleware: ['auth'], layout: 'default' })
 
 interface T { id: string, subject: string, category: string, status: string, priority: string, language: string, country: string | null, user_id: string, assigned_to: string | null, created_at: string }
 const scopes = [
-  { key: 'queue', label: 'Unclaimed' }, { key: 'mine', label: 'Mine' }, { key: 'escalated', label: 'Escalated' }, { key: 'all', label: 'All' }
+  { key: 'queue', label: 'Unclaimed' }, { key: 'mine', label: 'Mine' }, { key: 'escalated', label: 'Escalated' }, { key: 'all', label: 'All' }, { key: 'disputes', label: 'Active P2P disputes' },
 ]
+const canDecide = ref(false)
 const scope = ref('queue')
 const tickets = ref<T[]>([])
 const people = ref<{ user_id: string, username: string }[]>([])
@@ -44,7 +45,8 @@ const ago = (iso: string) => { const m = Math.round((Date.now() - new Date(iso).
 async function load() {
   error.value = ''
   try {
-    const res = await $fetch<{ tickets: T[], people: typeof people.value }>('/api/support/queue', { query: { scope: scope.value } })
+    const res = await $fetch<{ tickets: T[], people: typeof people.value, access: { canDecide: boolean } }>('/api/support/queue', { query: { scope: scope.value } })
+    canDecide.value = res.access.canDecide
     tickets.value = res.tickets; people.value = res.people
   } catch (e) { error.value = (e as { data?: { statusMessage?: string } })?.data?.statusMessage || 'Could not load the queue' } finally { loaded.value = true }
 }

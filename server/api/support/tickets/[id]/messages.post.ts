@@ -1,17 +1,17 @@
 import { requireAuth } from '~/server/gateway/auth/auth-bouncer'
-import { loadTicketFor, supportDb, logTicketEvent } from '~/server/utils/support'
+import { canHandleDisputeTicket, loadTicketFor, supportDb, logTicketEvent } from '~/server/utils/support'
 import { sendNotification } from '~/server/utils/send-notification'
 
 export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)
-  const { ticket, isParty, isStaffView } = await loadTicketFor(user.id, getRouterParam(event, 'id')!)
+  const { ticket, access, isParty, isStaffView } = await loadTicketFor(user.id, getRouterParam(event, 'id')!)
   const body = await readBody<{ body?: string, attachments?: string[] }>(event)
   const text = String(body.body ?? '').trim().slice(0, 4000)
   const attachments = (body.attachments ?? []).filter(a => typeof a === 'string' && a.startsWith('http')).slice(0, 6)
   if (!text && !attachments.length) throw createError({ statusCode: 400, statusMessage: 'Message is empty' })
   if (ticket.status === 'closed') throw createError({ statusCode: 400, statusMessage: 'This ticket is closed' })
   const asStaff = !isParty && isStaffView
-  if (asStaff && ticket.assigned_to !== user.id && ticket.status !== 'escalated') {
+  if (asStaff && !canHandleDisputeTicket(access, ticket) && ticket.assigned_to !== user.id && ticket.status !== 'escalated') {
     throw createError({ statusCode: 403, statusMessage: 'Claim the ticket before replying' })
   }
   const db = supportDb()

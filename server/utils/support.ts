@@ -24,6 +24,9 @@ export interface SupportTicket {
 
 export const supportDb = () => getServiceClient() as unknown as ReturnType<typeof getServiceClient> & { from: (t: string) => any }
 
+export const canHandleDisputeTicket = (access: StaffAccess, ticket: Pick<SupportTicket, 'category' | 'trade_id'>) =>
+  access.canDecideDisputes && ticket.category === 'p2p_dispute' && !!ticket.trade_id
+
 /**
  * Ticket visibility (least privilege): the opener and dispute counterparty, the assigned agent,
  * any support agent for unclaimed tickets, support managers/admins for everything.
@@ -36,7 +39,7 @@ export async function loadTicketFor(userId: string, ticketId: string): Promise<{
   const isParty = ticket.user_id === userId || ticket.counterparty_id === userId
   const isStaffView = access.isSupportManager
     || (access.isSupport && (ticket.assigned_to === userId || !ticket.assigned_to))
-    || (ticket.status === 'escalated' && access.canDecideDisputes)
+    || canHandleDisputeTicket(access, ticket)
   if (!isParty && !isStaffView) throw createError({ statusCode: 403, statusMessage: 'Not allowed to view this ticket' })
   return { ticket, access, isParty, isStaffView }
 }
