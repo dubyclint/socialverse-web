@@ -1,4 +1,5 @@
 import { getServiceClient } from '~/server/utils/supabase-admin'
+import { removeResponseHeader } from 'h3'
 
 const loadCurrentAnnouncement = defineCachedFunction(async () => {
   const now = new Date().toISOString()
@@ -13,6 +14,8 @@ const loadCurrentAnnouncement = defineCachedFunction(async () => {
 /** The newest live announcement, cached briefly at the origin and edge. Public. */
 export default defineEventHandler(async (event) => {
   const result = await loadCurrentAnnouncement()
+  removeResponseHeader(event, 'Pragma')
+  removeResponseHeader(event, 'Expires')
   setHeader(event, 'Cache-Control', 'public, max-age=15, s-maxage=30')
   return result
 })
