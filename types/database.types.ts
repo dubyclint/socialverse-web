@@ -2313,6 +2313,10 @@ export type Database = {
           media_urls: string[]
           privacy: string
           scheduled_at: string | null
+          scheduled_for: string | null
+          pinned_at: string | null
+          views_count: number
+          engaged_views_count: number
 
           page_id: string | null
           language: string | null
@@ -2337,6 +2341,10 @@ export type Database = {
           media_urls?: string[]
           privacy?: string
           scheduled_at?: string | null
+          scheduled_for?: string | null
+          pinned_at?: string | null
+          views_count?: number
+          engaged_views_count?: number
 
           page_id?: string | null
           language?: string | null
@@ -2361,6 +2369,10 @@ export type Database = {
           media_urls?: string[]
           privacy?: string
           scheduled_at?: string | null
+          scheduled_for?: string | null
+          pinned_at?: string | null
+          views_count?: number
+          engaged_views_count?: number
 
           page_id?: string | null
           language?: string | null

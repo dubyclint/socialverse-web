@@ -77,7 +77,7 @@ export default defineNitroPlugin((nitroApp: any) => {
     }
 
     const serverOf = (req: IncomingMessage) => (req.socket as NetSocket & { server?: HttpServer }).server
-    nitroApp.hooks.hook('request', (event) => {
+    nitroApp.hooks.hook('request', (event: { node: { req: IncomingMessage } }) => {
       attachUpgrade(serverOf(event.node.req))
     })
 
@@ -234,7 +234,7 @@ export default defineNitroPlugin((nitroApp: any) => {
           ack?.({ success: false, tempId, error: message })
         }
         try {
-          await assertAllowed(socket.userId, 'chat')
+          await assertAllowed(socket.userId as string, 'chat')
         } catch (err) {
           return fail((err as { statusMessage?: string }).statusMessage || 'Chat is restricted on your account')
         }

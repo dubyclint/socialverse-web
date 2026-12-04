@@ -20,12 +20,12 @@ export const buildCreatorInsights = async (db: Db, ownerId: string | null, posts
   const since = new Date(Date.now() - days * 86_400_000).toISOString()
   const [{ data: views }, { data: earnings }] = await Promise.all([
     db.from('post_views').select('post_id, viewer_id, surface, country' as never).in('post_id', ids.slice(0, 200)).gte('viewed_at', since).limit(50000),
-    db.from('ad_revenue_events').select('post_id, wallet_credit_amount, fund_credit_amount').in('post_id', ids.slice(0, 200)).eq('credited', true).limit(50000)
+    db.from('ad_revenue_events' as never).select('post_id, wallet_credit_amount, fund_credit_amount' as never).in('post_id', ids.slice(0, 200)).eq('credited', true).limit(50000)
   ])
   const viewRows = (views ?? []) as unknown as { post_id: string, viewer_id: string | null, surface: string | null, country: string | null }[]
 
   const earnedByPost = new Map<string, number>()
-  for (const e of (earnings ?? []) as { post_id: string | null, wallet_credit_amount: number | null, fund_credit_amount: number | null }[]) {
+  for (const e of (earnings ?? []) as unknown as { post_id: string | null, wallet_credit_amount: number | null, fund_credit_amount: number | null }[]) {
     if (!e.post_id) continue
     earnedByPost.set(e.post_id, (earnedByPost.get(e.post_id) ?? 0) + Number(e.wallet_credit_amount ?? 0) + Number(e.fund_credit_amount ?? 0))
   }

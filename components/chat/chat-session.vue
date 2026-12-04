@@ -1051,7 +1051,7 @@ const togglePin = async () => {
   try {
     const response = await $fetch(`/api/chat/${props.chat.id}/membership`, { method: 'PATCH', body: { pinned: !props.chat.isPinned } })
     emit('membershipChanged', { chatId: props.chat.id, pinned: response.pinned })
-  } catch (error: any) {
+  } catch (error) {
     alert(error?.data?.statusMessage || 'Could not update pin')
   }
 }

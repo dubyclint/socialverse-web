@@ -124,7 +124,7 @@ const codeLive = (c: Code) => c.is_active && new Date(c.expires_at).getTime() > 
 
 async function run<T>(fn: () => Promise<T>, ok?: string) {
   busy.value = true; error.value = ''; notice.value = ''
-  try { const r = await fn(); if (ok) notice.value = ok; return r } catch (e) { error.value = errMsg(e) } finally { busy.value = false }
+  try { const r = await fn(); if (ok) notice.value = ok; return r } catch (e) { error.value = errMsg(e); return undefined } finally { busy.value = false }
 }
 
 async function load() {
