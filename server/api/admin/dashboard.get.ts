@@ -1,4 +1,5 @@
 import { getSupabaseClient } from '~/server/utils/database'
+import { requireStaff } from '~/server/utils/staff'
 
 interface DashboardStats {
   totalUsers: number
@@ -17,7 +18,8 @@ interface DashboardStats {
   }
 }
 
-export default defineEventHandler(async (_event): Promise<DashboardStats> => {
+export default defineEventHandler(async (event): Promise<DashboardStats> => {
+  await requireStaff(event, 'metrics')
   try {
     const supabase = await getSupabaseClient();
 
