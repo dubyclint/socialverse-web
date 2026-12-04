@@ -1,6 +1,7 @@
 {
   "name": "viorp-web",
   "billing": { "deploymentPlan": "replace-with-project-plan" },
+  "buildSource": "git",
   "vcsData": {
     "projectType": "github",
     "projectUrl": "https://github.com/dubyclint/socialverse-web",
