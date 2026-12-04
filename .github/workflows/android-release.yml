@@ -3,8 +3,7 @@ name: Android release (Play Internal Testing)
 on:
   push:
     branches: [main]
-    # The store app bundles the web build, so web-only changes reach native
-    # users on the next native-relevant push or a manual run (workflow_dispatch).
+    # Native changes go to the Play internal track. Web-only updates use OTA.
     paths:
       - 'android/**'
       - 'capacitor.config.ts'
@@ -12,6 +11,7 @@ on:
       - 'package-lock.json'
       - 'plugins/capacitor-hardware.client.ts'
       - 'plugins/platform.client.ts'
+      - 'plugins/native-updates.client.ts'
       - 'composables/use-device-platform.ts'
       - 'composables/use-native-bridge.ts'
       - 'nuxt.config.ts'
@@ -24,7 +24,9 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref_name == 'main' || github.ref_name == 'staging'
     runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'staging' && 'staging' || 'production' }}
 
     env:
       # Locked application id — must never change: the Play listing and the
@@ -78,8 +80,12 @@ jobs:
 
       - name: Build static web bundle and sync Capacitor
         env:
+          CAPGO_CHANNEL: ${{ github.ref_name == 'staging' && 'development' || 'production' }}
+          CAPGO_PUBLIC_KEY: ${{ secrets.CAPGO_PUBLIC_KEY || vars.CAPGO_PUBLIC_KEY }}
+          NUXT_PUBLIC_SITE_URL: ${{ vars.NUXT_PUBLIC_SITE_URL }}
           NUXT_PUBLIC_SUPABASE_URL: ${{ env.SUPABASE_URL }}
           NUXT_PUBLIC_SUPABASE_ANON_KEY: ${{ env.SUPABASE_ANON_KEY }}
+          NUXT_PUBLIC_FCM_MIN_BUILD: ${{ vars.NUXT_PUBLIC_FCM_MIN_BUILD }}
         run: npm run build:mobile
 
       - name: Restore release keystore
@@ -96,6 +102,7 @@ jobs:
           VIORP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           VIORP_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           VIORP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VIORP_VERSION_NAME: ${{ vars.VIORP_NATIVE_VERSION || '1.0' }}
           # Play rejects a re-used versionCode, so it tracks the run number,
           # offset past the codes Play already consumed from earlier runs.
           # (GitHub expressions have no arithmetic, so the offset is applied here.)

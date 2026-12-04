@@ -1,0 +1,108 @@
+name: Deploy web and publish Capacitor OTA
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+      channel:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Build the exact commit on Northflank
+        env:
+          NORTHFLANK_TOKEN: ${{ secrets.NORTHFLANK_TOKEN }}
+          NORTHFLANK_PROJECT_ID: ${{ vars.NORTHFLANK_PROJECT_ID }}
+          NORTHFLANK_SERVICE_ID: ${{ vars.NORTHFLANK_SERVICE_ID }}
+        run: |
+          set -euo pipefail
+          : "${NORTHFLANK_TOKEN:?Missing NORTHFLANK_TOKEN}"
+          : "${NORTHFLANK_PROJECT_ID:?Missing NORTHFLANK_PROJECT_ID}"
+          : "${NORTHFLANK_SERVICE_ID:?Missing NORTHFLANK_SERVICE_ID}"
+          url="https://api.northflank.com/v1/projects/$NORTHFLANK_PROJECT_ID/services/$NORTHFLANK_SERVICE_ID/build"
+          headers=(-H "Authorization: Bearer $NORTHFLANK_TOKEN" -H 'Content-Type: application/json')
+          body="$(jq -cn --arg sha "$GITHUB_SHA" '{sha:$sha}')"
+          build="$(curl --fail-with-body --silent --show-error --max-time 30 "${headers[@]}" --data "$body" "$url" | jq -er '.data.id')"
+          echo "Northflank build: $build"
+          while true; do
+            response="$(curl --fail-with-body --silent --show-error --max-time 30 "${headers[@]}" "$url/$build")"
+            status="$(jq -er '.data.status' <<< "$response")"
+            case "$status" in
+              SUCCESS) break ;;
+              ABORTED|FAILURE|SUBMISSION_FAILURE|CRASHED|UNSCHEDULABLE) echo "::error::Northflank build $build: $status"; exit 1 ;;
+            esac
+            sleep 15
+          done
+      - name: Wait for Northflank to deploy the commit
+        env:
+          NORTHFLANK_TOKEN: ${{ secrets.NORTHFLANK_TOKEN }}
+          NORTHFLANK_PROJECT_ID: ${{ vars.NORTHFLANK_PROJECT_ID }}
+          NORTHFLANK_SERVICE_ID: ${{ vars.NORTHFLANK_SERVICE_ID }}
+        run: |
+          set -euo pipefail
+          url="https://api.northflank.com/v1/projects/$NORTHFLANK_PROJECT_ID/services/$NORTHFLANK_SERVICE_ID/deployment"
+          while true; do
+            response="$(curl --fail-with-body --silent --show-error --max-time 30 -H "Authorization: Bearer $NORTHFLANK_TOKEN" "$url")"
+            if jq -e --arg sha "$GITHUB_SHA" '.data.internal.deployedSHA == $sha' <<< "$response" >/dev/null; then
+              echo "Northflank deployed $GITHUB_SHA"
+              break
+            fi
+            sleep 15
+          done
+
+  ota:
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.environment }}
+    env:
+      CAPGO_CHANNEL: ${{ inputs.channel }}
+      CAPGO_PUBLIC_KEY: ${{ secrets.CAPGO_PUBLIC_KEY || vars.CAPGO_PUBLIC_KEY }}
+      NUXT_PUBLIC_SITE_URL: ${{ vars.NUXT_PUBLIC_SITE_URL }}
+      NUXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NUXT_PUBLIC_SUPABASE_URL || vars.SUPABASE_URL || vars.NUXT_PUBLIC_SUPABASE_URL }}
+      NUXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || secrets.NUXT_PUBLIC_SUPABASE_ANON_KEY || vars.SUPABASE_ANON_KEY || vars.NUXT_PUBLIC_SUPABASE_ANON_KEY }}
+      NUXT_PUBLIC_FCM_MIN_BUILD: ${{ vars.NUXT_PUBLIC_FCM_MIN_BUILD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check release settings
+        run: |
+          set -euo pipefail
+          : "${CAPGO_PUBLIC_KEY:?Missing CAPGO_PUBLIC_KEY}"
+          : "${NUXT_PUBLIC_SITE_URL:?Missing NUXT_PUBLIC_SITE_URL}"
+          : "${NUXT_PUBLIC_SUPABASE_URL:?Missing Supabase URL}"
+          : "${NUXT_PUBLIC_SUPABASE_ANON_KEY:?Missing Supabase anon key}"
+          case "$NUXT_PUBLIC_SITE_URL" in https://*) ;; *) exit 1 ;; esac
+          [[ "$CAPGO_PUBLIC_KEY" == '-----BEGIN RSA PUBLIC KEY-----'* ]] || { echo "::error::Capgo requires a PKCS#1 RSA public key"; exit 1; }
+      - run: npm ci
+      - run: npm run generate
+      - name: Publish encrypted bundle to Capgo
+        env:
+          CAPGO_TOKEN: ${{ secrets.CAPGO_TOKEN }}
+          CAPGO_PRIVATE_KEY: ${{ secrets.CAPGO_PRIVATE_KEY }}
+          CAPGO_MIN_NATIVE_VERSION: ${{ vars.CAPGO_MIN_NATIVE_VERSION }}
+        run: |
+          set -euo pipefail
+          : "${CAPGO_TOKEN:?Missing CAPGO_TOKEN}"
+          : "${CAPGO_PRIVATE_KEY:?Missing CAPGO_PRIVATE_KEY}"
+          : "${CAPGO_MIN_NATIVE_VERSION:?Missing CAPGO_MIN_NATIVE_VERSION}"
+          expected="$(printf '%s\n' "$CAPGO_PUBLIC_KEY" | openssl pkey -pubin -pubout -outform DER | sha256sum)"
+          actual="$(printf '%s\n' "$CAPGO_PRIVATE_KEY" | openssl pkey -pubout -outform DER | sha256sum)"
+          test "$expected" = "$actual" || { echo "::error::Capgo public/private key mismatch"; exit 1; }
+          test -s .output/public/index.html
+          npx --yes @capgo/cli@8.122.0 bundle upload com.viorp.app --channel "$CAPGO_CHANNEL" \
+            --bundle "1.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" --path .output/public \
+            --min-update-version "$CAPGO_MIN_NATIVE_VERSION" --key-data-v2 "$CAPGO_PRIVATE_KEY"

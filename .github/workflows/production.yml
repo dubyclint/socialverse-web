@@ -1,0 +1,20 @@
+name: Production release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viorp-release-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    uses: ./.github/workflows/release.yml
+    with:
+      environment: production
+      channel: production
+    secrets: inherit

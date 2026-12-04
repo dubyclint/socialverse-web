@@ -1,0 +1,20 @@
+name: Staging release
+
+on:
+  push:
+    branches: [staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viorp-release-staging
+  cancel-in-progress: false
+
+jobs:
+  release:
+    uses: ./.github/workflows/release.yml
+    with:
+      environment: staging
+      channel: development
+    secrets: inherit
