@@ -16,6 +16,7 @@ import { registerCallHandlers } from './calls'
 import { assertAllowed } from '~/server/utils/staff'
 import { pageRoomsById, pageSenderOverride } from '~/server/utils/page-chat'
 import { readReceiptsOn } from '~/server/utils/privacy-visibility'
+import { allowedCorsOrigins } from '~/server/gateway/security/cors-origins'
 
 const EDIT_WINDOW_MS = 10 * 60 * 1000
 
@@ -32,7 +33,7 @@ let io: SocketIOServer | null = null
 export default defineNitroPlugin((nitroApp: any) => {
   console.log('[Socket.IO Plugin] 🚀 Initializing Socket.IO server...')
 
-  if (process.env.NITRO_PRERENDER === 'true') {
+  if (import.meta.prerender || process.env.NITRO_PRERENDER === 'true') {
     console.log('[Socket.IO Plugin] ⏭️ Skipping during prerender')
     return
   }
@@ -43,13 +44,16 @@ export default defineNitroPlugin((nitroApp: any) => {
 
   try {
     // Initialize Engine.io and Socket.IO cleanly once via Nitro
-    const engine = new Engine()
-    io = new SocketIOServer({
+    const origins = allowedCorsOrigins()
+    const engine = new Engine({
       cors: {
-        origin: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+        origin: origins,
         methods: ['GET', 'POST'],
         credentials: true
       },
+      allowRequest: (req, callback) => callback(null, !req.headers.origin || origins.includes(req.headers.origin))
+    })
+    io = new SocketIOServer({
       transports: ['websocket', 'polling'],
       pingInterval: 25000,
       pingTimeout: 60000
