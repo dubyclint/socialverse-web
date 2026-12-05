@@ -63,6 +63,9 @@ export default defineNuxtConfig({
     // whether or not SUPABASE_URL is present at build time (it otherwise defaults
     // to a value derived from the URL, which would differ between build and runtime).
     cookiePrefix: 'sb-socialverse',
+    // Native shells keep the session in localStorage: WebView cookies expire after 8 idle
+    // hours and are lost when Android kills the app before CookieManager flushes them.
+    useSsrCookies: !isCapacitorBuild,
     cookieOptions: {
       // Rewritten on every token refresh while the app is open, so it only lapses after 8 idle hours.
       maxAge: 60 * 60 * 8,
