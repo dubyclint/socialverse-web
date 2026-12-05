@@ -1735,16 +1735,27 @@ watch(() => props.messages, () => {
   .message-input-container { padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
   .input-area { gap: 2px; align-items: center; }
   .input-btn, .voice-btn, .send-btn { padding: 6px; }
+  .input-btn, .voice-btn, .send-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; }
   .text-input-container {
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 44px;
+    min-height: 40px;
     display: flex;
     align-items: center;
-    padding: 8px 14px;
-    border-radius: 24px;
+    padding: 8px 12px;
+    border-radius: 20px;
   }
-  .message-input { font-size: 16px; }
+  .message-input {
+    display: block;
+    font-size: 16px;
+    line-height: 22px;
+    height: 22px;
+    padding: 0;
+    color: inherit;
+    scrollbar-width: none;
+  }
+  .message-input::-webkit-scrollbar { display: none; }
+  .message-input::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 .contact-form-backdrop { position: fixed; inset: 0; z-index: 1100; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .contact-form { width: min(380px, 100%); background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
