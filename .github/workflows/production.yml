@@ -1,0 +1,20 @@
+name: Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/_deploy.yml
+    with:
+      environment: production
+      web_service: viorp-web
+      ota_channel: production
+      site_url: https://viorp.com
+    secrets: inherit

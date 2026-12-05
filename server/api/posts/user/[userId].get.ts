@@ -11,6 +11,7 @@ import { serverSupabaseClient } from '#supabase/server'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { loadRelationships } from '~/server/utils/social-graph'
 import { actingPageId, getLikedPostIds } from '~/server/utils/actor'
+import { getOptionalUser } from '~/server/utils/auth'
 
 interface PostsResponse {
   success: boolean
@@ -35,7 +36,8 @@ export default defineEventHandler(async (event): Promise<PostsResponse> => {
     // ============================================================================
     const supabase = await serverSupabaseClient(event)
     
-    const { data: { session } } = await supabase.auth.getSession()
+    const authed = await getOptionalUser(event)
+    const session = authed ? { user: authed } : null
     const currentUserId = session?.user?.id
 
     // ============================================================================
@@ -112,6 +114,7 @@ export default defineEventHandler(async (event): Promise<PostsResponse> => {
       .in('privacy', privacyFilter)
       .eq('is_draft', false)
       .is('scheduled_at', null)
+      .order('pinned_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false })
       .range(offset, offset + limit - 1)
 
@@ -140,6 +143,8 @@ export default defineEventHandler(async (event): Promise<PostsResponse> => {
       id: row.id,
       content: row.content ?? '',
       created_at: row.created_at,
+      pinned_at: row.pinned_at ?? null,
+      views_count: row.views_count ?? 0,
       media: row.media_urls ?? [],
       hashtags: row.hashtags ?? [],
       likes_count: row.likes_count ?? 0,

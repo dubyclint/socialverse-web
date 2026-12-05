@@ -1,5 +1,5 @@
 import { serverSupabaseClient } from '#supabase/server'
-import { requireRole } from '~/server/utils/rbac'
+import { requireStaff } from '~/server/utils/staff'
 import type { Database } from '~/types/database.types'
 
 interface ReviewBody {
@@ -9,7 +9,7 @@ interface ReviewBody {
 
 /** Admin verification of a payout method against the seller's KYC identity. */
 export default defineEventHandler(async (event) => {
-  const actor = await requireRole(event, 'manager')
+  const actor = await requireStaff(event, 'p2p')
   const id = getRouterParam(event, 'id')
   const body = await readBody<ReviewBody>(event)
   const supabase = await serverSupabaseClient<Database>(event)

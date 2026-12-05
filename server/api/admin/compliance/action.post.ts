@@ -1,6 +1,6 @@
 import { readBody } from 'h3'
 import { getServiceClient } from '~/server/utils/supabase-admin'
-import { logStaffAction, requireStaff } from '~/server/utils/staff'
+import { forgetBanState, logStaffAction, requireStaff } from '~/server/utils/staff'
 import { sendNotification } from '~/server/utils/send-notification'
 import { RESTRICTION_KEYS } from '~/utils/staff-permissions'
 
@@ -68,6 +68,7 @@ export default defineEventHandler(async (event) => {
 
   const { error } = await service.from('user').update({ ...patch, updated_at: new Date().toISOString() } as never).eq('user_id', body.userId)
   if (error) throw createError({ statusCode: 500, statusMessage: error.message })
+  forgetBanState(body.userId)
   await logStaffAction(staff.id, `compliance_${body.action}`, 'user', body.userId, { feature: body.feature ?? null, until, reason })
   await sendNotification(event, body.userId, 'system', message, staff.id)
   return { success: true }

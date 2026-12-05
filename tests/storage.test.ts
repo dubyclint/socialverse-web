@@ -5,6 +5,7 @@
 
 import { describe, it, expect } from 'vitest'
 import { validateFile, STORAGE_CONFIG } from '~/server/utils/storage'
+import { POST_IMAGE_MAX_BYTES } from '~/utils/post-media'
 
 describe('Storage System', () => {
   // ============================================================================
@@ -64,7 +65,7 @@ describe('Storage System', () => {
 
     it('should have correct size limits', () => {
       expect(STORAGE_CONFIG.buckets.avatars.maxSize).toBe(5 * 1024 * 1024)
-      expect(STORAGE_CONFIG.buckets.posts.maxSize).toBe(50 * 1024 * 1024)
+      expect(STORAGE_CONFIG.buckets.posts.maxSize).toBe(POST_IMAGE_MAX_BYTES)
       expect(STORAGE_CONFIG.buckets['chat-media'].maxSize).toBe(25 * 1024 * 1024)
     })
 
@@ -82,8 +83,8 @@ describe('Storage System', () => {
     const testCases = [
       { bucket: 'avatars', size: 5 * 1024 * 1024, shouldPass: true },
       { bucket: 'avatars', size: 6 * 1024 * 1024, shouldPass: false },
-      { bucket: 'posts', size: 50 * 1024 * 1024, shouldPass: true },
-      { bucket: 'posts', size: 51 * 1024 * 1024, shouldPass: false },
+      { bucket: 'posts', size: POST_IMAGE_MAX_BYTES, shouldPass: true },
+      { bucket: 'posts', size: POST_IMAGE_MAX_BYTES + 1024 * 1024, shouldPass: false },
       { bucket: 'streams', size: 100 * 1024 * 1024, shouldPass: true },
       { bucket: 'streams', size: 101 * 1024 * 1024, shouldPass: false }
     ]

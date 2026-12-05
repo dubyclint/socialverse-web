@@ -9,6 +9,8 @@ import { CANDIDATE_COLUMNS, getAuthors, getCandidatePool, getPageAuthors } from 
 import type { CandidatePost } from '~/server/utils/feed-cache'
 import { getLikedPostIds } from '~/server/utils/actor'
 import { parseRepostRef } from '~/server/utils/repost'
+import { CORE_CODES, loadViewerLanguages } from '~/server/utils/viewer-languages'
+import type { ViewerLanguages } from '~/server/utils/viewer-languages'
 
 export interface FeedRankingWeights {
   like_weight: number
@@ -23,6 +25,10 @@ export interface FeedRankingWeights {
   seen_penalty: number
   language_boost?: number
   region_boost?: number
+  /** Share of top slots for languages added in the last 24h (default 0.7). */
+  language_override_share?: number
+  /** Share for the viewer's extra languages after the window (default 0.5). */
+  language_normal_share?: number
 }
 
 export interface AdServingConfig {
@@ -82,6 +88,7 @@ export interface RankedPost {
   comments_count: number
   shares_count: number
   gifts_count: number
+  views_count: number
   liked_by_me: boolean
   author: FeedAuthor | null
   repost_of: RepostSource | null
@@ -137,6 +144,26 @@ export const viewerLocale = (event: H3Event): ViewerLocale => {
   }
 }
 
+/**
+ * 24-hour override → 50:50 normalization. Languages added in the last 24h take
+ * `language_override_share` (70%) of slots; afterwards the viewer's extra languages and
+ * the organic baseline (native language, geo, social graph) are blended 50:50.
+ */
+export const blendLanguages = <T extends { id: string }>(sorted: T[], langOf: Map<string, string | null>, langs: ViewerLanguages, weights: FeedRankingWeights): T[] => {
+  const target = new Set(langs.overrides.length ? langs.overrides : langs.custom.filter(c => c !== langs.primary))
+  if (!target.size) return sorted
+  const share = langs.overrides.length ? (weights.language_override_share ?? 0.7) : (weights.language_normal_share ?? 0.5)
+  const t: T[] = []; const o: T[] = []
+  for (const p of sorted) (target.has(langOf.get(p.id) ?? '') ? t : o).push(p)
+  const out: T[] = []
+  let picked = 0
+  while (t.length || o.length) {
+    const takeTarget = t.length && (!o.length || picked / (out.length + 1) < share)
+    if (takeTarget) { out.push(t.shift()!); picked++ } else out.push(o.shift()!)
+  }
+  return out
+}
+
 /** Reorders a ranked list so the same author never appears twice in a row when an alternative exists. */
 const diversify = <T extends { author: FeedAuthor | null }>(posts: T[]): T[] => {
   const pending = [...posts]
@@ -157,7 +184,8 @@ export const rankPosts = async (
   weights: FeedRankingWeights,
   tab: FeedTab = 'for-you',
   likerPageId: string | null = null,
-  locale: ViewerLocale = { language: null, country: null }
+  locale: ViewerLocale = { language: null, country: null },
+  opts: { veepGlobal?: boolean } = {}
 ): Promise<RankedPost[]> => {
   // Every read that only depends on the viewer runs in one parallel round trip;
   // the public pool is cached and the restricted/own reads are independent too.
@@ -169,6 +197,7 @@ export const rankPosts = async (
 
   const [
     viewerCountry,
+    langs,
     { data: following },
     { data: interestLinks },
     { data: interactions },
@@ -178,6 +207,7 @@ export const rankPosts = async (
     { data: own }
   ] = await Promise.all([
     countryLookup,
+    loadViewerLanguages(userId, locale),
     client.from('follows').select('following_id').eq('follower_id', userId),
     client.from('user_interests').select('interest_id').eq('user_id', userId),
     client
@@ -248,13 +278,26 @@ export const rankPosts = async (
     byId.set(row.id, row)
   }
 
+  // Veep Global: country slot allocation (local ≤3, 1 per other country, ≤3 when viral/pushed).
+  let slotIds: string[] = []
+  if (opts.veepGlobal && tab === 'global' && offset === 0) {
+    const { data: slots } = await getServiceClient().rpc('get_veep_global_stream' as never, { p_languages: langs.all, p_user_country: viewerCountry ?? langs.country ?? 'XX', p_limit: limit } as never)
+    slotIds = ((slots ?? []) as unknown as { post_id: string }[]).map(s => s.post_id)
+    const missing = slotIds.filter(id => !byId.has(id))
+    if (missing.length) {
+      const { data: extra } = await getServiceClient().from('posts').select(CANDIDATE_COLUMNS).in('id', missing).eq('privacy', 'public')
+      for (const row of (extra ?? []) as unknown as CandidatePost[]) byId.set(row.id, row)
+    }
+  }
+  const slotSet = new Set(slotIds)
+
   const rows: CandidatePost[] =
     tab === 'following'
       ? Array.from(byId.values()).filter(row => followingIds.has(row.page_id ?? row.user_id))
       : tab === 'hood'
         ? Array.from(byId.values()).filter(row => viewerCountry !== null && row.country === viewerCountry)
         : tab === 'global'
-          ? Array.from(byId.values()).filter(row => !viewerCountry || (row.country !== null && row.country !== viewerCountry))
+          ? Array.from(byId.values()).filter(row => slotSet.has(row.id) || !viewerCountry || (row.country !== null && row.country !== viewerCountry))
           : Array.from(byId.values())
 
   if (!rows.length) return []
@@ -304,8 +347,21 @@ export const rankPosts = async (
     }
 
     if (tab !== 'trending') {
-      if (locale.language && row.language === locale.language) score *= weights.language_boost ?? 1.5
-      if (viewerCountry && row.country === viewerCountry) score *= weights.region_boost ?? 1.25
+      // Language-first geo-cascade: posts in the viewer's languages render across borders;
+      // tier 1 = social graph / same country, tier 2 = same language elsewhere (by velocity),
+      // tier 3 = other core languages, tier 4 = long-tail languages.
+      const lang = row.language_tag ?? row.language
+      const country = row.country_code ?? row.country
+      const speaks = !!lang && langs.all.includes(lang)
+      const universal = row.is_universal_audio === true || lang === 'zxx'
+      const social = followingIds.has(row.page_id ?? row.user_id) || affinityAuthorIds.has(row.user_id)
+      if (speaks || universal || !lang) {
+        if (social || (viewerCountry && country === viewerCountry)) score *= (weights.language_boost ?? 1.5) * (weights.region_boost ?? 1.25)
+        else if (speaks) score *= (weights.language_boost ?? 1.5) * (1 + Math.min(1, Number(row.view_velocity ?? 0) / 10))
+      } else if (CORE_CODES.has(lang)) score *= 0.6
+      else score *= 0.3
+      if (row.momentum_retained) score *= 1 + Math.log1p(Number(row.momentum_score ?? 0))
+      if (row.is_admin_pushed) score *= 1.5
     }
 
     const seen = seenPostIds.has(row.id)
@@ -324,6 +380,7 @@ export const rankPosts = async (
       comments_count: row.comments_count ?? 0,
       shares_count: row.shares_count ?? 0,
       gifts_count: 0,
+      views_count: row.views_count ?? 0,
       liked_by_me: likedPostIds.has(row.id),
       repost_of: null,
       author: pageAuthor
@@ -354,7 +411,13 @@ export const rankPosts = async (
   })
 
   const sorted = scored.sort((a, b) => b.score - a.score)
-  const page = (tab === 'trending' ? sorted : diversify(sorted)).slice(offset, offset + limit)
+  const langOf = new Map(rows.map(r => [r.id, r.language_tag ?? r.language]))
+  const ordered = tab === 'trending' ? sorted : diversify(blendLanguages(sorted, langOf, langs, weights))
+  if (slotIds.length) {
+    const rank = new Map(slotIds.map((id, i) => [id, i]))
+    ordered.sort((a, b) => (rank.get(a.id) ?? 1e9) - (rank.get(b.id) ?? 1e9))
+  }
+  const page = ordered.slice(offset, offset + limit)
 
   // Reposts carry the original post inline so the card can render it.
   const repostRefs = new Map<string, string>()

@@ -180,6 +180,8 @@ import MediaLightbox from '~/components/chat/media-lightbox.vue'
 import type { FeedPost } from '~/composables/useSocialFeed'
 import { useFileUpload } from '~/composables/use-file-upload'
 import { useContextStore } from '~/stores/context'
+import { usePublicOrigin } from '~/composables/usePublicOrigin'
+const publicOrigin = usePublicOrigin()
 
 interface PageView {
   id: string, name: string, handle: string, category: string | null, bio: string | null, avatar_url: string | null
@@ -367,7 +369,7 @@ const messagePage = () => run(async () => {
 })
 const sharePage = async () => {
   if (!page.value) return
-  const url = `${window.location.origin}/pages/${page.value.handle}`
+  const url = `${publicOrigin()}/pages/${page.value.handle}`
   try {
     if (navigator.share) await navigator.share({ title: page.value.name, url })
     else { await navigator.clipboard.writeText(url); notice.value = 'Link copied' }

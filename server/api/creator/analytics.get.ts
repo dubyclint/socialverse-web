@@ -3,6 +3,8 @@ import { requireStaff } from '~/server/utils/staff'
 import { requireUser } from '~/server/utils/auth'
 import { isMonetized } from '~/server/utils/monetization'
 import { loadCreatorRevenueConfig, revenueDb } from '~/server/utils/creator-revenue'
+import { buildCreatorInsights } from '~/server/utils/creator-insights'
+import { getServiceClient } from '~/server/utils/supabase-admin'
 
 /** Creator Studio data (own data for monetized creators; any creator for staff): plays, ad-interacted engaged views, ledger, drop-off curve. */
 export default defineEventHandler(async (event) => {
@@ -14,11 +16,11 @@ export default defineEventHandler(async (event) => {
   const db = revenueDb()
   if (pageId) {
     const { data: role } = await db.from('page_admins').select('role').eq('page_id', pageId).eq('user_id', user.id).maybeSingle()
-    if (!role) await requireStaff(event)
-  } else if (!(creatorId === user.id && await isMonetized(user.id))) await requireStaff(event)
+    if (!role) await requireStaff(event, 'metrics')
+  } else if (!(creatorId === user.id && await isMonetized(user.id))) await requireStaff(event, 'metrics')
   const cfg = await loadCreatorRevenueConfig()
   const gate = cfg.engaged_seconds
-  const { data: posts } = await db.from('posts').select('id, views_count, content, media_urls, created_at').eq(pageId ? 'page_id' : 'user_id', pageId || creatorId).or(pageId ? `page_id.eq.${pageId}` : 'page_id.is.null').order('created_at', { ascending: false }).limit(200)
+  const { data: posts } = await db.from('posts').select('id, views_count, engaged_views_count, likes_count, comments_count, shares_count, content, media_urls, created_at').eq(pageId ? 'page_id' : 'user_id', pageId || creatorId).or(pageId ? `page_id.eq.${pageId}` : 'page_id.is.null').order('created_at', { ascending: false }).limit(200)
   const ids = (posts ?? []).map(p => p.id)
   // Page studios cover the Page's own posts; personal studios cover the creator's earnings.
   const scopeIds = ids.length ? ids : ['00000000-0000-0000-0000-000000000000']
@@ -34,5 +36,6 @@ export default defineEventHandler(async (event) => {
   const secs = ((watches ?? []) as { watch_ms: number }[]).map(w => w.watch_ms / 1000)
   const curve = Array.from({ length: 31 }, (_, i) => i * 2).map(t => ({ t, pct: secs.length ? Math.round((secs.filter(s => s >= t).length / secs.length) * 1000) / 10 : 0 }))
   const plays = (posts ?? []).reduce((s, p) => s + Number((p as { views_count?: number }).views_count ?? 0), 0)
-  return { engagedSeconds: gate, plays, adInteractedEngagedViews: adViews ?? 0, reachAdWindowPct: secs.length ? Math.round((secs.filter(s => s >= gate).length / secs.length) * 1000) / 10 : 0, curve, ledger: ledger ?? [], balance: balance ?? { pending_amount: 0, lifetime_amount: 0 } }
+  const insights = await buildCreatorInsights(getServiceClient(), pageId ? null : creatorId, (posts ?? []) as never)
+  return { ...insights, engagedSeconds: gate, plays, adInteractedEngagedViews: adViews ?? 0, reachAdWindowPct: secs.length ? Math.round((secs.filter(s => s >= gate).length / secs.length) * 1000) / 10 : 0, curve, ledger: ledger ?? [], balance: balance ?? { pending_amount: 0, lifetime_amount: 0 } }
 })

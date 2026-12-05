@@ -1,9 +1,9 @@
 import { serverSupabaseClient } from '#supabase/server'
-import { requireRole } from '~/server/utils/rbac'
+import { requireStaff } from '~/server/utils/staff'
 import type { Database } from '~/types/database.types'
 
 export default defineEventHandler(async (event) => {
-  await requireRole(event, 'manager')
+  await requireStaff(event, 'p2p')
   const { status } = getQuery(event) as { status?: Database['public']['Enums']['seller_method_state'] }
   const supabase = await serverSupabaseClient<Database>(event)
 

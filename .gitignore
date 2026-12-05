@@ -101,3 +101,4 @@ Thumbs.db
 # ✅ nitro.config.ts (Nitro configuration)
 # ✅ Dockerfile (Docker configuration)
 # ✅ All source code files
+__pycache__/

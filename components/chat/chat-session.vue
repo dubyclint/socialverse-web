@@ -92,6 +92,10 @@
               <icon name="palette" />
               Theme &amp; background
             </button>
+            <button @click="togglePin" class="menu-item">
+              <icon name="pin" />
+              {{ chat.isPinned ? 'Unpin chat' : 'Pin chat' }}
+            </button>
             <button @click="toggleMute" class="menu-item">
               <icon :name="chat.isMuted ? 'volume-2' : 'volume-x'" />
               {{ chat.isMuted ? 'Unmute' : 'Mute' }}
@@ -1039,6 +1043,16 @@ const viewSharedMedia = async () => {
   } catch (error) {
     console.error('Failed to load shared media:', error)
     sharedMedia.value = []
+  }
+}
+
+const togglePin = async () => {
+  showMoreMenu.value = false
+  try {
+    const response = await $fetch(`/api/chat/${props.chat.id}/membership`, { method: 'PATCH', body: { pinned: !props.chat.isPinned } })
+    emit('membershipChanged', { chatId: props.chat.id, pinned: response.pinned })
+  } catch (error) {
+    alert(error?.data?.statusMessage || 'Could not update pin')
   }
 }
 

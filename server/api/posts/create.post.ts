@@ -13,7 +13,9 @@ import { notifyMentions } from '~/server/utils/mention-notify'
 import { resolveActor } from '~/server/utils/actor'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { viewerLocale } from '~/server/utils/feed-ranker'
+import { isPostLanguageCode } from '~/shared/languages'
 import { assertAllowed } from '~/server/utils/staff'
+import { getOptionalUser } from '~/server/utils/auth'
 
 interface CreatePostRequest {
   content: string
@@ -25,6 +27,7 @@ interface CreatePostRequest {
     type: string
   }>
   scheduledAt?: string
+  languageTag?: string | null
   saveAsDraft?: boolean
 }
 
@@ -44,7 +47,9 @@ export default defineEventHandler(async (event): Promise<CreatePostResponse> => 
     // ============================================================================
     const supabase = await serverSupabaseClient(event)
     
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+    const authed = await getOptionalUser(event)
+    const session = authed ? { user: authed } : null
+    const sessionError = null
 
     if (sessionError || !session?.user) {
       console.error('[Posts Create API] ❌ Unauthorized')
@@ -116,13 +121,19 @@ export default defineEventHandler(async (event): Promise<CreatePostResponse> => 
     let scheduledAt = null
     if (body.scheduledAt) {
       const scheduledDate = new Date(body.scheduledAt)
+      if (Number.isNaN(scheduledDate.getTime())) {
+        throw createError({ statusCode: 400, statusMessage: 'Invalid scheduled time' })
+      }
+      if (scheduledDate.getTime() > Date.now() + 365 * 86_400_000) {
+        throw createError({ statusCode: 400, statusMessage: 'Posts can be scheduled up to 1 year ahead' })
+      }
       if (scheduledDate <= new Date()) {
         throw createError({
           statusCode: 400,
           statusMessage: 'Scheduled time must be in the future'
         })
       }
-      scheduledAt = body.scheduledAt
+      scheduledAt = scheduledDate.toISOString()
     }
 
     console.log('[Posts Create API] ✅ Validation passed')
@@ -149,7 +160,9 @@ export default defineEventHandler(async (event): Promise<CreatePostResponse> => 
         content: body.content?.trim() ?? '',
         privacy,
         hashtags: body.tags || [],
-        language: locale.language,
+        language: isPostLanguageCode(body.languageTag) ? body.languageTag : locale.language,
+        language_tag: isPostLanguageCode(body.languageTag) ? body.languageTag : (locale.language ? locale.language.slice(0, 5) : null),
+        country_code: postCountry,
         country: postCountry,
         media_urls: (body.media || []).map(item => item.url).filter(Boolean),
         scheduled_at: scheduledAt,
@@ -170,7 +183,7 @@ export default defineEventHandler(async (event): Promise<CreatePostResponse> => 
 
     console.log('[Posts Create API] ✅ Post created successfully')
 
-    if (!body.saveAsDraft && post.content) {
+    if (!body.saveAsDraft && !scheduledAt && post.content) {
       const actorName = pageId
         ? (await getServiceClient().from('pages').select('name').eq('id', pageId).maybeSingle()).data?.name
         : (await supabase.from('user').select('username').eq('user_id', userId).maybeSingle()).data?.username

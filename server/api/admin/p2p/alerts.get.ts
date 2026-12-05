@@ -1,10 +1,10 @@
 import { serverSupabaseClient } from '#supabase/server'
-import { requireRole } from '~/server/utils/rbac'
+import { requireStaff } from '~/server/utils/staff'
 import type { Database } from '~/types/database.types'
 
 /** Anti-fraud feed: frozen-listing edit attempts, disputes and other alerts. */
 export default defineEventHandler(async (event) => {
-  await requireRole(event, 'manager')
+  await requireStaff(event, 'p2p')
   const { kind, limit } = getQuery(event) as { kind?: string; limit?: string }
   const supabase = await serverSupabaseClient<Database>(event)
 

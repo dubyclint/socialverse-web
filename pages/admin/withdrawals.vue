@@ -119,6 +119,34 @@ const resolve = async (row: WithdrawalRow, status: 'processing' | 'successful' |
   }
 }
 
+const STATEMENT_NUM = [
+  { key: 'statement_fee_pew', label: 'Statement fee (PEW)' },
+  { key: 'verify_code_fee_pew', label: 'Verification code fee (PEW, 30 days)' },
+  { key: 'extend_fee_pew', label: 'Code extension fee (PEW)' }
+] as const
+const STATEMENT_TEXT = [
+  { key: 'company_name', label: 'Company name' }, { key: 'hq_address', label: 'HQ address' }, { key: 'hq_contact', label: 'HQ contact (phone / email)' },
+  { key: 'signatory_name', label: 'Signatory name (last page)' }, { key: 'signatory_position', label: 'Signatory position' },
+  { key: 'signature_url', label: 'Signature image URL' }, { key: 'stamp_url', label: 'Stamp image URL' }, { key: 'logo_url', label: 'Logo URL' }
+] as const
+const statementSettings = ref<Record<string, any> | null>(null)
+const statementBranches = ref('')
+const statementNotice = ref('')
+const loadStatementSettings = async () => {
+  try {
+    statementSettings.value = await $fetch<Record<string, any>>('/api/admin/statement-settings')
+    statementBranches.value = (statementSettings.value?.branches ?? []).join('\n')
+  } catch { statementSettings.value = null }
+}
+const saveStatementSettings = async () => {
+  if (!statementSettings.value) return
+  statementNotice.value = ''
+  try {
+    statementSettings.value = await $fetch<Record<string, any>>('/api/admin/statement-settings', { method: 'PUT', body: { ...statementSettings.value, branches: statementBranches.value } })
+    statementNotice.value = 'Saved.'
+  } catch (err) { error.value = errMsg(err, 'Could not save statement settings') }
+}
+
 const saveFees = async () => {
   if (!fees.value) return
   savingFees.value = true
@@ -138,6 +166,7 @@ watch(filter, loadRows)
 onMounted(() => {
   loadRows()
   loadFees()
+  loadStatementSettings()
 })
 </script>
 
@@ -209,6 +238,28 @@ onMounted(() => {
               {{ savingFees ? 'Saving…' : 'Save fees' }}
             </button>
             <span v-if="feeNotice" class="text-xs text-emerald-400">{{ feeNotice }}</span>
+          </div>
+        </form>
+      </section>
+
+      <section v-if="statementSettings" class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+        <h2 class="text-sm font-bold">Account statements &amp; verification</h2>
+        <form class="grid grid-cols-1 sm:grid-cols-2 gap-3" @submit.prevent="saveStatementSettings">
+          <label v-for="field in STATEMENT_NUM" :key="field.key" class="text-[11px] text-slate-400 space-y-1">
+            <span>{{ field.label }}</span>
+            <input v-model.number="statementSettings[field.key]" type="number" step="any" min="0" class="w-full bg-slate-950 border border-slate-800 rounded px-2 py-2 text-sm text-white font-mono">
+          </label>
+          <label v-for="field in STATEMENT_TEXT" :key="field.key" class="text-[11px] text-slate-400 space-y-1">
+            <span>{{ field.label }}</span>
+            <input v-model="statementSettings[field.key]" type="text" class="w-full bg-slate-950 border border-slate-800 rounded px-2 py-2 text-sm text-white">
+          </label>
+          <label class="sm:col-span-2 text-[11px] text-slate-400 space-y-1">
+            <span>Branch contacts (one per line)</span>
+            <textarea v-model="statementBranches" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded px-2 py-2 text-sm text-white" />
+          </label>
+          <div class="sm:col-span-2 flex items-center gap-3">
+            <button type="submit" class="px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600">Save statement settings</button>
+            <span v-if="statementNotice" class="text-xs text-emerald-400">{{ statementNotice }}</span>
           </div>
         </form>
       </section>

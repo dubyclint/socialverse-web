@@ -35,6 +35,11 @@ export default defineEventHandler(async (event) => {
       ? new Date(Date.now() + (body.mutedMinutes ?? 60 * 24 * 365 * 10) * 60_000).toISOString()
       : null
   }
+  if (body.pinned === true) {
+    const { count } = await service.from('chat_room_members').select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id).eq('is_pinned', true).neq('id', membership.id)
+    if ((count ?? 0) >= 5) throw createError({ statusCode: 409, statusMessage: 'You can pin up to 5 chats. Unpin one first.' })
+  }
   if (typeof body.pinned === 'boolean') patch.is_pinned = body.pinned
   if (typeof body.archived === 'boolean') patch.is_archived = body.archived
 
@@ -49,7 +54,7 @@ export default defineEventHandler(async (event) => {
     .select('muted_until, is_pinned, is_archived')
     .single()
 
-  if (error) throw createError({ statusCode: 500, statusMessage: error.message })
+  if (error) throw createError({ statusCode: /pin up to/.test(error.message) ? 409 : 500, statusMessage: error.message })
 
   return {
     success: true,

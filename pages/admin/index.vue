@@ -77,6 +77,7 @@ const GROUPS: { title: string, tiles: Tile[] }[] = [
     { to: '/admin/disputes', icon: 'alert-circle', title: 'Disputes', desc: 'Resolve trade disputes', perm: 'p2p' }
   ] },
   { title: 'Content & growth', tiles: [
+    { to: '/admin/insights', icon: 'bar-chart-2', title: 'Audience insights', desc: 'Users by country, gender, age; activity hours; feature usage', perm: 'metrics' },
     { to: '/admin/statuses', icon: 'clock', title: 'Statuses', desc: 'How long statuses stay visible', perm: 'admin' },
     { to: '/admin/announcements', icon: 'megaphone', title: 'Global announcement', desc: 'Show a notice to everyone', perm: 'announcements' },
     { to: '/admin/ads', icon: 'trending-up', title: 'Ads review & settings', desc: 'Approve ads, pricing, ad networks', perm: 'ads', queue: 'pendingAds' },

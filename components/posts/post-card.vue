@@ -1,5 +1,5 @@
 <template>
-  <article class="post-card" :class="{ sponsored }">
+  <article ref="cardEl" class="post-card" :class="{ sponsored }">
     <p v-if="post.repost_of" class="repost-banner">
       <Icon name="refresh" size="14" />
       <NuxtLink :to="authorLink" class="repost-author">{{ authorName }}</NuxtLink>
@@ -23,6 +23,7 @@
           <span class="handle">@{{ post.author?.username || 'unknown' }}</span>
           <span class="dot">·</span>
           <time :datetime="post.created_at">{{ formatTimeAgo(post.created_at) }}</time>
+          <span v-if="pinnedAt" class="pinned-tag"><Icon name="pin" size="11" /> Pinned</span>
         </span>
       </div>
       <div class="post-menu-wrap">
@@ -31,6 +32,7 @@
         </button>
         <ul v-if="menuOpen" class="post-menu" @click="menuOpen = false">
           <li v-if="isMine"><button type="button" @click="editing = true"><Icon name="edit" size="14" /> Edit post</button></li>
+          <li v-if="isMine"><button type="button" @click="togglePin"><Icon name="pin" size="14" /> {{ pinnedAt ? 'Unpin from profile' : 'Pin to profile' }}</button></li>
           <li v-if="isMine"><button type="button" @click="onDelete"><Icon name="trash" size="14" /> Delete post</button></li>
           <li><button type="button" @click="copyLink"><Icon name="copy" size="14" /> Copy link</button></li>
           <li v-if="!isMine"><button type="button" @click="report"><Icon name="flag" size="14" /> Report</button></li>
@@ -107,6 +109,7 @@
       <button type="button" class="action-btn" aria-label="Share" @click="onShare">
         <Icon name="share" size="18" /> <span>{{ sharesCount }}</span>
       </button>
+      <ViorpViewsBadge :views="viewsCount" variant="pill" />
       <button type="button" class="action-btn gift" aria-label="Send a gift" @click="$emit('pewgift', post)">
         <Icon name="gift" size="18" /> <span>{{ post.gifts_count ?? 0 }}</span>
       </button>
@@ -138,6 +141,8 @@ import PresenceDot from '~/components/presence-dot.vue'
 import VerifiedBadge from '~/components/VerifiedBadge.vue'
 import type { FeedPost, PostLiker } from '~/composables/useSocialFeed'
 import { useEngagementSync } from '~/composables/use-engagement-sync'
+import { usePublicOrigin } from '~/composables/usePublicOrigin'
+const publicOrigin = usePublicOrigin()
 
 const props = withDefaults(
   defineProps<{ post: FeedPost, sponsored?: boolean, viewerAvatar?: string }>(),
@@ -185,6 +190,15 @@ const commentsCount = ref(initial.comments)
 const sharesCount = ref(initial.shares)
 const content = ref(props.post.content)
 const textEl = ref<HTMLElement | null>(null)
+const cardEl = ref<HTMLElement | null>(null)
+const viewsCount = ref(props.post.views_count ?? 0)
+if (!props.sponsored) {
+  useTrackView(cardEl, props.post.id, 'post', async (id) => {
+    viewsCount.value += 1
+    const r = await $fetch<{ views: number }>(`/api/posts/${id}/view`, { method: 'POST', body: { source: viewSource() } }).catch(() => null)
+    if (r) viewsCount.value = Math.max(viewsCount.value, r.views)
+  })
+}
 const textOpen = ref(false)
 const textLong = ref(false)
 const measureText = () => { const el = textEl.value; if (el && !textOpen.value) textLong.value = el.scrollHeight > el.clientHeight + 2 }
@@ -216,7 +230,27 @@ const onCommentsSynced = (serverCount: number) => {
   commentsCount.value = serverCount + engagement.pendingFor(props.post.id).comments.length
 }
 
+const viewRoute = useRoute()
+const viewSource = () => {
+  const path = viewRoute.path
+  if (path.startsWith('/profile')) return 'profile'
+  if (path.startsWith('/pages')) return 'page'
+  if (path.startsWith('/search') || path.startsWith('/explore')) return 'search'
+  if (path.startsWith('/posts/')) return 'share'
+  if (path.startsWith('/feed') || path === '/') { const reason = (props.post as { reason?: string }).reason; return reason && reason !== 'following' ? 'suggested' : 'feed' }
+  return 'other'
+}
 const menuOpen = ref(false)
+const pinnedAt = ref<string | null>(props.post.pinned_at ?? null)
+async function togglePin() {
+  try {
+    const r = await $fetch<{ pinned_at: string | null }>(`/api/posts/${props.post.id}/pin`, { method: 'POST', body: { pinned: !pinnedAt.value } })
+    pinnedAt.value = r.pinned_at
+    flash(r.pinned_at ? 'Pinned to your profile' : 'Unpinned')
+  } catch (e: any) {
+    flash(e?.data?.statusMessage || 'Could not update pin')
+  }
+}
 const commentsOpen = ref(false)
 const likersOpen = ref(false)
 const likersLoading = ref(false)
@@ -309,7 +343,7 @@ const onShare = async () => {
 
 const copyLink = async () => {
   if (!import.meta.client) return
-  await navigator.clipboard?.writeText(`${window.location.origin}/posts/${props.post.id}`)
+  await navigator.clipboard?.writeText(`${publicOrigin()}/posts/${props.post.id}`)
   flash('Link copied')
 }
 
@@ -431,6 +465,7 @@ const formatTimeAgo = (value: string) => {
 .handle { overflow: hidden; text-overflow: ellipsis; }
 
 .post-menu-wrap { position: relative; flex-shrink: 0; }
+.pinned-tag { display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; color: #6fffd4; font-size: 11px; font-weight: 600; }
 
 .icon-btn {
   background: none;

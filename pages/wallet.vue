@@ -48,13 +48,13 @@ interface HistoryItem {
   created_at: string
 }
 
-const TABS = ['History', 'Gifts', 'Withdraw'] as const
+const TABS = ['History', 'Gifts', 'Withdraw', 'Statement & Verify'] as const
 type Tab = typeof TABS[number]
 
 const route = useRoute()
 const { cashRain } = useCelebrate()
 
-const requestedTab = TABS.find(t => t.toLowerCase() === String(route.query.tab ?? '').toLowerCase())
+const requestedTab = TABS.find(t => t.toLowerCase().startsWith(String(route.query.tab ?? '-').toLowerCase()))
 const activeTab = ref<Tab>(requestedTab ?? 'History')
 
 const summary = ref<WalletSummary | null>(null)
@@ -431,6 +431,8 @@ onMounted(() => {
             </button>
           </form>
         </section>
+
+        <WalletStatementVerify v-if="activeTab === 'Statement & Verify'" />
       </template>
     </div>
   </div>

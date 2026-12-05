@@ -46,6 +46,9 @@ export default defineNuxtPlugin(() => {
 
   if (!Capacitor.isNativePlatform()) return
 
+  // Confirms the OTA bundle booted; otherwise Capgo rolls back to the previous one.
+  import('@capgo/capacitor-updater').then(({ CapacitorUpdater }) => CapacitorUpdater.notifyAppReady()).catch(() => {})
+
   CapacitorApp.addListener('appUrlOpen', (event) => routeDeepLink(event.url))
   void CapacitorApp.getLaunchUrl().then(launch => launch?.url && routeDeepLink(launch.url)).catch(() => {})
 

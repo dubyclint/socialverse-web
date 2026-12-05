@@ -1,0 +1,135 @@
+{
+  "apiVersion": "v1.2",
+  "spec": {
+    "kind": "Workflow",
+    "spec": {
+      "type": "sequential",
+      "steps": [
+        {
+          "kind": "CombinedService",
+          "spec": {
+            "name": "viorp-web",
+            "description": "Nuxt/Nitro web + API. Background jobs are off here (VIORP_JOBS=off); viorp-worker runs them.",
+            "billing": {
+              "deploymentPlan": "nf-compute-200",
+              "buildPlan": "nf-compute-400-16"
+            },
+            "deployment": {
+              "instances": 2,
+              "docker": {
+                "configType": "default"
+              }
+            },
+            "vcsData": {
+              "projectUrl": "https://github.com/dubyclint/socialverse-web",
+              "projectType": "github",
+              "projectBranch": "main"
+            },
+            "buildSettings": {
+              "dockerfile": {
+                "buildEngine": "kaniko",
+                "dockerFilePath": "/Dockerfile",
+                "dockerWorkDir": "/"
+              }
+            },
+            "buildConfiguration": {
+              "pathIgnoreRules": [
+                "android/**",
+                "ios/**",
+                "*.md"
+              ]
+            },
+            "ports": [
+              {
+                "name": "http",
+                "internalPort": 8080,
+                "public": true,
+                "protocol": "HTTP"
+              }
+            ],
+            "healthChecks": [
+              {
+                "protocol": "HTTP",
+                "type": "readinessProbe",
+                "path": "/api/health",
+                "port": 8080,
+                "initialDelaySeconds": 10,
+                "periodSeconds": 15,
+                "failureThreshold": 3
+              }
+            ],
+            "runtimeEnvironment": {
+              "VIORP_JOBS": "off",
+              "NODE_ENV": "production"
+            }
+          }
+        },
+        {
+          "kind": "DeploymentService",
+          "spec": {
+            "name": "viorp-worker",
+            "description": "Same image as viorp-web, no public port. Runs status expiry, P2P escrow/dispute timers and scheduled publishing.",
+            "billing": {
+              "deploymentPlan": "nf-compute-20"
+            },
+            "deployment": {
+              "instances": 1,
+              "internal": {
+                "id": "viorp-web",
+                "branch": "main",
+                "buildSHA": "latest"
+              }
+            },
+            "ports": [
+              {
+                "name": "http",
+                "internalPort": 8080,
+                "public": false,
+                "protocol": "HTTP"
+              }
+            ],
+            "runtimeEnvironment": {
+              "VIORP_JOBS": "worker",
+              "NODE_ENV": "production"
+            }
+          }
+        },
+        {
+          "kind": "CombinedService",
+          "spec": {
+            "name": "viorp-language-detect",
+            "description": "Self-hosted language detection (FFmpeg, Silero VAD, faster-whisper, PaddleOCR, FastText). Polls claim_language_detection_jobs; needs SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY from the secret group.",
+            "billing": {
+              "deploymentPlan": "nf-compute-200",
+              "buildPlan": "nf-compute-400-16"
+            },
+            "deployment": {
+              "instances": 1,
+              "docker": {
+                "configType": "default"
+              }
+            },
+            "vcsData": {
+              "projectUrl": "https://github.com/dubyclint/socialverse-web",
+              "projectType": "github",
+              "projectBranch": "main"
+            },
+            "buildSettings": {
+              "dockerfile": {
+                "buildEngine": "kaniko",
+                "dockerFilePath": "/workers/language-detect/Dockerfile",
+                "dockerWorkDir": "/workers/language-detect"
+              }
+            },
+            "ports": [],
+            "runtimeEnvironment": {
+              "WHISPER_MODEL": "small",
+              "POLL_SECONDS": "15",
+              "BATCH": "3"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

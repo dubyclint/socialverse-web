@@ -43,6 +43,7 @@ export default defineEventHandler(async (event) => {
   const tier = sec >= s.high_s ? 'high' : (sec >= s.engaged_s || completed) ? 'engaged' : sec >= s.standard_s ? 'standard' : 'skip'
   await db.from('veep_events' as never).insert({ post_id: postId, user_id: user.id, watch_ms: Math.round(watchMs), completed, loops: Math.max(0, Math.min(Number(b?.loops) || 0, 100)), tier } as never)
   await db.from('veep_library' as never).upsert({ user_id: user.id, post_id: postId, kind: 'watched', created_at: new Date().toISOString() } as never)
-  if (tier !== 'skip') await db.rpc('veep_count_view' as never, { p_post: postId, p_engaged: tier === 'engaged' || tier === 'high' } as never)
+  // The plain view counter comes from POST /api/veeps/[id]/view (deduped); telemetry adds engaged views.
+  if (tier === 'engaged' || tier === 'high') await db.rpc('veep_count_engaged' as never, { p_post: postId } as never)
   return { ok: true, tier }
 })

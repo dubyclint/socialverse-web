@@ -1,3 +1,4 @@
+import { getDiditConfig } from '~/server/utils/didit'
 import { requireUser } from '~/server/utils/auth'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { getKyc, getKycSettings, isKycExempt } from '~/server/utils/kyc'
@@ -22,5 +23,5 @@ export default defineEventHandler(async (event) => {
     db.from('wallets').select('balance').eq('user_id', user.id).eq('currency', 'PEW').maybeSingle(),
     isKycExempt(user.id)
   ])
-  return { kyc, settings, request: last, balance: Number(wallet?.balance ?? 0), didit_enabled: Boolean(process.env.DIDIT_API_KEY), privileged, user_id: user.id }
+  return { kyc, settings, request: last, balance: Number(wallet?.balance ?? 0), didit_enabled: getDiditConfig().ready, privileged, user_id: user.id }
 })

@@ -2313,6 +2313,23 @@ export type Database = {
           media_urls: string[]
           privacy: string
           scheduled_at: string | null
+          scheduled_for: string | null
+          pinned_at: string | null
+          views_count: number
+          engaged_views_count: number
+          language_tag: string | null
+          country_code: string | null
+          view_velocity: number
+          prev_view_velocity: number
+          completion_rate: number
+          momentum_score: number
+          momentum_retained: boolean
+          is_admin_pushed: boolean
+          half_life_hours: number
+          detected_language: string | null
+          language_confidence: number | null
+          is_universal_audio: boolean
+          tag_match_status: string
 
           page_id: string | null
           language: string | null
@@ -2337,6 +2354,23 @@ export type Database = {
           media_urls?: string[]
           privacy?: string
           scheduled_at?: string | null
+          scheduled_for?: string | null
+          pinned_at?: string | null
+          views_count?: number
+          engaged_views_count?: number
+          language_tag?: string | null
+          country_code?: string | null
+          view_velocity?: number
+          prev_view_velocity?: number
+          completion_rate?: number
+          momentum_score?: number
+          momentum_retained?: boolean
+          is_admin_pushed?: boolean
+          half_life_hours?: number
+          detected_language?: string | null
+          language_confidence?: number | null
+          is_universal_audio?: boolean
+          tag_match_status?: string
 
           page_id?: string | null
           language?: string | null
@@ -2361,6 +2395,23 @@ export type Database = {
           media_urls?: string[]
           privacy?: string
           scheduled_at?: string | null
+          scheduled_for?: string | null
+          pinned_at?: string | null
+          views_count?: number
+          engaged_views_count?: number
+          language_tag?: string | null
+          country_code?: string | null
+          view_velocity?: number
+          prev_view_velocity?: number
+          completion_rate?: number
+          momentum_score?: number
+          momentum_retained?: boolean
+          is_admin_pushed?: boolean
+          half_life_hours?: number
+          detected_language?: string | null
+          language_confidence?: number | null
+          is_universal_audio?: boolean
+          tag_match_status?: string
 
           page_id?: string | null
           language?: string | null
@@ -3302,6 +3353,11 @@ export type Database = {
           location: string | null
           phone: string | null
           phone_country: string | null
+          country_code: string | null
+          device_locale: string | null
+          sim_country_origin: string | null
+          primary_language: string
+          custom_languages: string[]
           phone_hash: string | null
           phone_verified: boolean
           phone_verified_at: string | null
@@ -3356,6 +3412,11 @@ export type Database = {
           location?: string | null
           phone?: string | null
           phone_country?: string | null
+          country_code?: string | null
+          device_locale?: string | null
+          sim_country_origin?: string | null
+          primary_language?: string
+          custom_languages?: string[]
           phone_hash?: string | null
           phone_verified?: boolean
           phone_verified_at?: string | null
@@ -3410,6 +3471,11 @@ export type Database = {
           location?: string | null
           phone?: string | null
           phone_country?: string | null
+          country_code?: string | null
+          device_locale?: string | null
+          sim_country_origin?: string | null
+          primary_language?: string
+          custom_languages?: string[]
           phone_hash?: string | null
           phone_verified?: boolean
           phone_verified_at?: string | null

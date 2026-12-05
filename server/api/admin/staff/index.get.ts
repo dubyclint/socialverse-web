@@ -1,9 +1,9 @@
-import { requireRole } from '~/server/utils/rbac'
+import { requireStaff } from '~/server/utils/staff'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 
 /** Staff roles + sellers, optionally looking up one user by username. */
 export default defineEventHandler(async (event) => {
-  await requireRole(event, 'manager')
+  await requireStaff(event, 'p2p')
   const db = getServiceClient()
   const username = String(getQuery(event).username ?? '').trim().replace(/^@/, '')
   const [{ data: roles }, { data: sellers }] = await Promise.all([

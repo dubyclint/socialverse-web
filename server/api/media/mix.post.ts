@@ -118,7 +118,7 @@ export default defineEventHandler(async (event) => {
     const output = await readFile(outPath)
     const path = `${user.id}/mix-${Date.now()}.mp4`
     const storage = getServiceClient().storage.from('posts')
-    const { error } = await storage.upload(path, output, { contentType: 'video/mp4', upsert: false })
+    const { error } = await storage.upload(path, output, { contentType: 'video/mp4', upsert: false, cacheControl: '31536000' })
     if (error) throw createError({ statusCode: 500, statusMessage: error.message })
     return { url: storage.getPublicUrl(path).data.publicUrl, type: 'video/mp4' }
   } finally {

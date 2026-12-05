@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
     loadConfig<AdServingConfig>(supabase, 'ad_serving', DEFAULT_ADS)
   ])
   // Over-fetch, then keep posts that have media.
-  const ranked = await rankPosts(supabase, user.id, limit * 3, page * limit * 3, weights, tab, actingPageId(event), viewerLocale(event))
+  const ranked = await rankPosts(supabase, user.id, limit * 3, page * limit * 3, weights, tab, actingPageId(event), viewerLocale(event), { veepGlobal: true })
   const posts = ranked.filter(p => p.media.length > 0).slice(0, limit)
   if (posts.length) {
     const { data: flags } = await supabase.from('posts').select('id, allow_download' as never).in('id', posts.map(p => p.id))

@@ -13,13 +13,14 @@ export default defineEventHandler(async (event) => {
 
   const { data: memberships, error: membershipError } = await client
     .from('chat_room_members')
-    .select('room_id')
+    .select('room_id, is_pinned, muted_until')
     .eq('user_id', user.id)
 
   if (membershipError) {
     throw createError({ statusCode: 500, statusMessage: membershipError.message })
   }
 
+  const mine = new Map((memberships || []).map(m => [m.room_id, m as { room_id: string, is_pinned?: boolean | null, muted_until?: string | null }]))
   const actor = await resolveActor(event)
   const allRoomIds = (memberships || []).map(m => m.room_id)
   const pageRooms = await pageRoomsById(allRoomIds)
@@ -114,9 +115,13 @@ export default defineEventHandler(async (event) => {
       lastMessage: preview,
       lastMessageTime: latest ? new Date(latest.created_at).getTime() : undefined,
       unreadCount: unreadByRoom.get(room.id) ?? 0,
+      isPinned: mine.get(room.id)?.is_pinned === true,
+      isMuted: Boolean(mine.get(room.id)?.muted_until && new Date(mine.get(room.id)!.muted_until!).getTime() > Date.now()),
       isGroup
     }
   })
+  // Pinned chats (max 5) stay on top.
+  data.sort((a, b) => Number(b.isPinned) - Number(a.isPinned))
 
   return { success: true, data }
 })

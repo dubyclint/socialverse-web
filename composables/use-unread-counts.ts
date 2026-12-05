@@ -89,7 +89,8 @@ export const useUnreadCounts = () => {
       socketBound = true
       socket.on('chat:message', (msg: { senderId?: string, senderName?: string, content?: string }) => {
         if (!msg?.senderId || msg.senderId === myId()) return
-        ringtone.ping('message')
+        const prefs = useUserSettings().settings.value.notifications
+        if (prefs?.conversationTones !== false) ringtone.ping('message', prefs?.messageTone)
         notifyDevice(msg.senderName || 'New message', msg.content || 'Sent an attachment', '/chat')
         setTimeout(() => void refresh(), 800)
       })

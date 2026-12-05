@@ -75,6 +75,7 @@ export interface Chat {
   lastMessageTime?: number
   unreadCount?: number
   isPinned?: boolean
+  isMuted?: boolean
   isGroup?: boolean
   type?: 'direct' | 'group'
   /** The other participant of a direct chat. */

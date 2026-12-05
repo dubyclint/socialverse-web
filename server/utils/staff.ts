@@ -5,21 +5,39 @@ import { STAFF_PERMISSION_KEYS, type RestrictionKey, type StaffPermission } from
 
 export interface StaffContext {
   id: string
-  role: 'admin' | 'manager'
+  /** staff = a regular account holding delegated roles (staff_roles) or the moderator app role. */
+  role: 'admin' | 'manager' | 'staff'
   permissions: string[]
+  roles?: string[]
 }
 
+/** Sections each delegated staff role (staff_roles) unlocks. */
+export const STAFF_ROLE_PERMISSIONS: Record<string, StaffPermission[]> = {
+  p2p_admin: ['p2p', 'support'],
+  dispute_decider: ['p2p', 'support'],
+  support_manager: ['support', 'p2p'],
+  support_agent: ['support']
+}
+const MODERATOR_PERMISSIONS: StaffPermission[] = ['compliance']
+
 export const loadStaff = async (userId: string): Promise<StaffContext | null> => {
-  const { data } = await getServiceClient()
-    .from('user')
-    .select('role, manager_permissions')
-    .eq('user_id', userId)
-    .maybeSingle()
+  const db = getServiceClient()
+  const [{ data }, { data: roleRows }] = await Promise.all([
+    db.from('user').select('role, manager_permissions').eq('user_id', userId).maybeSingle(),
+    db.from('staff_roles' as never).select('role').eq('user_id', userId)
+  ])
   const row = data as { role?: string | null, manager_permissions?: string[] | null } | null
-  if (row?.role === 'admin') return { id: userId, role: 'admin', permissions: [...STAFF_PERMISSION_KEYS] }
+  const roles = ((roleRows ?? []) as unknown as { role: string }[]).map(r => r.role)
+  if (row?.role === 'admin') return { id: userId, role: 'admin', permissions: [...STAFF_PERMISSION_KEYS], roles }
+  const delegated = new Set<string>([
+    ...roles.flatMap(r => STAFF_ROLE_PERMISSIONS[r] ?? []),
+    ...(row?.role === 'moderator' ? MODERATOR_PERMISSIONS : [])
+  ])
   if (row?.role === 'manager') {
-    return { id: userId, role: 'manager', permissions: (row.manager_permissions ?? []).filter(p => STAFF_PERMISSION_KEYS.includes(p)) }
+    const granted = (row.manager_permissions ?? []).filter(p => STAFF_PERMISSION_KEYS.includes(p))
+    return { id: userId, role: 'manager', permissions: [...new Set([...granted, ...delegated])], roles }
   }
+  if (delegated.size) return { id: userId, role: 'staff', permissions: [...delegated], roles }
   return null
 }
 
@@ -27,7 +45,7 @@ export const loadStaff = async (userId: string): Promise<StaffContext | null> =>
 export const requireStaff = async (event: H3Event, permission?: StaffPermission | 'admin'): Promise<StaffContext> => {
   const user = await requireUser(event)
   const staff = await loadStaff(user.id)
-  if (!staff) throw createError({ statusCode: 403, statusMessage: 'Admin or manager access required' })
+  if (!staff) throw createError({ statusCode: 403, statusMessage: 'Staff access required' })
   if (permission === 'admin' && staff.role !== 'admin') {
     throw createError({ statusCode: 403, statusMessage: 'Admin access required' })
   }
@@ -71,6 +89,25 @@ const loadAccountState = async (userId: string): Promise<AccountState | null> =>
 
 export const isBanActive = (state: Pick<AccountState, 'is_banned' | 'banned_until'> | null): boolean =>
   Boolean(state?.is_banned) && (!state?.banned_until || new Date(state.banned_until).getTime() > Date.now())
+
+const banCache = new Map<string, { banned: boolean, until: string | null, at: number }>()
+
+/** Call after staff change an account's ban state so this instance applies it immediately. */
+export const forgetBanState = (userId: string) => { banCache.delete(userId) }
+
+/** Throws 403 for a suspended account (30 s cache). Used by the API gate for every write. */
+export const assertNotBanned = async (userId: string): Promise<void> => {
+  let hit = banCache.get(userId)
+  if (!hit || Date.now() - hit.at > 30_000) {
+    const state = await loadAccountState(userId)
+    hit = { banned: isBanActive(state), until: state?.banned_until ?? null, at: Date.now() }
+    banCache.set(userId, hit)
+    if (banCache.size > 5000) banCache.delete(banCache.keys().next().value as string)
+  }
+  if (hit.banned) {
+    throw createError({ statusCode: 403, statusMessage: `Your account is suspended${hit.until ? ` until ${new Date(hit.until).toUTCString()}` : ''}.` })
+  }
+}
 
 /** Throws 403 when the account is banned or the feature is restricted by staff. */
 export const assertAllowed = async (userId: string, feature: RestrictionKey): Promise<void> => {

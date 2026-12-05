@@ -1,6 +1,8 @@
 import { serverSupabaseClient } from '#supabase/server'
 
+import { requireRole } from '~/server/utils/rbac'
 export default defineEventHandler(async (event) => {
+  await requireRole(event, getMethod(event) === 'GET' ? 'manager' : 'admin')
   const supabase = await serverSupabaseClient(event)
   const method = getMethod(event)
 

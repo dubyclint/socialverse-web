@@ -1,0 +1,92 @@
+name: Deploy (reusable)
+
+# Shared by staging.yml and production.yml. Three modular jobs:
+#   verify -> unit tests on the pushed commit
+#   web    -> trigger the Northflank build/deploy for the environment's web service
+#             (the worker service deploys the same image automatically)
+#   ota    -> build the bundled Capacitor SPA and publish it to the OTA channel
+
+on:
+  workflow_call:
+    inputs:
+      environment: { type: string, required: true }        # staging | production
+      web_service: { type: string, required: true }        # Northflank service id
+      ota_channel: { type: string, required: true }        # development | production
+      site_url: { type: string, required: true }
+    secrets:
+      NORTHFLANK_TOKEN: { required: false }
+      NORTHFLANK_PROJECT: { required: false }
+      CAPGO_TOKEN: { required: false }
+      SUPABASE_URL: { required: false }
+      SUPABASE_ANON_KEY: { required: false }
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx vitest run --passWithNoTests
+
+  web:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Trigger Northflank build
+        env:
+          NF_TOKEN: ${{ secrets.NORTHFLANK_TOKEN }}
+          NF_PROJECT: ${{ secrets.NORTHFLANK_PROJECT }}
+        run: |
+          if [ -z "$NF_TOKEN" ] || [ -z "$NF_PROJECT" ]; then
+            echo "::warning::NORTHFLANK_TOKEN/NORTHFLANK_PROJECT not set; skipping deploy (Northflank auto-builds on push if the service is linked to the branch)."
+            exit 0
+          fi
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $NF_TOKEN" -H "Content-Type: application/json" \
+            "https://api.northflank.com/v1/projects/$NF_PROJECT/services/${{ inputs.web_service }}/build" \
+            -d "{\"sha\":\"$GITHUB_SHA\"}"
+
+  ota:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      NUXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.SUPABASE_URL }}
+      NUXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || vars.SUPABASE_ANON_KEY }}
+      NUXT_PUBLIC_SITE_URL: ${{ inputs.site_url }}
+      NUXT_PUBLIC_API_URL: ${{ inputs.site_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Build bundled SPA (webDir .output/public, no server.url)
+        run: npm run generate
+      - name: Guard against live-URL shells
+        run: |
+          if grep -nE "^\s*url:" capacitor.config.ts | grep -v CAPACITOR_SERVER_URL; then
+            echo "::error::capacitor.config.ts sets server.url; native builds must bundle webDir"; exit 1
+          fi
+      - name: Zip OTA bundle
+        run: |
+          VERSION="$(node -p "require('./package.json').version")-${GITHUB_SHA::7}"
+          echo "OTA_VERSION=$VERSION" >> "$GITHUB_ENV"
+          (cd .output/public && zip -qr "$GITHUB_WORKSPACE/ota-$VERSION.zip" .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ota-${{ inputs.ota_channel }}-${{ env.OTA_VERSION }}
+          path: ota-*.zip
+          retention-days: 30
+      - name: Publish to OTA channel
+        env:
+          CAPGO_TOKEN: ${{ secrets.CAPGO_TOKEN }}
+        run: |
+          if [ -z "$CAPGO_TOKEN" ]; then
+            echo "::warning::CAPGO_TOKEN not set; OTA bundle kept as an artifact only."
+            exit 0
+          fi
+          npx --yes @capgo/cli@latest bundle upload --apikey "$CAPGO_TOKEN" \
+            --path .output/public --bundle "$OTA_VERSION" --channel "${{ inputs.ota_channel }}"

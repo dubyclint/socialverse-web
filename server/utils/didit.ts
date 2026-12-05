@@ -2,6 +2,24 @@ import type { H3Event } from 'h3'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { sendNotification } from '~/server/utils/send-notification'
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * Didit configuration from the environment. `DIDIT_WORKFLOW_ID` must be the
+ * workflow UUID from Didit Console → Workflows; there is no built-in fallback
+ * because another account's workflow ID always fails with 400/404.
+ */
+export const getDiditConfig = () => {
+  const apiKey = (process.env.DIDIT_API_KEY || '').trim()
+  const workflowId = (process.env.DIDIT_WORKFLOW_ID || '').trim()
+  const missing: string[] = []
+  if (!apiKey) missing.push('DIDIT_API_KEY')
+  if (!workflowId) missing.push('DIDIT_WORKFLOW_ID')
+  else if (!UUID.test(workflowId)) missing.push('DIDIT_WORKFLOW_ID (must be a UUID)')
+  if (!(process.env.DIDIT_WEBHOOK_SECRET || '').trim()) missing.push('DIDIT_WEBHOOK_SECRET')
+  return { apiKey, workflowId, ready: missing.filter(m => !m.startsWith('DIDIT_WEBHOOK')).length === 0, missing }
+}
+
 export interface DiditRequestRef { id: string, user_id: string, status: string }
 
 /** Apply a Didit decision (from the signed webhook or a server-side decision fetch) to a KYC request. */

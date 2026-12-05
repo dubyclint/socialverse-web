@@ -1,5 +1,17 @@
 type Pattern = 'incoming' | 'outgoing' | 'notify' | 'message'
 
+/** Selectable chat message tones, synthesised with WebAudio (no audio assets to ship or cache). */
+export const MESSAGE_TONES: Record<string, { label: string, notes: [number[], number, number][] }> = {
+  chime: { label: 'Chime', notes: [[[1046], 0, 0.09], [[1568], 0.1, 0.12]] },
+  pop: { label: 'Pop', notes: [[[660], 0, 0.06]] },
+  bell: { label: 'Bell', notes: [[[1318, 1976], 0, 0.35]] },
+  marimba: { label: 'Marimba', notes: [[[523], 0, 0.08], [[659], 0.09, 0.08], [[784], 0.18, 0.12]] },
+  ping: { label: 'Ping', notes: [[[1760], 0, 0.15]] },
+  soft: { label: 'Soft', notes: [[[392, 494], 0, 0.22]] },
+  ripple: { label: 'Ripple', notes: [[[880], 0, 0.05], [[988], 0.06, 0.05], [[1175], 0.12, 0.05], [[1318], 0.18, 0.1]] },
+  none: { label: 'Silent', notes: [] }
+}
+
 let ctx: AudioContext | null = null
 let loop: ReturnType<typeof setInterval> | null = null
 
@@ -43,7 +55,7 @@ const tone = (freqs: number[], start: number, length: number, gain = 0.18) => {
   }
 }
 
-const play = (pattern: Pattern) => {
+const play = (pattern: Pattern, tone_?: string) => {
   if (pattern === 'incoming') {
     tone([880, 1320], 0, 0.35)
     tone([880, 1320], 0.45, 0.35)
@@ -51,8 +63,8 @@ const play = (pattern: Pattern) => {
   } else if (pattern === 'outgoing') {
     tone([440, 480], 0, 1.6, 0.12)
   } else if (pattern === 'message') {
-    tone([1046], 0, 0.09, 0.14)
-    tone([1568], 0.1, 0.12, 0.14)
+    const t = MESSAGE_TONES[tone_ ?? ''] ?? MESSAGE_TONES.chime!
+    for (const [freqs, start, length] of t.notes) tone(freqs, start, length, 0.14)
   } else {
     tone([784], 0, 0.12, 0.15)
     tone([1175], 0.14, 0.18, 0.15)
@@ -73,5 +85,5 @@ export const useRingtone = () => {
     loop = setInterval(() => play(pattern), pattern === 'incoming' ? 2000 : 4000)
   }
 
-  return { ring, stop, ping: (kind: 'notify' | 'message' = 'notify') => play(kind) }
+  return { ring, stop, ping: (kind: 'notify' | 'message' = 'notify', messageTone?: string) => play(kind, messageTone) }
 }

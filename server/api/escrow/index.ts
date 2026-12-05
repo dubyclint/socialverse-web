@@ -1,5 +1,7 @@
+import { loadStaff, requireStaff } from '~/server/utils/staff'
+import { getServiceClient } from '~/server/utils/supabase-admin'
 import { serverSupabaseClient } from '#supabase/server'
-import { getActor, requireRole } from '~/server/utils/rbac'
+import { getActor } from '~/server/utils/rbac'
 import { optionalText, requireEnum, requireUuid } from '~/server/utils/input'
 import type { Database } from '~/types/database.types'
 
@@ -49,7 +51,8 @@ export default defineEventHandler(async (event) => {
 
 async function listTrades(event: Parameters<typeof getActor>[0]) {
   const actor = await getActor(event)
-  const supabase = await serverSupabaseClient<Database>(event)
+  const isP2pStaff = Boolean((await loadStaff(actor.id))?.permissions.includes('p2p'))
+  const supabase = isP2pStaff ? getServiceClient() : await serverSupabaseClient<Database>(event)
   const query = getQuery(event)
 
   const limit = Math.min(100, Math.max(1, Number(query.limit) || 20))
@@ -61,8 +64,8 @@ async function listTrades(event: Parameters<typeof getActor>[0]) {
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1)
 
-  // Only staff see the whole book; everyone else sees their own trades.
-  if (actor.role !== 'admin' && actor.role !== 'manager') {
+  // Only P2P staff (admins, delegated managers, P2P admins, dispute deciders, support managers) see the whole book.
+  if (!isP2pStaff) {
     builder = builder.or(`buyer_id.eq.${actor.id},seller_id.eq.${actor.id}`)
   }
 
@@ -80,8 +83,8 @@ async function listTrades(event: Parameters<typeof getActor>[0]) {
 }
 
 async function settleTrade(event: Parameters<typeof getActor>[0]) {
-  const actor = await requireRole(event, 'manager')
-  const supabase = await serverSupabaseClient<Database>(event)
+  const actor = await requireStaff(event, 'p2p')
+  const supabase = getServiceClient()
   const body = await readBody<{ tradeId?: string; action?: string; reason?: string }>(event)
 
   const tradeId = requireUuid(body.tradeId, 'tradeId')

@@ -11,21 +11,17 @@ const config: CapacitorConfig = {
     contentInset: 'always'
   },
   server: {
+    // Zero-URL native architecture: the shell always serves the bundled SPA from
+    // webDir (.output/public, built by `npm run build:mobile`). It never loads a
+    // live site; API/socket calls go to NUXT_PUBLIC_API_URL / siteUrl over CORS
+    // (origins capacitor://localhost and https://localhost are allowlisted).
+    // Web-only fixes reach installed apps through OTA bundles (see DEPLOYMENT.md).
     androidScheme: 'https',
-    iosScheme: 'https',
-    // API + realtime calls go to the deployed backend; the shell only bundles the SPA.
-    hostname: process.env.CAPACITOR_HOSTNAME || 'viorp.com',
-    // The app shell loads the live site so every web deploy reaches installed
-    // apps without a store release; the bundled copy in webDir is only shown
-    // via errorPath when the device is offline. Set CAPACITOR_BUNDLED=1 to ship
-    // the bundled SPA instead, or CAPACITOR_SERVER_URL for LAN live reload.
-    ...(process.env.CAPACITOR_BUNDLED === '1'
-      ? {}
-      : {
-          url: process.env.CAPACITOR_SERVER_URL || `https://${process.env.CAPACITOR_HOSTNAME || 'viorp.com'}`,
-          cleartext: Boolean(process.env.CAPACITOR_SERVER_URL?.startsWith('http:')),
-          errorPath: 'offline.html'
-        })
+    hostname: 'localhost',
+    // Developer live reload only: CAPACITOR_LIVE_RELOAD=1 CAPACITOR_SERVER_URL=http://<lan-ip>:3000
+    ...(process.env.CAPACITOR_LIVE_RELOAD === '1' && process.env.CAPACITOR_SERVER_URL
+      ? { url: process.env.CAPACITOR_SERVER_URL, cleartext: process.env.CAPACITOR_SERVER_URL.startsWith('http:') }
+      : {})
   },
   plugins: {
     SplashScreen: {
@@ -36,6 +32,10 @@ const config: CapacitorConfig = {
     StatusBar: {
       style: 'DARK',
       backgroundColor: '#0A0F1E'
+    },
+    // OTA web bundles from the Capgo channel (see DEPLOYMENT.md); native code still ships via the store.
+    CapacitorUpdater: {
+      autoUpdate: true
     }
   }
 }

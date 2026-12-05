@@ -1,5 +1,4 @@
 import { defineStore } from 'pinia'
-import { useSupabaseClient } from '#imports'
 
 export const useEscrowStore = defineStore('escrow', {
   state: () => ({
@@ -7,22 +6,16 @@ export const useEscrowStore = defineStore('escrow', {
     loading: false
   }),
   actions: {
-    async resolveDispute(txId: string, disputeId: string, action: 'released' | 'refunded') {
+    /** Final P2P dispute decision through the server (staff access checked there). */
+    async resolveDispute(tradeId: string, disputeId: string, action: 'released' | 'refunded', note = 'Decided from the disputes dashboard') {
       this.loading = true
-      const supabase = useSupabaseClient()
-      
+
       try {
-        // We use supabase.functions.invoke to call your Edge Function directly.
-        // This is the standard way to trigger your 'admin-resolve-dispute' service.
-        const { data, error } = await supabase.functions.invoke('admin-resolve-dispute', {
-          body: { 
-            transactionId: txId, 
-            disputeId: disputeId, 
-            action 
-          }
+        const data = await $fetch(`/api/p2p/trades/${tradeId}/decide`, {
+          method: 'POST',
+          body: { action: action === 'released' ? 'release' : 'cancel', note }
         })
 
-        if (error) throw error
 
         // Update local state by removing the resolved dispute
         this.activeDisputes = this.activeDisputes.filter(d => d.id !== disputeId)

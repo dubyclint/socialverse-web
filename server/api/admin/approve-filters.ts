@@ -5,7 +5,9 @@ import { sendNotification } from '~/server/utils/send-notification'
 import { sendPushAlert } from '~/server/utils/send-push-alert'
 import { getSupabaseAdminClient } from '~/server/utils/database'
 
+import { requireRole } from '~/server/utils/rbac'
 export default defineEventHandler(async (event) => {
+  await requireRole(event, 'manager')
   try {
     const supabase = await getSupabaseAdminClient()
     const { userId, approvedFilters } = await readBody(event)

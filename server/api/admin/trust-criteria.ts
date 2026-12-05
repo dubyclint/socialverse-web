@@ -1,6 +1,8 @@
 import { getTrustCriteria, setTrustCriteria } from '~/server/utils/evaluate-trust'
 
+import { requireRole } from '~/server/utils/rbac'
 export default defineEventHandler(async (event) => {
+  await requireRole(event, getMethod(event) === 'GET' ? 'manager' : 'admin')
   if (event.req.method === 'GET') {
     return getTrustCriteria()
   }

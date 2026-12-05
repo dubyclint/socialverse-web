@@ -463,6 +463,8 @@ import PalSuggestionsRail from '~/components/feed/pal-suggestions-rail.vue';
 import GlobalAnnouncement from '~/components/global-announcement.vue';
 import VerifiedBadge from '~/components/VerifiedBadge.vue';
 import { useStaff } from '~/composables/useStaff';
+import { usePublicOrigin } from '~/composables/usePublicOrigin';
+const publicOrigin = usePublicOrigin();
 
 const { staff, isStaff, can: canStaff, load: loadStaff } = useStaff();
 const creator = ref(null);
@@ -601,7 +603,7 @@ const performSearch = () => {
 };
 
 const shareProfile = () => {
-  const url = `${window.location.origin}/profile/${userUsername.value}`;
+  const url = `${publicOrigin()}/profile/${userUsername.value}`;
   navigator.clipboard.writeText(url);
   alert('Profile link copied!');
 };
