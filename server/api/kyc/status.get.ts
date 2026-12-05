@@ -8,11 +8,12 @@ import { pollDiditDecision } from '~/server/utils/didit'
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
   const db = getServiceClient()
+  const verified = (await getKyc(user.id)).status === 'verified'
   // Without a webhook, settle a pending Didit session by fetching its decision (at most every 20s).
   const { data: open } = await db.from('kyc_requests' as never).select('id, user_id, status, didit_session_id, updated_at')
     .eq('user_id', user.id).eq('method', 'didit').in('status', ['pending', 'in_review']).order('created_at', { ascending: false }).limit(1).maybeSingle()
   const o = open as { id: string, user_id: string, status: string, didit_session_id: string | null, updated_at: string } | null
-  if (o && Date.now() - new Date(o.updated_at).getTime() > 20_000) {
+  if (o && !verified && Date.now() - new Date(o.updated_at).getTime() > 20_000) {
     await db.from('kyc_requests' as never).update({ updated_at: new Date().toISOString() } as never).eq('id', o.id)
     await pollDiditDecision(event, o).catch(() => {})
   }

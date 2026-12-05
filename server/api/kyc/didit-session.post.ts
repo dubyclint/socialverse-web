@@ -4,7 +4,7 @@ import { getServiceClient } from '~/server/utils/supabase-admin'
 import { getKyc, getKycSettings } from '~/server/utils/kyc'
 import { getDiditConfig } from '~/server/utils/didit'
 
-/** Starts a Didit hosted KYC session for the caller. The fee is charged when Didit approves. */
+/** Starts a Didit hosted KYC session for the caller. Requires the fee in the wallet up front; it is charged when Didit approves. */
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
   const didit = getDiditConfig()
@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 503, statusMessage: 'Fast verification is not set up yet (missing Didit configuration). Use manual verification.' })
   }
   const apiKey = didit.apiKey
-  const body = await readBody<{ fullName?: string, payLater?: boolean, acceptTerms?: boolean }>(event)
+  const body = await readBody<{ fullName?: string, acceptTerms?: boolean }>(event)
   if (body?.acceptTerms !== true) throw createError({ statusCode: 400, statusMessage: 'Accept the KYC terms first' })
   const fullName = String(body?.fullName ?? '').trim().replace(/\s+/g, ' ').slice(0, 120)
   if (fullName.split(' ').length < 2) throw createError({ statusCode: 400, statusMessage: 'Enter your full legal name' })
@@ -22,8 +22,9 @@ export default defineEventHandler(async (event) => {
   const db = getServiceClient()
   const settings = await getKycSettings()
   const { data: wallet } = await db.from('wallets').select('balance').eq('user_id', user.id).eq('currency', 'PEW').maybeSingle()
-  if (Number(wallet?.balance ?? 0) < settings.fee_pew && body?.payLater !== true) {
-    throw createError({ statusCode: 402, statusMessage: `KYC costs ${settings.fee_pew} PEW. Choose "pay later" or use manual verification.` })
+  // Fast verification is prepaid: the fee must already be in the wallet. Manual KYC allows pay-later.
+  if (Number(wallet?.balance ?? 0) < settings.fee_pew) {
+    throw createError({ statusCode: 402, statusMessage: `Fast verification needs ${settings.fee_pew} PEW in your wallet. Add funds, or use Manual verification, which lets you pay later.` })
   }
 
   // Native shells run on capacitor://localhost, so the return URL always uses the public site.
@@ -46,7 +47,7 @@ export default defineEventHandler(async (event) => {
   const session = await res.json() as { session_id: string, url: string }
   await db.from('kyc_requests' as never).insert({
     user_id: user.id, method: 'didit', status: 'pending', full_name: fullName, didit_session_id: session.session_id,
-    fee_pew: settings.fee_pew, pay_later: body?.payLater === true
+    fee_pew: settings.fee_pew, pay_later: false
   } as never)
   return { url: session.url, session_id: session.session_id }
 })

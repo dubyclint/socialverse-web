@@ -27,11 +27,18 @@ export const applyDiditDecision = async (event: H3Event, r: DiditRequestRef, sta
   const db = getServiceClient()
   const now = new Date().toISOString()
   const setReq = (patch: Record<string, unknown>) => db.from('kyc_requests' as never).update({ ...patch, decision, updated_at: now } as never).eq('id', r.id)
-  const setKyc = (s: string) => db.from('user_kyc' as never).upsert({ user_id: r.user_id, status: s, updated_at: now } as never, { onConflict: 'user_id' })
+  const { data: current } = await db.from('user_kyc' as never).select('status').eq('user_id', r.user_id).maybeSingle()
+  const alreadyVerified = (current as { status?: string } | null)?.status === 'verified'
+  // A verified user keeps their KYC: only an explicit "Kyc Expired" decision may revoke it.
+  const setKyc = async (s: string) => {
+    if (alreadyVerified && s !== 'revoked') return
+    await db.from('user_kyc' as never).upsert({ user_id: r.user_id, status: s, updated_at: now } as never, { onConflict: 'user_id' })
+  }
 
   switch (status) {
     case 'Approved': {
       if (r.status === 'approved') return
+      if (alreadyVerified) { await setReq({ status: 'abandoned', review_note: 'Already KYC verified' }); return }
       const ocr = decision?.id_verifications?.[0] ?? decision?.id_verification
       const legal = [ocr?.first_name, ocr?.last_name].filter(Boolean).join(' ').trim()
       if (legal) await setReq({ full_name: legal })
