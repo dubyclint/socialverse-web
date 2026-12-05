@@ -438,7 +438,12 @@ async function mediaCacheFirst(request) {
   const cache = await caches.open(MEDIA_CACHE);
   const hit = await cache.match(request);
   if (hit) return hit;
-  const response = await fetch(request);
+  // On viorp.com, fetch through the Cloudflare-cached /media proxy instead of Supabase.
+  const marker = '/storage/v1/object/public/';
+  const proxied = location.hostname.endsWith('viorp.com')
+    ? location.origin + '/media/' + request.url.slice(request.url.indexOf(marker) + marker.length)
+    : null;
+  const response = await fetch(proxied || request).catch(() => fetch(request));
   // Opaque (no-cors <img>) responses are cached too; they can't be inspected but replay fine.
   if (response.ok || response.type === 'opaque') {
     cache.put(request, response.clone()).then(async () => {

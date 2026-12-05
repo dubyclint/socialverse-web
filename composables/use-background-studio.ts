@@ -44,9 +44,13 @@ export const useBackgroundStudio = () => {
   const ensureSegmenter = async () => {
     if (segmenter) return
     const { FilesetResolver, ImageSegmenter } = await import('@mediapipe/tasks-vision')
-    const files = await FilesetResolver.forVisionTasks('/mediapipe/wasm')
+    // Native bundles omit the 9 MB wasm/model (keeps the AAB small) and load them from the CDN.
+    const { Capacitor } = await import('@capacitor/core')
+    const native = Capacitor.isNativePlatform()
+    const files = await FilesetResolver.forVisionTasks(native ? 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm' : '/mediapipe/wasm')
+    const model = native ? 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite' : '/models/selfie_segmenter.tflite'
     const make = (delegate: 'GPU' | 'CPU') => ImageSegmenter.createFromOptions(files, {
-      baseOptions: { modelAssetPath: '/models/selfie_segmenter.tflite', delegate },
+      baseOptions: { modelAssetPath: model, delegate },
       runningMode: 'VIDEO',
       outputCategoryMask: false,
       outputConfidenceMasks: true

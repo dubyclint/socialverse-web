@@ -3,7 +3,10 @@
 // ============================================================================
 // ✅ FIXED: Properly handles POST requests for saving translations
 
+import { requireRole } from '~/server/utils/rbac'
+
 export default defineEventHandler(async (event) => {
+  await requireRole(event, 'admin')
   try {
     const body = await readBody(event)
     const { lang, translations } = body

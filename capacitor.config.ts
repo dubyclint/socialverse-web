@@ -32,6 +32,10 @@ const config: CapacitorConfig = {
     StatusBar: {
       style: 'DARK',
       backgroundColor: '#0A0F1E'
+    },
+    // OTA web bundles from the Capgo channel (see DEPLOYMENT.md); native code still ships via the store.
+    CapacitorUpdater: {
+      autoUpdate: true
     }
   }
 }

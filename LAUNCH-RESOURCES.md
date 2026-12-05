@@ -177,4 +177,5 @@ Cached egress is media served from the Supabase Storage CDN. Mitigations in the 
 - Veeps: only the playing video downloads fully; the next two prefetch metadata only.
 - Avatars are downscaled to 512px WebP in the browser before upload.
 
-If egress still exceeds the plan, put a CDN with free egress (e.g. a Cloudflare-proxied `media.` subdomain) in front of `/storage/v1/object/public/`. That needs the viorp.com DNS (currently `dyna-ns.net`) moved to or delegated through Cloudflare.
+- Media CDN: API JSON rewrites Supabase public Storage URLs to `https://viorp.com/media/<bucket>/<path>` (`server/routes/media/[...path].get.ts`, `server/plugins/media-cdn.ts`). viorp.com is proxied by Cloudflare, which caches these responses (`max-age=31536000, immutable`) at the edge, so Supabase serves each file once per edge location. Set `MEDIA_CDN_BASE` to change the host or `off` to disable.
+- Recommended Cloudflare Cache Rule (needs a scoped API token): `URI Path starts with /media/` → Eligible for cache, Edge TTL: respect origin.
