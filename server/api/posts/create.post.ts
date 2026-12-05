@@ -147,6 +147,8 @@ export default defineEventHandler(async (event): Promise<CreatePostResponse> => 
     // the posts_set_author trigger derives author_type/author_id from page_id.
     const writer = pageId ? getServiceClient() : supabase
     const locale = viewerLocale(event)
+    // `language` is ISO 639-1 only (posts_language_check); "No language" (zxx) lives in language_tag alone.
+    const postLanguage = isPostLanguageCode(body.languageTag) ? body.languageTag : locale.language
     let postCountry = locale.country
     if (!postCountry) {
       const { data: author } = await getServiceClient().from('user').select('phone_country').eq('user_id', userId).maybeSingle()
@@ -160,8 +162,8 @@ export default defineEventHandler(async (event): Promise<CreatePostResponse> => 
         content: body.content?.trim() ?? '',
         privacy,
         hashtags: body.tags || [],
-        language: isPostLanguageCode(body.languageTag) ? body.languageTag : locale.language,
-        language_tag: isPostLanguageCode(body.languageTag) ? body.languageTag : (locale.language ? locale.language.slice(0, 5) : null),
+        language: postLanguage && /^[a-z]{2}$/.test(postLanguage) ? postLanguage : null,
+        language_tag: postLanguage ? postLanguage.slice(0, 5) : null,
         country_code: postCountry,
         country: postCountry,
         media_urls: (body.media || []).map(item => item.url).filter(Boolean),
