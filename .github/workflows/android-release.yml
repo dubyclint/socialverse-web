@@ -1,4 +1,4 @@
-name: Android release (Play Internal Testing)
+name: Android release (Play closed testing)
 
 on:
   push:
@@ -115,12 +115,12 @@ jobs:
             android/app/build/outputs/mapping/release/mapping.txt
           if-no-files-found: error
 
-      - name: Publish to Play Internal Testing
+      - name: Publish to Play testing track
         uses: r0adkll/upload-google-play@v1.1.3
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.viorp.app
           releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
           mappingFile: android/app/build/outputs/mapping/release/mapping.txt
-          track: internal
+          track: ${{ vars.PLAY_TRACK || 'alpha' }}
           status: completed
