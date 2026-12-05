@@ -39,10 +39,13 @@ export default defineEventHandler(async (event) => {
     console.error('[didit] session create failed', res.status, detail)
     const reason = res.status === 401 || res.status === 403
       ? 'the verification service rejected the API key (check DIDIT_API_KEY)'
-      : res.status === 400 || res.status === 404
-        ? `the verification workflow was not found (DIDIT_WORKFLOW_ID ${didit.workflowId.slice(0, 8)}… is not a workflow in this Didit account)`
-        : 'the verification service is unavailable'
-    throw createError({ statusCode: 502, statusMessage: `Could not start verification: ${reason}. Try again or use manual verification.` })
+      : /credit/i.test(detail)
+        ? 'the verification provider account is out of credits'
+        : res.status === 400 || res.status === 404
+          ? `the verification workflow was not accepted (DIDIT_WORKFLOW_ID ${didit.workflowId.slice(0, 8)}…)`
+          : 'the verification service is unavailable'
+    // 503, not 502: Cloudflare replaces origin 502 bodies with its own page, hiding this message.
+    throw createError({ statusCode: 503, statusMessage: `Could not start verification: ${reason}. Try again later or use manual verification.` })
   }
   const session = await res.json() as { session_id: string, url: string }
   await db.from('kyc_requests' as never).insert({
