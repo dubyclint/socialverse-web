@@ -89,9 +89,10 @@ export const useUserStore = defineStore('user', () => {
       try {
         profile.value = await profileService.getMe()
       } catch {
-        profile.value = null
+        await new Promise(r => setTimeout(r, 800))
+        profile.value = await profileService.getMe().catch(() => null)
       }
-      
+
       return { success: true }
     } catch (err: any) {
       error.value = err?.message || 'Sign in failed'

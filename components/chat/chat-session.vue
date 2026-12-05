@@ -233,13 +233,12 @@
         </span>
       </div>
 
-      <!-- Input area -->
+      <!-- Input area: WhatsApp-style pill (emoji · text · attach · camera) + send/mic -->
       <div class="input-area">
-        <button class="input-btn" @click="toggleEmojiPicker">
-          <icon name="smile" />
-        </button>
-        
         <div class="text-input-container">
+          <button class="input-btn pill-btn" title="Emoji" @click="toggleEmojiPicker">
+            <icon name="smile" />
+          </button>
           <textarea
             ref="messageInput"
             v-model="messageText"
@@ -250,25 +249,14 @@
             class="message-input"
             rows="1"
           ></textarea>
+          <button class="input-btn pill-btn" title="Attach a file" @click="toggleAttachmentMenu">
+            <icon name="paperclip" />
+          </button>
+          <button v-if="!messageText.trim()" class="input-btn pill-btn" title="Take a photo or video" @click="openCamera">
+            <icon name="camera" />
+          </button>
         </div>
-        
-        <button class="input-btn" title="Take a photo or video" @click="openCamera">
-          <icon name="camera" />
-        </button>
 
-        <button class="input-btn" title="Attach a file" @click="toggleAttachmentMenu">
-          <icon name="paperclip" />
-        </button>
-
-        <button
-          v-if="(chat.type === 'direct' && chat.userId) || (chat.type === 'group' && chat.members?.length)"
-          class="input-btn"
-          title="Send a gift"
-          @click="showGiftSheet = true"
-        >
-          <icon name="gift" />
-        </button>
-        
         <button 
           v-if="messageText.trim() || hasAttachment"
           class="send-btn"
@@ -1507,10 +1495,16 @@ watch(() => props.messages, () => {
 
 .text-input-container {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
   background: var(--color-bg-tertiary);
-  border-radius: 20px;
-  padding: 8px 16px;
+  border-radius: 24px;
+  padding: 4px 6px;
 }
+.text-input-container .pill-btn { padding: 6px; }
+.text-input-container .message-input { flex: 1; min-width: 0; padding: 7px 4px; align-self: center; }
 
 .message-input {
   width: 100%;
@@ -1733,24 +1727,25 @@ watch(() => props.messages, () => {
   .header-btn { padding: 6px; }
 
   .message-input-container { padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
-  .input-area { gap: 2px; align-items: center; }
-  .input-btn, .voice-btn, .send-btn { padding: 6px; }
-  .input-btn, .voice-btn, .send-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; }
+  .input-area { gap: 6px; align-items: flex-end; }
+  .input-btn { width: 36px; height: 36px; padding: 6px; display: flex; align-items: center; justify-content: center; }
+  .voice-btn, .send-btn { width: 46px; height: 46px; padding: 0; display: flex; align-items: center; justify-content: center; background: #1976d2; color: #fff; }
   .text-input-container {
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 40px;
-    display: flex;
-    align-items: center;
-    padding: 8px 12px;
-    border-radius: 20px;
+    min-height: 46px;
+    align-items: flex-end;
+    padding: 5px 4px;
+    border-radius: 23px;
   }
   .message-input {
     display: block;
     font-size: 16px;
     line-height: 22px;
-    height: 22px;
-    padding: 0;
+    height: 36px;
+    max-height: 120px;
+    padding: 7px 2px;
+    box-sizing: border-box;
     color: inherit;
     scrollbar-width: none;
   }

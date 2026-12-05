@@ -11,6 +11,8 @@ export interface StatementSettings {
   company_name: string
   hq_address: string
   hq_contact: string
+  hq_phone: string
+  hq_email: string
   branches: string[]
   signatory_name: string
   signatory_position: string
@@ -25,13 +27,15 @@ export const DEFAULT_STATEMENT_SETTINGS: StatementSettings = {
   extend_fee_pew: 1,
   company_name: 'Viorp',
   hq_address: '',
-  hq_contact: 'support@viorp.com',
+  hq_contact: '',
+  hq_phone: '',
+  hq_email: 'support@viorp.com',
   branches: [],
   signatory_name: '',
   signatory_position: '',
   signature_url: '',
   stamp_url: '',
-  logo_url: '/viorp-logo.png'
+  logo_url: '/logo.svg'
 }
 
 export const STATEMENT_FILTERS = ['all', 'gifts', 'gifts_profile', 'gifts_post', 'gifts_veep', 'gifts_chat', 'gifts_stream', 'deposits', 'withdrawals'] as const
