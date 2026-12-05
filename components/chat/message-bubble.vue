@@ -111,6 +111,7 @@
       </div>
 
       <!-- Message Actions: text actions first, reactions last (WhatsApp order) -->
+      <div v-if="showActions" class="message-actions-backdrop" @click.stop="closeActions" />
       <div v-if="showActions" class="message-actions" @click.stop="closeActions">
         <button v-if="!isDeleted" class="action-btn reply-btn" title="Reply" @click="$emit('reply', message)">
           Reply <Icon name="corner-up-left" size="14" />
@@ -1004,4 +1005,28 @@ const handleContextMenu = (event: MouseEvent) => {
 .contact-card-body strong { font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .contact-card-body span { font-size: 0.82rem; opacity: 0.85; }
 .contact-card-action { width: 32px; height: 32px; border-radius: 999px; background: rgba(255, 255, 255, 0.15); color: inherit; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+
+.message-actions-backdrop { display: none; }
+
+/* Mobile: the action strip becomes a bottom sheet instead of a sideways-scrolling pill over the thread. */
+@media (max-width: 768px) {
+  .message-actions-backdrop { display: block; position: fixed; inset: 0; z-index: 1200; background: rgba(0, 0, 0, 0.45); }
+  .message-actions {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1201;
+    max-width: none; margin: 0;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    overflow: visible; white-space: normal;
+    padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+    background: #111827;
+  }
+  .message-actions .action-btn {
+    flex-direction: column-reverse; justify-content: center; gap: 4px;
+    min-height: 60px; padding: 8px 4px; border-radius: 12px; font-size: 12px;
+  }
+  .message-actions .action-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); color: #e5e7eb; border-color: transparent; }
+  .message-actions .reaction-btn { grid-row: 1; min-height: 44px; font-size: 22px; padding: 4px; }
+  .message-actions:has(.reaction-btn) { grid-template-columns: repeat(6, 1fr); }
+  .message-actions:has(.reaction-btn) .action-btn:not(.reaction-btn) { grid-column: span 2; }
+}
 </style>
