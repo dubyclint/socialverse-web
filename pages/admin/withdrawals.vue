@@ -125,10 +125,25 @@ const STATEMENT_NUM = [
   { key: 'extend_fee_pew', label: 'Code extension fee (PEW)' }
 ] as const
 const STATEMENT_TEXT = [
-  { key: 'company_name', label: 'Company name' }, { key: 'hq_address', label: 'HQ address' }, { key: 'hq_contact', label: 'HQ contact (phone / email)' },
-  { key: 'signatory_name', label: 'Signatory name (last page)' }, { key: 'signatory_position', label: 'Signatory position' },
-  { key: 'signature_url', label: 'Signature image URL' }, { key: 'stamp_url', label: 'Stamp image URL' }, { key: 'logo_url', label: 'Logo URL' }
+  { key: 'company_name', label: 'Company name' }, { key: 'hq_address', label: 'Viorp address' },
+  { key: 'hq_phone', label: 'Viorp phone' }, { key: 'hq_email', label: 'Viorp email' }, { key: 'hq_contact', label: 'Other contact line' },
+  { key: 'signatory_name', label: 'Staff name (signs for Viorp)' }, { key: 'signatory_position', label: 'Staff position' }
 ] as const
+const STATEMENT_IMAGES = [
+  { key: 'signature_url', label: 'Signature' }, { key: 'stamp_url', label: 'Stamp' }, { key: 'logo_url', label: 'Logo (blank = Viorp logo)' }
+] as const
+const uploadingImage = ref('')
+const uploadStatementImage = async (key: string, e: Event) => {
+  const file = (e.target as HTMLInputElement).files?.[0]
+  if (!file || !statementSettings.value) return
+  uploadingImage.value = key
+  try {
+    const form = new FormData()
+    form.append('file', file)
+    const res = await $fetch<{ url?: string, data?: { url?: string } }>('/api/upload', { method: 'POST', body: form })
+    statementSettings.value[key] = res.url || res.data?.url || ''
+  } catch (err) { error.value = errMsg(err, 'Upload failed') } finally { uploadingImage.value = '' }
+}
 const statementSettings = ref<Record<string, any> | null>(null)
 const statementBranches = ref('')
 const statementNotice = ref('')
@@ -251,8 +266,19 @@ onMounted(() => {
           </label>
           <label v-for="field in STATEMENT_TEXT" :key="field.key" class="text-[11px] text-slate-400 space-y-1">
             <span>{{ field.label }}</span>
-            <input v-model="statementSettings[field.key]" type="text" class="w-full bg-slate-950 border border-slate-800 rounded px-2 py-2 text-sm text-white">
+            <input v-model="statementSettings[field.key]" type="text" placeholder="Leave blank to hide" class="w-full bg-slate-950 border border-slate-800 rounded px-2 py-2 text-sm text-white">
           </label>
+          <div v-for="img in STATEMENT_IMAGES" :key="img.key" class="text-[11px] text-slate-400 space-y-1">
+            <span>{{ img.label }}</span>
+            <div class="flex items-center gap-2">
+              <img v-if="statementSettings[img.key]" :src="statementSettings[img.key]" :alt="img.label" class="h-12 w-20 object-contain bg-white rounded">
+              <label class="px-3 py-1.5 rounded bg-slate-800 text-white cursor-pointer">
+                {{ uploadingImage === img.key ? 'Uploading…' : (statementSettings[img.key] ? 'Replace' : 'Upload') }}
+                <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" @change="uploadStatementImage(img.key, $event)">
+              </label>
+              <button v-if="statementSettings[img.key]" type="button" class="px-3 py-1.5 rounded bg-rose-900/60 text-rose-200" @click="statementSettings[img.key] = ''">Remove</button>
+            </div>
+          </div>
           <label class="sm:col-span-2 text-[11px] text-slate-400 space-y-1">
             <span>Branch contacts (one per line)</span>
             <textarea v-model="statementBranches" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded px-2 py-2 text-sm text-white" />

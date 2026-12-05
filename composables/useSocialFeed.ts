@@ -216,6 +216,7 @@ export const useSocialFeed = () => {
   const userAvatar = computed(() => (actingPage.value ? actingPage.value.avatar_url : userStore.profile?.avatar_url) || '/default-avatar.svg')
   const userStatus = computed(() => (currentUserId.value ? 'online' : 'offline'))
   const isVerified = computed(() => actingPage.value ? actingPage.value.is_verified === true : userStore.profile?.is_verified === true)
+  const kycStatus = computed<string>(() => (userStore.profile as { kyc_status?: string } | null)?.kyc_status ?? 'none')
   const verifiedType = computed(() => actingPage.value ? actingPage.value.verified_type ?? null : userStore.profile?.verified_type ?? null)
   const userFollowers = computed(() => actingPage.value ? actingPage.value.followers_count ?? 0 : userStore.profile?.followers_count ?? 0)
   const userFollowing = computed(() => actingPage.value ? 0 : userStore.profile?.following_count ?? 0)
@@ -742,6 +743,7 @@ export const useSocialFeed = () => {
     router.push(userUsername.value ? `/profile/${userUsername.value}` : '/profile')
 
   return {
+    kycStatus,
     // posts
     posts,
     currentUserId,

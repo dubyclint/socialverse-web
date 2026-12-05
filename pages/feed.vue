@@ -270,7 +270,7 @@
             </div>
             <div class="quick-stats">
               <div class="quick-stat"><span class="label">Wallet Balance <button type="button" class="balance-eye" :aria-label="hideBalance ? 'Show balance' : 'Hide balance'" :aria-pressed="hideBalance" @click="toggleHideBalance"><Icon :name="hideBalance ? 'eye-off' : 'eye'" size="14" /></button></span><span class="value">{{ hideBalance ? '•••• PEW' : walletBalance }}</span></div>
-              <div class="quick-stat"><span class="label">Verification</span><span :class="['value', isVerified ? 'verified' : 'pending']">{{ isVerified ? '✓ Verified' : '⏳ Pending' }}</span></div>
+              <div class="quick-stat"><span class="label">KYC</span><span :class="['value', kycStatus === 'verified' ? 'verified' : 'pending']">{{ kycStatus === 'verified' ? '✓ Verified' : kycStatus === 'pending' ? '⏳ Pending' : 'Not verified' }}</span></div>
             </div>
           </div>
         </aside>
@@ -492,7 +492,7 @@ const { hideBalance, toggleHideBalance } = useBalanceVisibility();
 const { 
   posts, postsLoading, hasMorePosts, loadingMore, 
   loadMorePosts, refreshFeed, initPipeline, 
-  userName, userAvatar, userUsername, userStatus, walletBalance, isVerified, verifiedType,
+  userName, userAvatar, userUsername, userStatus, walletBalance, isVerified, verifiedType, kycStatus,
   fetchedStatuses, statusLoading, statusAds, triggerStatusViewer, activeSelectedStatus,
   suggestedUsers, suggestedUsersLoading, refreshSuggestedUsers, followUser,
   trendingTopics, trendingLoading, refreshTrending,
