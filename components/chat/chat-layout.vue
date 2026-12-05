@@ -108,7 +108,7 @@
           @translate-message="translateMessage"
           @forward-message="openForward"
           @start-call="handleStartCall"
-          @membership-changed="loadChats"
+          @membership-changed="onMembershipChanged"
           @blocked="handleBlocked"
           @cleared="reloadMessages"
           @back="closeChat"
@@ -356,6 +356,12 @@ const loadChats = async () => {
   } finally {
     chatStore.setLoading(false)
   }
+}
+
+const onMembershipChanged = (change: { chatId: string, pinned?: boolean }) => {
+  const chat = chatStore.chats.get(change.chatId)
+  if (chat && typeof change.pinned === 'boolean') chatStore.chats.set(change.chatId, { ...chat, isPinned: change.pinned })
+  loadChats()
 }
 
 /** Re-reads a room's history from the server (after clearing, for example). */
