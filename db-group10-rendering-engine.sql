@@ -67,7 +67,8 @@ create index if not exists idx_posts_tag_match on public.posts (tag_match_status
 create or replace function public.posts_sync_lang_geo() returns trigger language plpgsql as $$
 begin
   if tg_op = 'INSERT' or new.language_tag is distinct from old.language_tag then
-    if new.language_tag is not null then new.language := new.language_tag; end if;
+    -- posts.language is ISO 639-1 only (posts_language_check); 'zxx' and other non-2-letter tags leave it null.
+    if new.language_tag is not null then new.language := case when new.language_tag ~ '^[a-z]{2}($|-)' then left(new.language_tag, 2) end; end if;
   end if;
   if new.language_tag is null and new.language is not null then new.language_tag := left(new.language, 5); end if;
   if tg_op = 'INSERT' or new.country_code is distinct from old.country_code then
