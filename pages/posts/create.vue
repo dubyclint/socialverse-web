@@ -113,17 +113,25 @@
               </select>
             </div>
             <div class="setting-group">
-              <label class="setting-label">Schedule (optional)</label>
-              <input v-model="scheduleAt" type="datetime-local" class="schedule-input" :min="minSchedule" />
-              <p v-if="scheduleAt" class="schedule-hint">Publishes {{ new Date(scheduleAt).toLocaleString() }} · <button type="button" class="schedule-clear" @click="scheduleAt = ''">Post now instead</button></p>
-              <div v-if="scheduledPosts.length" class="schedule-queue">
-                <p class="schedule-hint">Your scheduled posts</p>
-                <div v-for="sp in scheduledPosts" :key="sp.id" class="schedule-item">
-                  <span class="schedule-item-text">{{ new Date(sp.scheduled_at).toLocaleString() }} · {{ (sp.content || 'Media post').slice(0, 40) }}</span>
-                  <button type="button" class="schedule-clear" @click="manageScheduled(sp.id, 'publish')">Publish now</button>
-                  <button type="button" class="schedule-clear" @click="manageScheduled(sp.id, 'cancel')">Move to drafts</button>
-                </div>
+              <label class="setting-label">Scheduling options</label>
+              <div class="schedule-mode">
+                <label class="option-checkbox"><input v-model="scheduleMode" type="radio" value="now"> <span>Publish now</span></label>
+                <label class="option-checkbox"><input v-model="scheduleMode" type="radio" value="later"> <span>Schedule for later</span></label>
               </div>
+              <template v-if="scheduleMode === 'later'">
+                <div class="schedule-presets">
+                  <button v-for="pr in schedulePresets" :key="pr.label" type="button" class="schedule-chip" @click="applyPreset(pr.at)">{{ pr.label }}</button>
+                </div>
+                <div class="schedule-dt">
+                  <input v-model="scheduleDate" type="date" class="schedule-input" :min="minScheduleParts.date" aria-label="Date">
+                  <input v-model="scheduleTime" type="time" class="schedule-input" aria-label="Time">
+                </div>
+                <p class="schedule-hint">{{ scheduleAt ? `Will publish ${formatScheduleWhen(scheduleAt)}` : 'Pick a date and time at least 10 minutes from now.' }} · {{ tzLabel }}</p>
+              </template>
+              <details class="schedule-queue" @toggle="queue?.load()">
+                <summary class="schedule-hint">Scheduled posts</summary>
+                <PostsScheduledQueue ref="queue" empty-text="You have no scheduled posts." />
+              </details>
             </div>
             <div class="setting-group">
               <label class="setting-label">Options</label>
@@ -141,10 +149,10 @@
             <button class="btn btn-secondary" @click="saveDraft">Save draft</button>
             <button
               class="btn btn-primary"
-              :disabled="(!postContent.trim() && !mediaItems.length) || publishing"
+              :disabled="(!postContent.trim() && !mediaItems.length) || publishing || (scheduleMode === 'later' && !scheduleAt)"
               @click="publishPost"
             >
-              {{ mixing ? 'Adding music...' : publishing ? 'Publishing...' : 'Publish' }}
+              {{ mixing ? 'Adding music...' : publishing ? (scheduleMode === 'later' ? 'Scheduling...' : 'Publishing...') : (scheduleMode === 'later' ? 'Schedule' : 'Publish') }}
             </button>
           </div>
         </section>
@@ -162,7 +170,8 @@
 
 <script setup lang="ts">
 import { normalizeMediaFile, refreshDeviceMedia } from '~/utils/media-normalize'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { formatScheduleWhen, localPartsToIso, minScheduleAt, scheduleTimeZoneLabel, toLocalParts } from '~/utils/schedule'
 import { CORE_LANGUAGES, NO_LANGUAGE, OFFICIAL_LANGUAGES } from '~/shared/languages'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '~/stores/user'
@@ -204,21 +213,23 @@ const postContent = computed({
 })
 
 const selectedPrivacy = computed(() => postsStore.draft.privacy)
-const scheduleAt = ref('')
+const scheduleMode = ref<'now' | 'later'>('now')
+const scheduleDate = ref('')
+const scheduleTime = ref('')
+const scheduleAt = computed(() => scheduleMode.value === 'later' ? localPartsToIso(scheduleDate.value, scheduleTime.value) : '')
+const tzLabel = scheduleTimeZoneLabel()
+const queue = ref<{ load: () => Promise<void> } | null>(null)
+const minScheduleParts = computed(() => toLocalParts(minScheduleAt()))
+const at = (days: number, h: number) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, 0, 0, 0); return d }
+const schedulePresets = computed(() => [
+  { label: 'In 1 hour', at: new Date(Math.ceil((Date.now() + 3_600_000) / 900_000) * 900_000) },
+  ...(new Date().getHours() < 17 ? [{ label: 'Today 6:00 PM', at: at(0, 18) }] : []),
+  { label: 'Tomorrow 9:00 AM', at: at(1, 9) },
+  { label: 'Tomorrow 6:00 PM', at: at(1, 18) }
+])
+const applyPreset = (d: Date) => { const p = toLocalParts(d); scheduleDate.value = p.date; scheduleTime.value = p.time }
+watch(scheduleMode, (m) => { if (m === 'later' && !scheduleDate.value) applyPreset(schedulePresets.value[0]!.at) })
 const languageTag = ref('')
-const scheduledPosts = ref<{ id: string, content: string | null, scheduled_at: string }[]>([])
-const loadScheduled = () => $fetch<{ posts: { id: string, content: string | null, scheduled_at: string }[] }>('/api/posts/scheduled')
-  .then((r) => { scheduledPosts.value = r.posts ?? [] }).catch(() => {})
-const manageScheduled = async (id: string, action: 'publish' | 'cancel') => {
-  try { await $fetch(`/api/posts/${id}/schedule`, { method: 'POST', body: { action } }) } catch { /* list refresh shows the real state */ }
-  await loadScheduled()
-}
-onMounted(loadScheduled)
-const minSchedule = computed(() => {
-  const d = new Date(Date.now() + 5 * 60_000)
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
-})
-
 const allowComments = computed({
   get: () => postsStore.draft.allowComments,
   set: (val: boolean) => postsStore.updateDraft({ allowComments: val })
@@ -375,7 +386,7 @@ const publishPost = async () => {
         privacy: selectedPrivacy.value,
         tags: hashtags,
         media,
-        scheduledAt: scheduleAt.value ? new Date(scheduleAt.value).toISOString() : undefined,
+        scheduledAt: scheduleAt.value || undefined,
         languageTag: languageTag.value || undefined
       }
     })
@@ -386,6 +397,14 @@ const publishPost = async () => {
     clearMedia()
     postContent.value = ''
     publishing.value = false
+    if (scheduleAt.value) {
+      successMessage.value = `Scheduled — it will publish ${formatScheduleWhen(scheduleAt.value)}.`
+      scheduleMode.value = 'now'
+      scheduleDate.value = ''
+      scheduleTime.value = ''
+      await queue.value?.load()
+      return
+    }
     // Navigation can wait on the feed's data; the composer must not keep spinning meanwhile.
     void router.push({ path: '/feed', query: { posted: response.data.id } })
   } catch (e) {
@@ -653,7 +672,10 @@ onBeforeUnmount(clearMedia)
 .schedule-input { width: 100%; padding: 8px 10px; border-radius: 10px; background: rgba(15, 23, 42, 0.8); border: 1px solid #334155; color: #f8fafc; font-size: 16px; color-scheme: dark; }
 .schedule-hint { margin-top: 6px; font-size: 12px; color: #94a3b8; }
 .schedule-clear { color: #6fffd4; text-decoration: underline; }
-.schedule-queue { margin-top: 8px; display: grid; gap: 4px; }
-.schedule-item { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: #cbd5e1; }
-.schedule-item-text { flex: 1 1 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.schedule-queue { margin-top: 10px; }
+.schedule-queue summary { cursor: pointer; margin-bottom: 8px; }
+.schedule-mode { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.schedule-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.schedule-chip { font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid #475569; color: #e2e8f0; }
+.schedule-dt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 </style>

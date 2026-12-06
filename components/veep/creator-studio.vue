@@ -62,15 +62,7 @@
       <ul class="tips"><li v-for="t in data.tips" :key="t">{{ t }}</li></ul>
     </template>
     <template v-else-if="tab === 'Scheduled'">
-      <p v-if="!scheduled.length" class="state-card">Nothing scheduled. Pick a time in the composer to schedule a post or Veep.</p>
-      <ul v-else class="studio-ledger">
-        <li v-for="p in scheduled" :key="p.id">
-          <span>{{ (p.content || 'Media post').slice(0, 60) }}</span>
-          <small>{{ new Date(p.scheduled_at).toLocaleString() }}</small>
-          <button type="button" class="mini" @click="scheduleAction(p.id, 'publish')">Publish now</button>
-          <button type="button" class="mini" @click="scheduleAction(p.id, 'cancel')">Cancel</button>
-        </li>
-      </ul>
+      <PostsScheduledQueue empty-text="Nothing scheduled. Choose “Schedule for later” in the composer to schedule a post or Veep." />
     </template>
     <p v-else class="state-card">Loading…</p>
   </div>
@@ -90,13 +82,6 @@ const data = ref<Studio | null>(null)
 const TABS = ['Overview', 'Library', 'Traffic', 'Audience', 'Tips', 'Scheduled'] as const
 const tab = ref<typeof TABS[number]>('Overview')
 const SOURCE_LABEL: Record<string, string> = { feed: 'Feed', profile: 'Profile', page: 'Page', veep: 'Veep', suggested: 'Suggested', search: 'Search', share: 'Shared links', other: 'Other' }
-const scheduled = ref<{ id: string, content: string | null, scheduled_at: string }[]>([])
-const loadScheduled = async () => { scheduled.value = (await $fetch<{ posts: typeof scheduled.value }>('/api/posts/scheduled').catch(() => ({ posts: [] }))).posts }
-const scheduleAction = async (id: string, action: 'publish' | 'cancel') => {
-  await $fetch(`/api/posts/${id}/schedule`, { method: 'POST', body: { action } }).catch(() => null)
-  await loadScheduled()
-}
-watch(tab, (t) => { if (t === 'Scheduled') void loadScheduled() })
 const error = ref('')
 const x = (t: number) => 30 + (t / 60) * 265
 const y = (pct: number) => 105 - pct * 0.95
