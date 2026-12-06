@@ -72,7 +72,9 @@ jobs:
           fi
       - name: Zip OTA bundle
         run: |
-          VERSION="$(node -p "require('./package.json').version")-${GITHUB_SHA::7}"
+          # Capgo skips bundles below the installed native version and needs app-wide unique
+          # versions, so use <major>.<minor>.<run id> (a "-sha" prerelease sorts below 1.0.0).
+          VERSION="$(node -p "require('./package.json').version.split('.').slice(0,2).join('.')").${GITHUB_RUN_ID}"
           echo "OTA_VERSION=$VERSION" >> "$GITHUB_ENV"
           (cd .output/public && zip -qr "$GITHUB_WORKSPACE/ota-$VERSION.zip" .)
       - uses: actions/upload-artifact@v4
