@@ -60,8 +60,9 @@ export const normalizeMobileAppConfig = (raw: unknown): MobileAppConfig => {
 export const getMobileAppConfig = async (): Promise<MobileAppConfig> => {
   if (cached && Date.now() - cached.at < 30_000) return cached.value
   try {
-    const { data } = await getServiceClient().from('platform_configurations')
+    const { data, error } = await getServiceClient().from('platform_configurations')
       .select('config_values').eq('config_key', 'mobile_app').maybeSingle()
+    if (error) throw error
     cached = { at: Date.now(), value: normalizeMobileAppConfig(data?.config_values) }
   } catch {
     // Never let a config read take features down; fall back to the last value or defaults.
