@@ -101,8 +101,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="ota-${{ inputs.ota_channel }}-v$OTA_VERSION"
+          SHA256="$(sha256sum "ota-$OTA_VERSION.zip" | cut -d' ' -f1)"
           gh release create "$TAG" "ota-$OTA_VERSION.zip" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "OTA ${{ inputs.ota_channel }} $OTA_VERSION" --notes "Web bundle for installed apps (${GITHUB_SHA::7})." \
+            --title "OTA ${{ inputs.ota_channel }} $OTA_VERSION" --notes "Web bundle for installed apps (${GITHUB_SHA::7}). sha256:$SHA256" \
             ${{ inputs.ota_channel != 'production' && '--prerelease' || '' }} --latest=false
           # Keep the 10 newest bundles per channel.
           gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName,createdAt \

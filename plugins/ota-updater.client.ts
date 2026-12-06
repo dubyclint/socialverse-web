@@ -21,13 +21,13 @@ export default defineNuxtPlugin(() => {
 
   const load = () => import('@capgo/capacitor-updater').then(m => m.CapacitorUpdater)
 
-  const stage = async (url: string, version: string) => {
+  const stage = async (url: string, version: string, checksum: string) => {
     const updater = await load()
     const { bundle: current } = await updater.current()
     if (current.version === version) return true
     const { bundles } = await updater.list().catch(() => ({ bundles: [] as { id: string, version: string, status: string }[] }))
     const existing = bundles.find(b => b.version === version && b.status !== 'error')
-    const bundle = existing ?? await updater.download({ url, version })
+    const bundle = existing ?? await updater.download({ url, version, checksum })
     await updater.next({ id: bundle.id })
     pendingId = bundle.id
     return true
@@ -47,16 +47,18 @@ export default defineNuxtPlugin(() => {
       const updater = await load()
       try {
         const latest = await updater.getLatest({ channel })
-        if (latest?.url && latest.version && !latest.error && await isNewer(latest.version)) {
-          await stage(latest.url, latest.version)
+        if (latest?.url && latest.version && latest.checksum && !latest.error && await isNewer(latest.version)) {
+          await stage(latest.url, latest.version, latest.checksum)
           return
         }
       } catch {
         console.info('[OTA] Capgo unavailable; checking self-hosted fallback')
       }
       try {
-        const manifest = await $fetch<{ version: string | null, zipUrl: string }>('/api/ota/manifest', { query: { channel }, retry: 0, timeout: 10_000 })
-        if (manifest?.version && manifest.zipUrl && await isNewer(manifest.version)) await stage(manifest.zipUrl, manifest.version)
+        const manifest = await $fetch<{ version: string | null, zipUrl: string, checksum?: string }>('/api/ota/manifest', { query: { channel }, retry: 0, timeout: 10_000 })
+        if (manifest?.version && manifest.zipUrl && manifest.checksum && await isNewer(manifest.version)) {
+          await stage(manifest.zipUrl, manifest.version, manifest.checksum)
+        }
       } catch {
         // Offline or no update: keep running the bundled/current assets.
       }
