@@ -274,7 +274,7 @@ onMounted(() => {
               <img v-if="statementSettings[img.key]" :src="statementSettings[img.key]" :alt="img.label" class="h-12 w-20 object-contain bg-white rounded">
               <label class="px-3 py-1.5 rounded bg-slate-800 text-white cursor-pointer">
                 {{ uploadingImage === img.key ? 'Uploading…' : (statementSettings[img.key] ? 'Replace' : 'Upload') }}
-                <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" @change="uploadStatementImage(img.key, $event)">
+                <input type="file" accept="image/png,image/jpeg" class="hidden" @change="uploadStatementImage(img.key, $event)">
               </label>
               <button v-if="statementSettings[img.key]" type="button" class="px-3 py-1.5 rounded bg-rose-900/60 text-rose-200" @click="statementSettings[img.key] = ''">Remove</button>
             </div>

@@ -53,8 +53,9 @@ export async function getSupabaseAdmin() {
   try {
     const { createClient } = await import('@supabase/supabase-js')
     
-    const supabaseUrl = process.env.SUPABASE_URL || ''
-    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
+    // Same env fallbacks as getServiceClient(): deployments may only set the NUXT_PUBLIC_/SERVICE_KEY names.
+    const supabaseUrl = process.env.SUPABASE_URL || process.env.NUXT_PUBLIC_SUPABASE_URL || ''
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY || ''
 
     if (!supabaseUrl || !supabaseServiceKey) {
       throw new Error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables')

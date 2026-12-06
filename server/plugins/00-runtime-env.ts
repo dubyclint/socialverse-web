@@ -9,6 +9,10 @@
  * makes the misconfiguration obvious for deployments using a different entry.
  */
 export default defineNitroPlugin(() => {
+  // Older helpers read SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY directly (uploads failed without them).
+  process.env.SUPABASE_URL ||= process.env.NUXT_PUBLIC_SUPABASE_URL || ''
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||= process.env.SUPABASE_SERVICE_KEY || ''
+
   const config = useRuntimeConfig()
   const supabase = config.public.supabase as { url?: string; key?: string } | undefined
 
