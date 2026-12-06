@@ -41,7 +41,7 @@
 <script setup lang="ts">
 definePageMeta({
   layout: 'blank',
-  middleware: []
+  middleware: ['guest']
 })
 
 // Bound rather than literal: Vite would resolve a literal /logo.svg against the

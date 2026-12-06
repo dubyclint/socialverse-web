@@ -16,10 +16,11 @@ const FILTER_LABEL: Record<string, string> = {
 }
 
 /**
- * Branded statement document. `format=word` downloads a Word-compatible .doc;
- * otherwise printable HTML (the app opens it and the user saves as PDF). The
- * header (logo, HQ/branches) and footer (signature + stamp) repeat on every
- * printed page via table thead/tfoot; signatory name/position close the last page.
+ * Branded statement document, one continuous file. `format=word` downloads a
+ * Word-compatible .doc; otherwise printable HTML (saved as PDF). Page 1 carries
+ * holder and Viorp details; the transaction table continues across pages; the
+ * signed stamp is centred on every page; the last page closes with the signed
+ * stamp beside the signing staff's name and position.
  */
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
@@ -43,31 +44,47 @@ export default defineEventHandler(async (event) => {
   const abs = (u: string) => (u.startsWith('http') || u.startsWith('data:') ? u : `${origin}${u}`)
   const logo = !s.logo_url || /^\/(logo\.svg|viorp-logo\.png)$/.test(s.logo_url) ? BUNDLED_LOGO : s.logo_url
   const contacts = [s.hq_address, s.hq_phone && `Tel: ${s.hq_phone}`, s.hq_email, s.hq_contact].filter(Boolean)
+  const isWord = getQuery(event).format === 'word'
+  // Word cannot render SVG data URIs; it gets the PNG app icon instead.
+  const logoSrc = isWord && logo === BUNDLED_LOGO ? `${origin}/apple-touch-icon.png` : abs(logo)
+  const signer = esc(st.issued_by?.name || s.signatory_name)
+  const position = esc(st.issued_by?.position || s.signatory_position)
   const lines = st.rows.map(r => `<tr><td>${esc(new Date(r.date).toISOString().slice(0, 16).replace('T', ' '))}</td><td>${esc(r.description)}${r.counterpart ? ` · ${esc(r.counterpart)}` : ''}</td><td>${esc(r.reference)}</td><td class="n">${r.credit ? pew(r.credit) : ''}</td><td class="n">${r.debit ? pew(r.debit) : ''}</td></tr>`).join('')
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Viorp statement ${esc(st.statement_code)}</title><style>
-@page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:11px;margin:0}
-table.page{width:100%;border-collapse:collapse}thead.h td,tfoot.f td{padding:0}
+  // Signed stamp: the signature sits in the middle of the stamp.
+  const seal = (size: number) => (stamp || sig)
+    ? `<div class="seal" style="width:${size}px;height:${size}px">${stamp ? `<img class="stamp" src="${esc(abs(stamp))}" alt="Stamp">` : ''}${sig ? `<img class="sig" src="${esc(abs(sig))}" alt="Signature">` : ''}</div>`
+    : ''
+  // Every printed page: the signed stamp centred on the page (fixed elements repeat per page in print;
+  // in Word it lives in the page header, positioned at the page centre behind the text).
+  const pageSeal = isWord
+    ? `<table id="hdrtbl"><tr><td><div style="mso-element:header" id="h1"><p class="MsoHeader">${stamp ? `<img src="${esc(abs(stamp))}" width="170" height="170" style="position:absolute;mso-position-horizontal:center;mso-position-horizontal-relative:page;mso-position-vertical:center;mso-position-vertical-relative:page;z-index:-2">` : ''}${sig ? `<img src="${esc(abs(sig))}" width="110" height="55" style="position:absolute;mso-position-horizontal:center;mso-position-horizontal-relative:page;mso-position-vertical:center;mso-position-vertical-relative:page;z-index:-1">` : ''}</p></div></td></tr></table>`
+    : (stamp || sig ? `<div class="page-seal">${seal(170)}</div>` : '')
+  const html = `<!doctype html><html${isWord ? ' xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"' : ''}><head><meta charset="utf-8"><title>Viorp statement ${esc(st.statement_code)}</title><style>
+@page{size:A4;margin:14mm}${isWord ? '@page Section1{size:595.3pt 841.9pt;margin:40pt;mso-header:h1}div.Section1{page:Section1}table#hdrtbl{margin:0 0 0 900pt}' : ''}
+body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:11px;margin:0}
 .brand{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #6d28d9;padding-bottom:8px;margin-bottom:10px}
-.brand img{height:42px}.co{text-align:right;font-size:10px;color:#334155}.co b{font-size:13px;color:#6d28d9}
+.brand img{height:48px}.co{text-align:right;font-size:10px;color:#334155}.co b{font-size:13px;color:#6d28d9}
 .meta{display:flex;justify-content:space-between;gap:16px;margin:8px 0 12px}.meta div{flex:1}.meta b{display:block;color:#475569;font-size:9px;text-transform:uppercase}
-table.lines{width:100%;border-collapse:collapse}table.lines th{background:#ede9fe;text-align:left;padding:5px;font-size:10px}table.lines td{padding:4px 5px;border-bottom:1px solid #e2e8f0}.n{text-align:right;white-space:nowrap}
-.foot{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #cbd5e1;margin-top:10px;padding-top:6px;font-size:9px;color:#64748b}
-.foot img{height:46px;margin-left:8px}.totals{margin-top:12px;width:50%;margin-left:auto}.totals td{padding:3px 5px}.sign{margin-top:28px}
-@media print{tfoot.f{display:table-footer-group}thead.h{display:table-header-group}}
-</style></head><body><table class="page"><thead class="h"><tr><td>
-<div class="brand"><img src="${esc(abs(logo))}" alt="Viorp"><div class="co"><b>${esc(s.company_name)}</b>${contacts.map(c => `<br>${esc(c)}`).join('')}${s.branches.map(b => `<br>${esc(b)}`).join('')}</div></div>
-</td></tr></thead><tfoot class="f"><tr><td><div class="foot"><span>Statement ID ${esc(st.statement_code)} · Verify at ${esc(origin)}/wallet?tab=statement</span><span>${sig ? `<img src="${esc(abs(sig))}" alt="Signature">` : ''}${stamp ? `<img src="${esc(abs(stamp))}" alt="Stamp">` : ''}</span></div></td></tr></tfoot>
-<tbody><tr><td>
+table.lines{width:100%;border-collapse:collapse;position:relative;z-index:1}table.lines thead{display:table-header-group}table.lines tr{page-break-inside:avoid}
+table.lines th{background:#ede9fe;text-align:left;padding:5px;font-size:10px}table.lines td{padding:4px 5px;border-bottom:1px solid #e2e8f0}.n{text-align:right;white-space:nowrap}
+.totals{margin-top:12px;width:50%;margin-left:auto}.totals td{padding:3px 5px}
+.seal{position:relative;display:inline-block}.seal img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}.seal .stamp{width:100%;height:100%;object-fit:contain}.seal .sig{width:65%;max-height:45%;object-fit:contain}
+.page-seal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.35;pointer-events:none;z-index:0}
+.close{display:flex;align-items:center;gap:24px;margin-top:28px;page-break-inside:avoid;border-top:1px solid #cbd5e1;padding-top:14px}
+.close .who{font-size:11px;line-height:1.5}.ref{margin-top:10px;font-size:9px;color:#64748b}
+</style></head><body><div class="Section1">${pageSeal}
+<div class="brand"><img src="${esc(logoSrc)}" alt="Viorp" height="48"><div class="co"><b>${esc(s.company_name)}</b>${contacts.map(c => `<br>${esc(c)}`).join('')}${s.branches.map(b => `<br>${esc(b)}`).join('')}</div></div>
 <h2 style="margin:0 0 4px">Account statement</h2>
 <div class="meta"><div><b>Account holder</b>${esc(st.holder?.name)}${st.holder?.address ? `<br>${esc(st.holder.address)}` : ''}${st.holder?.email ? `<br>${esc(st.holder.email)}` : ''}${st.holder?.username ? `<br>@${esc(st.holder.username)}` : ''}</div>
 <div><b>Period</b>${esc(st.period_start)} to ${esc(st.period_end)}<br><b>Type</b>${esc(FILTER_LABEL[st.filter] ?? st.filter)}</div>
 <div><b>Statement ID</b>${esc(st.statement_code)}<br><b>Issued</b>${esc(new Date(st.created_at).toUTCString())}</div></div>
 <table class="lines"><thead><tr><th>Date (UTC)</th><th>Description</th><th>Ref</th><th class="n">Credit (USD)</th><th class="n">Debit (USD)</th></tr></thead><tbody>${lines || '<tr><td colspan="5">No transactions in this period.</td></tr>'}</tbody></table>
 <table class="totals"><tr><td>Total credits</td><td class="n">${pew(st.totals?.credit)}</td></tr><tr><td>Total debits</td><td class="n">${pew(st.totals?.debit)}</td></tr><tr><td><b>Net (USD)</b></td><td class="n"><b>${pew(st.totals?.net)}</b></td></tr></table>
-<div class="sign">${sig ? `<img src="${esc(abs(sig))}" alt="Signature" style="height:50px"><br>` : ''}<b>${esc(st.issued_by?.name || s.signatory_name)}</b><br>${esc(st.issued_by?.position || s.signatory_position)}<br>For and on behalf of ${esc(s.company_name)}</div>
-</td></tr></tbody></table>${getQuery(event).print ? '<script>window.onload=()=>window.print()</script>' : ''}</body></html>`
+<div class="close">${seal(130)}<div class="who"><b>${signer}</b><br>${position}<br>For and on behalf of ${esc(s.company_name)}${contacts.map(c => `<br>${esc(c)}`).join('')}</div></div>
+<div class="ref">Statement ID ${esc(st.statement_code)} · Verify at ${esc(origin)}/wallet?tab=statement</div>
+</div>${getQuery(event).print ? '<script>window.onload=()=>window.print()</script>' : ''}</body></html>`
 
-  if (getQuery(event).format === 'word') {
+  if (isWord) {
     setHeader(event, 'Content-Type', 'application/msword; charset=utf-8')
     setHeader(event, 'Content-Disposition', `attachment; filename="viorp-statement-${st.statement_code}.doc"`)
   } else {
