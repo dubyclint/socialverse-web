@@ -26,6 +26,12 @@
       >
         📊 Causal Inference
       </button>
+      <button
+        @click="activeTab = 'mobile'"
+        :class="['tab-btn', { active: activeTab === 'mobile' }]"
+      >
+        📱 Mobile app
+      </button>
     </div>
 
     <!-- Interests Tab -->
@@ -420,6 +426,49 @@
         </div>
       </div>
     </div>
+    <!-- Mobile app / remote config Tab -->
+    <div v-show="activeTab === 'mobile'" class="tab-content">
+      <div class="premium-section">
+        <h2>📱 Mobile app &amp; remote config</h2>
+        <form @submit.prevent="saveAppConfig" class="premium-form">
+          <div class="form-group">
+            <label for="min-version">Minimum app version (forces a store update below it)</label>
+            <input id="min-version" v-model="appConfig.min_version" placeholder="e.g. 1.0.0" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label for="latest-version">Latest store version (offers an optional update)</label>
+            <input id="latest-version" v-model="appConfig.latest_version" placeholder="e.g. 1.0.1" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label for="update-message">Update message</label>
+            <input id="update-message" v-model="appConfig.update_message" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label for="store-android">Google Play URL</label>
+            <input id="store-android" v-model="appConfig.store_url_android" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label for="store-ios">App Store URL</label>
+            <input id="store-ios" v-model="appConfig.store_url_ios" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="checkbox-item"><input type="checkbox" v-model="appConfig.maintenance" /> Maintenance banner</label>
+            <input v-model="appConfig.maintenance_message" placeholder="Maintenance message" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="checkbox-group-label">Features (off = temporarily disabled everywhere)</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" v-model="appConfig.features.p2p" /> P2P trading</label>
+              <label class="checkbox-item"><input type="checkbox" v-model="appConfig.features.live_gifting" /> Live gifting</label>
+              <label class="checkbox-item"><input type="checkbox" v-model="appConfig.features.fast_kyc" /> Fast KYC</label>
+              <label class="checkbox-item"><input type="checkbox" v-model="appConfig.ota_fallback" /> Self-hosted OTA fallback</label>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" :disabled="appConfigSaving">{{ appConfigSaving ? 'Saving…' : 'Save' }}</button>
+          <p v-if="appConfigMessage" class="form-hint">{{ appConfigMessage }}</p>
+        </form>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -721,10 +770,42 @@ const analyzeCausal = async () => {
   }
 }
 
+// ===== MOBILE APP / REMOTE CONFIG =====
+const appConfig = ref({
+  min_version: '', latest_version: '', store_url_android: '', store_url_ios: '', update_message: '',
+  maintenance: false, maintenance_message: '', ota_fallback: true,
+  features: { p2p: true, live_gifting: true, fast_kyc: true }
+})
+const appConfigSaving = ref(false)
+const appConfigMessage = ref('')
+
+const loadAppConfig = async () => {
+  try {
+    appConfig.value = await $fetch('/api/app/config', { query: { t: Date.now() } }) as typeof appConfig.value
+  } catch (error) {
+    console.error('Error loading app config:', error)
+  }
+}
+
+const saveAppConfig = async () => {
+  appConfigSaving.value = true
+  appConfigMessage.value = ''
+  try {
+    appConfig.value = await $fetch('/api/admin/app-config', { method: 'PUT', body: appConfig.value }) as typeof appConfig.value
+    appConfigMessage.value = 'Saved. Apps pick this up within about a minute.'
+  } catch (error) {
+    const e = error as { data?: { statusMessage?: string } }
+    appConfigMessage.value = e.data?.statusMessage || 'Could not save settings.'
+  } finally {
+    appConfigSaving.value = false
+  }
+}
+
 // ===== LIFECYCLE =====
 onMounted(() => {
   loadInterests()
   fetchRules()
+  loadAppConfig()
 })
 </script>
 

@@ -1,3 +1,4 @@
+import { getMobileAppConfig } from '~/server/utils/mobile-app-config'
 import { getDiditConfig } from '~/server/utils/didit'
 import { requireUser } from '~/server/utils/auth'
 import { getServiceClient } from '~/server/utils/supabase-admin'
@@ -24,5 +25,5 @@ export default defineEventHandler(async (event) => {
     db.from('wallets').select('balance').eq('user_id', user.id).eq('currency', 'PEW').maybeSingle(),
     isKycExempt(user.id)
   ])
-  return { kyc, settings, request: last, balance: Number(wallet?.balance ?? 0), didit_enabled: getDiditConfig().ready, privileged, user_id: user.id }
+  return { kyc, settings, request: last, balance: Number(wallet?.balance ?? 0), didit_enabled: getDiditConfig().ready && (await getMobileAppConfig()).features.fast_kyc, privileged, user_id: user.id }
 })

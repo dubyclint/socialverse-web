@@ -1,3 +1,4 @@
+import { assertFeatureEnabled } from '~/server/utils/mobile-app-config'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { requireAuth } from '~/server/gateway/auth/auth-bouncer'
 import { requireAmount, requireUuid } from '~/server/utils/input'
@@ -16,6 +17,7 @@ interface OpenTradeBody {
  * payout details to the buyer. Price and fee are derived inside open_p2p_trade.
  */
 export default defineEventHandler(async (event) => {
+  await assertFeatureEnabled('p2p')
   const user = await requireAuth(event)
   const body = await readBody<OpenTradeBody>(event)
   const supabase = getServiceClient()

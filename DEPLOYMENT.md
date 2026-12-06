@@ -28,6 +28,8 @@ Never push directly to `main`.
 - `/api/*` calls from native go to `NUXT_PUBLIC_API_URL` (defaults to `siteUrl`) with the Supabase access token as `Authorization: Bearer` (`plugins/acting-as.client.ts`). Sockets use `siteUrl`.
 - Add `capacitor://localhost` and `https://localhost` to Supabase Auth → URL configuration → Redirect URLs.
 - Web-only changes reach installed apps through OTA bundles once the app includes an updater plugin (`@capgo/capacitor-updater`, `CapacitorUpdater.notifyAppReady()` on boot). Native changes (plugins, permissions, `android/`, `ios/`) need a store release.
+- Hybrid OTA (`plugins/ota-updater.client.ts`, `autoUpdate: false`): on launch and on resume (at most every 15 min) the app asks Capgo Cloud for the channel's latest bundle. If Capgo fails for any reason (trial ended, 401/402/403/429, timeout, offline) it silently asks `/api/ota/manifest?channel=…`, which points at the newest `ota-<channel>-v<version>` GitHub release CI published from the same zip. Downloads are applied the next time the app goes to the background. Reactivating Capgo needs no app change: the first path simply succeeds again. CI keeps the 10 newest fallback releases per channel; the admin "Mobile app" settings tab can switch the fallback off.
+- Remote config (`/api/app/config`, stored in `platform_configurations.mobile_app`, edited in Admin → Settings → Mobile app): `min_version` forces a store update below that native version, `latest_version` offers one, `maintenance` shows a banner, and `features.p2p|live_gifting|fast_kyc` are kill switches enforced by the APIs.
 
 ## Database: Expand and Contract
 

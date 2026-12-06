@@ -11,6 +11,7 @@
       <CallHost v-if="supabaseUser" />
       <CelebrateLayer />
       <OfflineBanner />
+      <AppUpdatePrompt />
       <GlobalAnnouncement v-if="route.path !== '/feed'" />
     </ClientOnly>
   </div>
@@ -25,6 +26,7 @@ import { useDiscoveryStore } from '~/stores/useDiscovery'
 import CallHost from '~/components/chat/call-host.vue'
 import CelebrateLayer from '~/components/celebrate-layer.vue'
 import OfflineBanner from '~/components/offline-banner.vue'
+import AppUpdatePrompt from '~/components/app-update-prompt.vue'
 import GlobalAnnouncement from '~/components/global-announcement.vue'
 
 const isHydrating = ref(true)
