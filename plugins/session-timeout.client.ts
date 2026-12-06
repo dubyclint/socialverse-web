@@ -96,9 +96,10 @@ export default defineNuxtPlugin({
 
     watch(
       () => user.value,
-      (signedIn) => {
+      (signedIn, wasSignedIn) => {
         if (!signedIn) {
-          window.localStorage.removeItem(ACTIVITY_KEY)
+          // Only a real sign-out clears the stamp; at cold start the session may still be restoring.
+          if (wasSignedIn) window.localStorage.removeItem(ACTIVITY_KEY)
           clearInactivityTimer()
           return
         }

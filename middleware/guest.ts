@@ -7,11 +7,17 @@ import { useMfa } from '~/composables/use-mfa'
 
 export default defineNuxtRouteMiddleware(async () => {
   const user = useSupabaseUser()
+  let signedIn = Boolean(user.value)
+  // Native cold start: getSession() waits for the stored session to load/refresh.
+  if (!signedIn && import.meta.client) {
+    const { data } = await useSupabaseClient().auth.getSession().catch(() => ({ data: { session: null } }))
+    signedIn = Boolean(data.session)
+  }
 
   // Redirect away from guest pages only for a session the auth server still accepts;
   // a stale or expired local session is cleared so visitors stay on sign-in/sign-up.
   // Network failures are not treated as a rejected session.
-  if (user.value) {
+  if (signedIn) {
     if (import.meta.client) {
       const supabase = useSupabaseClient()
       const { data, error } = await supabase.auth.getUser()
