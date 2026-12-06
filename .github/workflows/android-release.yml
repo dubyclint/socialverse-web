@@ -1,10 +1,10 @@
-name: Android release (Play closed testing)
+name: Android release (Play testing tracks)
 
 on:
   push:
-    branches: [main]
-    # The store app bundles the web build, so web-only changes reach native
-    # users on the next native-relevant push or a manual run (workflow_dispatch).
+    branches: [main, staging]
+    # Web-only changes reach installed apps over the air (Capgo, see _deploy.yml);
+    # a new store build is only needed when native code/config changes.
     paths:
       - 'android/**'
       - 'capacitor.config.ts'
@@ -30,6 +30,9 @@ jobs:
       # Locked application id — must never change: the Play listing and the
       # future Personal -> Company transfer are bound to it.
       APPLICATION_ID: com.viorp.app
+      # staging -> Play internal testing + OTA development channel; main -> closed testing + OTA production.
+      CAPGO_CHANNEL: ${{ github.ref_name == 'staging' && 'development' || 'production' }}
+      PLAY_TRACK: ${{ github.ref_name == 'staging' && (vars.PLAY_STAGING_TRACK || 'internal') || (vars.PLAY_TRACK || 'alpha') }}
       # The Supabase url/anon key are public values, so they may live in either
       # repository secrets or repository variables.
       SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NUXT_PUBLIC_SUPABASE_URL || vars.SUPABASE_URL || vars.NUXT_PUBLIC_SUPABASE_URL }}
@@ -102,7 +105,9 @@ jobs:
           VIORP_VERSION_CODE_OFFSET: 1000
         run: |
           export VIORP_VERSION_CODE=$((VIORP_VERSION_CODE_OFFSET + GITHUB_RUN_NUMBER))
-          echo "versionCode=$VIORP_VERSION_CODE"
+          export VIORP_VERSION_NAME="$(node -p "require('../package.json').version")"
+          [ "$GITHUB_REF_NAME" = staging ] && VIORP_VERSION_NAME="$VIORP_VERSION_NAME-staging"
+          echo "versionCode=$VIORP_VERSION_CODE versionName=$VIORP_VERSION_NAME"
           chmod +x ./gradlew
           ./gradlew bundleRelease --no-daemon
 
@@ -122,5 +127,5 @@ jobs:
           packageName: com.viorp.app
           releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
           mappingFile: android/app/build/outputs/mapping/release/mapping.txt
-          track: ${{ vars.PLAY_TRACK || 'alpha' }}
+          track: ${{ env.PLAY_TRACK }}
           status: completed

@@ -34,8 +34,10 @@ const config: CapacitorConfig = {
       backgroundColor: '#0A0F1E'
     },
     // OTA web bundles from the Capgo channel (see DEPLOYMENT.md); native code still ships via the store.
+    // Store builds from `staging` listen on the development channel, `main` builds on production.
     CapacitorUpdater: {
-      autoUpdate: true
+      autoUpdate: true,
+      ...(process.env.CAPGO_CHANNEL ? { defaultChannel: process.env.CAPGO_CHANNEL } : {})
     }
   }
 }

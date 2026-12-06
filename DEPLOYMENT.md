@@ -7,9 +7,9 @@
 | `staging` | `viorp-web-staging` | `viorp-worker-staging` | `development` | staging project/branch |
 | `main` | `viorp-web` (https://viorp.com) | `viorp-worker` | `production` | production |
 
-Workflows: `.github/workflows/staging.yml` and `production.yml` both call `_deploy.yml` (verify → web deploy → OTA bundle). `android-release.yml` still ships store builds to Play Internal Testing when native files change.
+Workflows: `.github/workflows/staging.yml` and `production.yml` both call `_deploy.yml` (verify → web deploy → OTA bundle). `android-release.yml` ships store builds only when native files/config change: `staging` → Play internal testing (versionName `x.y.z-staging`, OTA channel `development`), `main` → closed testing `alpha` (OTA channel `production`). versionCode = 1000 + run number. Web-only changes reach Web/PWA on deploy and installed Android/iOS apps through the Capgo OTA bundle of the same push — no new AAB.
 
-Repository secrets/variables: `NORTHFLANK_TOKEN`, `NORTHFLANK_PROJECT`, `CAPGO_TOKEN` (optional; without it the OTA zip is kept as a workflow artifact), `SUPABASE_URL`, `SUPABASE_ANON_KEY`, variable `STAGING_SITE_URL`. Create GitHub environments `staging` and `production` (add required reviewers on `production` if you want a manual gate).
+Repository secrets/variables: `NORTHFLANK_TOKEN`, `NORTHFLANK_PROJECT`, `CAPGO_TOKEN` (required for over-the-air updates; without it the OTA zip is only kept as a workflow artifact and native apps stay on their store bundle; create the app `com.viorp.app` with channels `development` and `production` in Capgo first), `SUPABASE_URL`, `SUPABASE_ANON_KEY`, variable `STAGING_SITE_URL`. Create GitHub environments `staging` and `production` (add required reviewers on `production` if you want a manual gate).
 
 ## Git flow
 
