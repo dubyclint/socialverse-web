@@ -56,6 +56,7 @@ export default defineEventHandler(async (event) => {
     : ''
   // Every printed page: the signed stamp centred on the page (fixed elements repeat per page in print;
   // in Word it lives in the page header, positioned at the page centre behind the text).
+  // email_off: stops Cloudflare email obfuscation turning addresses into "[email protected]" in saved files.
   const pageSeal = isWord
     ? `<table id="hdrtbl"><tr><td><div style="mso-element:header" id="h1"><p class="MsoHeader">${stamp ? `<img src="${esc(abs(stamp))}" width="170" height="170" style="position:absolute;mso-position-horizontal:center;mso-position-horizontal-relative:page;mso-position-vertical:center;mso-position-vertical-relative:page;z-index:-2">` : ''}${sig ? `<img src="${esc(abs(sig))}" width="110" height="55" style="position:absolute;mso-position-horizontal:center;mso-position-horizontal-relative:page;mso-position-vertical:center;mso-position-vertical-relative:page;z-index:-1">` : ''}</p></div></td></tr></table>`
     : (stamp || sig ? `<div class="page-seal">${seal(170)}</div>` : '')
@@ -72,7 +73,7 @@ table.lines th{background:#ede9fe;text-align:left;padding:5px;font-size:10px}tab
 .page-seal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.35;pointer-events:none;z-index:0}
 .close{display:flex;align-items:center;gap:24px;margin-top:28px;page-break-inside:avoid;border-top:1px solid #cbd5e1;padding-top:14px}
 .close .who{font-size:11px;line-height:1.5}.ref{margin-top:10px;font-size:9px;color:#64748b}
-</style></head><body><div class="Section1">${pageSeal}
+</style></head><body><!--email_off--><div class="Section1">${pageSeal}
 <div class="brand"><img src="${esc(logoSrc)}" alt="Viorp" height="48"><div class="co"><b>${esc(s.company_name)}</b>${contacts.map(c => `<br>${esc(c)}`).join('')}${s.branches.map(b => `<br>${esc(b)}`).join('')}</div></div>
 <h2 style="margin:0 0 4px">Account statement</h2>
 <div class="meta"><div><b>Account holder</b>${esc(st.holder?.name)}${st.holder?.address ? `<br>${esc(st.holder.address)}` : ''}${st.holder?.email ? `<br>${esc(st.holder.email)}` : ''}${st.holder?.username ? `<br>@${esc(st.holder.username)}` : ''}</div>
@@ -82,7 +83,7 @@ table.lines th{background:#ede9fe;text-align:left;padding:5px;font-size:10px}tab
 <table class="totals"><tr><td>Total credits</td><td class="n">${pew(st.totals?.credit)}</td></tr><tr><td>Total debits</td><td class="n">${pew(st.totals?.debit)}</td></tr><tr><td><b>Net (USD)</b></td><td class="n"><b>${pew(st.totals?.net)}</b></td></tr></table>
 <div class="close">${seal(130)}<div class="who"><b>${signer}</b><br>${position}<br>For and on behalf of ${esc(s.company_name)}${contacts.map(c => `<br>${esc(c)}`).join('')}</div></div>
 <div class="ref">Statement ID ${esc(st.statement_code)} · Verify at ${esc(origin)}/wallet?tab=statement</div>
-</div>${getQuery(event).print ? '<script>window.onload=()=>window.print()</script>' : ''}</body></html>`
+</div><!--/email_off-->${getQuery(event).print ? '<script>window.onload=()=>window.print()</script>' : ''}</body></html>`
 
   if (isWord) {
     setHeader(event, 'Content-Type', 'application/msword; charset=utf-8')
