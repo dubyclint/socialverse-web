@@ -16,6 +16,7 @@ import { viewerLocale } from '~/server/utils/feed-ranker'
 import { isPostLanguageCode } from '~/shared/languages'
 import { assertAllowed } from '~/server/utils/staff'
 import { getOptionalUser } from '~/server/utils/auth'
+import { validateScheduleTime } from '~/server/utils/schedule'
 
 interface CreatePostRequest {
   content: string
@@ -118,23 +119,7 @@ export default defineEventHandler(async (event): Promise<CreatePostResponse> => 
     // ============================================================================
     // STEP 5: Validate scheduled time
     // ============================================================================
-    let scheduledAt = null
-    if (body.scheduledAt) {
-      const scheduledDate = new Date(body.scheduledAt)
-      if (Number.isNaN(scheduledDate.getTime())) {
-        throw createError({ statusCode: 400, statusMessage: 'Invalid scheduled time' })
-      }
-      if (scheduledDate.getTime() > Date.now() + 365 * 86_400_000) {
-        throw createError({ statusCode: 400, statusMessage: 'Posts can be scheduled up to 1 year ahead' })
-      }
-      if (scheduledDate <= new Date()) {
-        throw createError({
-          statusCode: 400,
-          statusMessage: 'Scheduled time must be in the future'
-        })
-      }
-      scheduledAt = scheduledDate.toISOString()
-    }
+    const scheduledAt = body.scheduledAt ? validateScheduleTime(body.scheduledAt) : null
 
     console.log('[Posts Create API] ✅ Validation passed')
 
