@@ -11,6 +11,10 @@ export default defineEventHandler(async (event) => {
   for (const k of ['min_version', 'latest_version'] as const) {
     if (next[k] && !/^\d+\.\d+\.\d+$/.test(next[k])) throw createError({ statusCode: 400, statusMessage: `${k} must look like 1.2.3` })
   }
+  // The prompt needs somewhere to send users; Android is the shipped platform.
+  if (next.min_version && !/^https:\/\//.test(next.store_url_android)) {
+    throw createError({ statusCode: 400, statusMessage: 'Set the Google Play URL before setting a minimum version' })
+  }
   const saved = await saveMobileAppConfig(next)
   await logStaffAction(staff.id, 'app_config_update', 'config', 'mobile_app', { before: current, after: saved }).catch(() => {})
   return saved
