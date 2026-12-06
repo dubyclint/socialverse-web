@@ -1,3 +1,4 @@
+import { assertFeatureEnabled } from '~/server/utils/mobile-app-config'
 import { serverSupabaseClient } from '#supabase/server'
 import { requireSeller } from '~/server/utils/rbac'
 import type { Database } from '~/types/database.types'
@@ -14,6 +15,7 @@ interface CreateListingBody {
 }
 
 export default defineEventHandler(async (event) => {
+  await assertFeatureEnabled('p2p')
   const seller = await requireSeller(event)
   const body = await readBody<CreateListingBody>(event)
   const supabase = await serverSupabaseClient<Database>(event)

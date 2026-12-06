@@ -12,6 +12,8 @@ concurrency:
 jobs:
   deploy:
     uses: ./.github/workflows/_deploy.yml
+    permissions:
+      contents: write
     with:
       environment: staging
       web_service: viorp-web-staging

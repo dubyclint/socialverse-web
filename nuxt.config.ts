@@ -138,6 +138,8 @@ export default defineNuxtConfig({
       enablePremium: true,
       enableAnalytics: true,
       isCapacitorBuild,
+      // OTA channel this bundle belongs to (development on staging builds, production on main).
+      otaChannel: process.env.CAPGO_CHANNEL || 'production',
       // Android build number from which the app ships google-services.json; older builds crash on push register.
       fcmMinBuild: Number(process.env.NUXT_PUBLIC_FCM_MIN_BUILD || 0),
       telegramBotUsername: process.env.NUXT_PUBLIC_TELEGRAM_BOT_USERNAME || 'Viorp_verification_bot',

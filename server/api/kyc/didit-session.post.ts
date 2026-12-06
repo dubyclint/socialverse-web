@@ -3,10 +3,12 @@ import { requireUser } from '~/server/utils/auth'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { getKyc, getKycSettings } from '~/server/utils/kyc'
 import { getDiditConfig } from '~/server/utils/didit'
+import { assertFeatureEnabled } from '~/server/utils/mobile-app-config'
 
 /** Starts a Didit hosted KYC session for the caller. Requires the fee in the wallet up front; it is charged when Didit approves. */
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
+  await assertFeatureEnabled('fast_kyc')
   const didit = getDiditConfig()
   if (!didit.ready) {
     console.error('[didit] not configured; missing:', didit.missing.join(', '))

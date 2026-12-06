@@ -1,3 +1,4 @@
+import { assertFeatureEnabled } from '~/server/utils/mobile-app-config'
 import { requireSeller } from '~/server/utils/rbac'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { resolvePayoutName } from '~/server/utils/kyc'
@@ -26,6 +27,8 @@ interface ConfigBody {
 export default defineEventHandler(async (event) => {
   const seller = await requireSeller(event)
   const body = await readBody<ConfigBody>(event)
+  // Removing or pausing an offer stays possible while P2P is switched off.
+  if (!(body.id && body.remove) && body.isActive !== false) await assertFeatureEnabled('p2p')
   const db = getServiceClient()
 
   if (body.id && body.remove) {

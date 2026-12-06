@@ -53,7 +53,10 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
+    permissions:
+      contents: write   # publishes the self-hosted OTA fallback as a GitHub release asset
     env:
+      CAPGO_CHANNEL: ${{ inputs.ota_channel }}
       NUXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.SUPABASE_URL }}
       NUXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || vars.SUPABASE_ANON_KEY }}
       NUXT_PUBLIC_SITE_URL: ${{ inputs.site_url }}
@@ -82,7 +85,8 @@ jobs:
           name: ota-${{ inputs.ota_channel }}-${{ env.OTA_VERSION }}
           path: ota-*.zip
           retention-days: 30
-      - name: Publish to OTA channel
+      - name: Publish to Capgo channel
+        continue-on-error: true   # Capgo trial/quota problems must not block the self-hosted fallback
         env:
           CAPGO_TOKEN: ${{ secrets.CAPGO_TOKEN }}
         run: |
@@ -92,3 +96,16 @@ jobs:
           fi
           npx --yes @capgo/cli@latest bundle upload --apikey "$CAPGO_TOKEN" \
             --path .output/public --bundle "$OTA_VERSION" --channel "${{ inputs.ota_channel }}"
+      - name: Publish self-hosted OTA fallback (GitHub release, read by /api/ota/manifest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="ota-${{ inputs.ota_channel }}-v$OTA_VERSION"
+          SHA256="$(sha256sum "ota-$OTA_VERSION.zip" | cut -d' ' -f1)"
+          gh release create "$TAG" "ota-$OTA_VERSION.zip" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "OTA ${{ inputs.ota_channel }} $OTA_VERSION" --notes "Web bundle for installed apps (${GITHUB_SHA::7}). sha256:$SHA256" \
+            ${{ inputs.ota_channel != 'production' && '--prerelease' || '' }} --latest=false
+          # Keep the 10 newest bundles per channel.
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName,createdAt \
+            --jq "[.[] | select(.tagName | startswith(\"ota-${{ inputs.ota_channel }}-v\"))] | sort_by(.createdAt) | reverse | .[10:] | .[].tagName" \
+            | xargs -r -I{} gh release delete {} --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes

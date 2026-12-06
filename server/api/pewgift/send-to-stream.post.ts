@@ -1,3 +1,4 @@
+import { assertFeatureEnabled } from '~/server/utils/mobile-app-config'
 import { serverSupabaseClient } from '#supabase/server'
 import { requireAuth } from '~/server/gateway/auth/auth-bouncer'
 import { mapGiftError } from '~/server/utils/pewgift-errors'
@@ -18,6 +19,7 @@ interface SendGiftToStreamRequest {
 }
 
 export default defineEventHandler(async (event) => {
+  await assertFeatureEnabled('live_gifting')
   const user = await requireAuth(event)
   await assertAllowed(user.id, 'gift')
   await enforceRateLimit(event, 'pewgift:send', { limit: 30, windowMs: 60_000 }, user.id)
