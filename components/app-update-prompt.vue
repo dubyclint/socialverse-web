@@ -64,7 +64,7 @@ const platform = Capacitor.getPlatform()
 const storeUrl = computed(() => platform === 'ios' ? config.value?.store_url_ios : config.value?.store_url_android)
 const mode = computed<'force' | 'soft' | null>(() => {
   const c = config.value
-  if (!c || !nativeVersion.value) return null
+  if (!c || !nativeVersion.value || !storeUrl.value) return null
   if (c.min_version && compareVersions(nativeVersion.value, c.min_version) < 0) return 'force'
   if (!dismissed.value && c.latest_version && compareVersions(nativeVersion.value, c.latest_version) < 0) return 'soft'
   return null
