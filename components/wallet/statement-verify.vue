@@ -64,6 +64,7 @@
       <div v-if="verified" class="border border-emerald-600/50 bg-emerald-600/10 rounded-xl p-3 text-sm space-y-1">
         <b class="text-emerald-400">Genuine Viorp statement</b>
         <p>{{ verified.holder?.name }} · {{ verified.period_start }} → {{ verified.period_end }}</p>
+        <p v-if="verified.totals?.opening_balance != null">Opening {{ fmt(verified.totals.opening_balance) }} · Closing {{ fmt(verified.totals.closing_balance) }} PEW</p>
         <p>Credits {{ fmt(verified.totals?.credit) }} · Debits {{ fmt(verified.totals?.debit) }} · Net {{ fmt(verified.totals?.net) }} PEW · {{ verified.totals?.count }} lines</p>
       </div>
     </div>
@@ -89,7 +90,7 @@ import { onMounted, reactive, ref, watch } from 'vue'
 
 interface Code { id: string, code: string, expires_at: string, max_uses: number, uses: number, is_active: boolean }
 interface Statement { id: string, statement_code: string, filter: string, period_start: string, period_end: string, format: string, codes: Code[], verifications: { outcome: string }[] }
-interface VerifiedView { holder?: { name?: string }, period_start: string, period_end: string, totals?: { credit: number, debit: number, net: number, count: number } }
+interface VerifiedView { holder?: { name?: string }, period_start: string, period_end: string, totals?: { opening_balance?: number, closing_balance?: number, credit: number, debit: number, net: number, count: number } }
 
 const OPTIONS = [
   { key: 'A', title: 'Statement', hint: 'Request a branded statement' },

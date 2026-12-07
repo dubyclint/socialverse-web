@@ -14,9 +14,9 @@
 
     <div class="status-box">
       <p><strong>Active now:</strong> {{ activeLabel }}</p>
-      <p>Cloudflare Stream credentials: <strong :class="status.cloudflareConfigured ? 'ok-t' : 'bad-t'">{{ status.cloudflareConfigured ? 'configured' : 'missing' }}</strong></p>
+      <p>Cloudflare Stream: <strong :class="status.cloudflareConfigured ? 'ok-t' : 'bad-t'">{{ status.cloudflareConfigured ? 'ready' : 'not ready' }}</strong><br><small>{{ status.cloudflareMessage }}</small></p>
       <p>TURN relay (needed for peer-to-peer on mobile networks): <strong :class="status.turnConfigured ? 'ok-t' : 'bad-t'">{{ status.turnConfigured ? 'configured' : 'missing' }}</strong></p>
-      <p v-if="form.provider === 'cloudflare' && !status.cloudflareConfigured" class="hint">Cloudflare is selected but its credentials are missing, so streams run peer-to-peer until they are added.</p>
+      <p v-if="saved === 'cloudflare' && !status.cloudflareConfigured" class="hint">Cloudflare is saved but not ready, so new LIVEs run peer-to-peer until it is fixed.</p>
     </div>
 
     <form class="config-form" @submit.prevent="save">
@@ -30,9 +30,9 @@
       </label>
 
       <p v-if="form.provider === 'cloudflare'" class="hint">
-        Each broadcast provisions its own Cloudflare live input automatically. Set
-        <code>CLOUDFLARE_ACCOUNT_ID</code> and <code>CLOUDFLARE_STREAM_TOKEN</code> (token needs
-        Stream:Edit) in the deployment environment; until they are present streams fall back to mesh.
+        Each broadcast gets its own Cloudflare live input automatically. Uses
+        <code>CLOUDFLARE_ACCOUNT_API_TOKEN</code> (or <code>CLOUDFLARE_STREAM_TOKEN</code>) with Stream: Edit;
+        <code>CLOUDFLARE_ACCOUNT_ID</code> is optional. Saving checks the credentials with Cloudflare first.
       </p>
 
       <template v-if="form.provider === 'whip'">
@@ -91,10 +91,10 @@ const form = reactive<StreamingConfig>({
   bearer_token: ''
 })
 
-const status = reactive({ cloudflareConfigured: false, turnConfigured: false })
+const status = reactive({ cloudflareConfigured: false, cloudflareMessage: '', turnConfigured: false })
 const saved = ref<StreamingConfig['provider']>('mesh')
 const activeLabel = computed(() => {
-  if (saved.value === 'cloudflare') return status.cloudflareConfigured ? 'Cloudflare Stream' : 'Peer-to-peer (Cloudflare credentials missing)'
+  if (saved.value === 'cloudflare') return status.cloudflareConfigured ? 'Cloudflare Stream' : 'Peer-to-peer (Cloudflare not ready)'
   if (saved.value === 'whip') return 'Custom WHIP / WHEP media server'
   return 'Peer-to-peer'
 })
@@ -107,7 +107,7 @@ const message = (err: unknown, fallback: string) =>
 
 onMounted(async () => {
   try {
-    const res = await $fetch<{ data: StreamingConfig, status?: { cloudflareConfigured: boolean, turnConfigured: boolean } }>('/api/admin/streaming-config')
+    const res = await $fetch<{ data: StreamingConfig, status?: { cloudflareConfigured: boolean, cloudflareMessage: string, turnConfigured: boolean } }>('/api/admin/streaming-config')
     Object.assign(form, res.data)
     saved.value = res.data.provider
     if (res.status) Object.assign(status, res.status)
@@ -123,6 +123,7 @@ const save = async () => {
   try {
     await $fetch('/api/admin/streaming-config', { method: 'POST', body: { ...form } })
     saved.value = form.provider
+    if (form.provider === 'cloudflare') status.cloudflareConfigured = true
     notice.value = 'Saved. New LIVEs use this transport.'
   } catch (err) {
     error.value = message(err, 'Failed to save streaming configuration')

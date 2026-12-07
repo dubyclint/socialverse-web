@@ -1,20 +1,26 @@
-import { serverSupabaseClient } from '#supabase/server'
 import { requireAdmin } from '~/server/gateway/auth/auth-utils'
 import { loadConfig } from '~/server/utils/platform-config'
-import type { Database } from '~/types/database.types'
+import { getServiceClient } from '~/server/utils/supabase-admin'
+import { verifyCloudflareStream } from '~/server/utils/streaming/cloudflare'
 import { DEFAULT_STREAMING } from '~/server/api/stream/[id]/transport.get'
 import type { StreamingConfig } from '~/server/api/stream/[id]/transport.get'
 
-export default defineEventHandler(async (event): Promise<{ success: boolean, data: StreamingConfig, status: { cloudflareConfigured: boolean, turnConfigured: boolean } }> => {
+interface StreamingStatus { cloudflareConfigured: boolean, cloudflareMessage: string, turnConfigured: boolean }
+
+export default defineEventHandler(async (event): Promise<{ success: boolean, data: StreamingConfig, status: StreamingStatus }> => {
   await requireAdmin(event)
-  const supabase = await serverSupabaseClient<Database>(event)
   const cfg = useRuntimeConfig(event)
   const env = (key: string, fallback: unknown) => String(fallback || process.env[key] || '')
+  const [data, cloudflare] = await Promise.all([
+    loadConfig(getServiceClient(), 'streaming', DEFAULT_STREAMING),
+    verifyCloudflareStream()
+  ])
   return {
     success: true,
-    data: await loadConfig(supabase, 'streaming', DEFAULT_STREAMING),
+    data,
     status: {
-      cloudflareConfigured: Boolean(env('CLOUDFLARE_ACCOUNT_ID', cfg.cloudflareAccountId) && env('CLOUDFLARE_STREAM_TOKEN', cfg.cloudflareStreamToken)),
+      cloudflareConfigured: cloudflare.ok,
+      cloudflareMessage: cloudflare.message,
       turnConfigured: Boolean((env('CLOUDFLARE_TURN_KEY_ID', cfg.cloudflareTurnKeyId) && env('CLOUDFLARE_TURN_API_TOKEN', cfg.cloudflareTurnApiToken)) || (env('TURN_URLS', cfg.turnUrls) && env('TURN_USERNAME', cfg.turnUsername)))
     }
   }

@@ -50,6 +50,7 @@
         <span class="stat-tag">🎁 {{ giftTotal }} PEW</span>
         <span class="stat-tag">{{ stats.bitrate }} kbps · {{ stats.fps }} fps</span>
         <button v-if="studio.mode.value === 'clip'" class="stat-tag" style="border:0;color:#fff;cursor:pointer" @click="studio.toggleClip()">{{ studio.clipPlaying.value ? '⏸ Pause clip' : '▶ Play clip' }}</button>
+        <button v-if="studio.mode.value === 'clip'" class="stat-tag" style="border:0;color:#fff;cursor:pointer" @click="studio.swapClipLayout()">{{ studio.clipLayout.value === 'pip' ? '⤢ Clip full screen' : '⤡ Me full screen' }}</button>
         <button v-if="studio.mode.value === 'clip'" class="stat-tag" style="border:0;color:#fff;cursor:pointer" @click="studio.toggleClipSound()">{{ studio.clipMuted.value ? '🔇 Clip' : '🔊 Clip' }}</button>
         <span v-if="trialEndsAt" class="stat-tag" style="background:#f59e0bcc;color:#111">Trial {{ trialClock }}</span>
       </div>
@@ -145,9 +146,9 @@
       <div class="live-sheet">
         <header>Background Studio <button @click="studioOpen = false">✕</button></header>
         <p class="note" style="color:#cbd5e1">Processed on your device. Viewers see the new background.</p>
-        <label class="opt">🖼️ Upload photo<input type="file" accept="image/*" hidden @change="applyStudio('image', $event)" /></label>
-        <label class="opt">🎬 Upload video<input type="file" accept="video/*" hidden @change="applyStudio('video', $event)" /></label>
-        <label class="opt">📽️ Show a clip (you talk from a bubble)<input type="file" accept="video/*" hidden @change="applyStudio('clip', $event)" /></label>
+        <label class="opt">🖼️ Photo background<input type="file" accept="image/*" hidden @change="applyStudio('image', $event)" /></label>
+        <label class="opt">🎬 Video background<input type="file" accept="video/*" hidden @change="applyStudio('video', $event)" /></label>
+        <label class="opt">📽️ Show a clip (you stay on screen)<input type="file" accept="video/*" hidden @change="applyStudio('clip', $event)" /></label>
         <button v-if="canShareScreen" class="opt" @click="applyStudio('screen')">🖥️ Share screen (you talk from a bubble)</button>
         <button class="opt" :style="studio.mode.value === 'blur' ? 'color:#60a5fa' : ''" @click="applyStudio('blur')">🌫️ Blur background</button>
         <button class="opt" :style="studio.mode.value === 'none' ? 'color:#60a5fa' : ''" @click="applyStudio('none')">↺ Original</button>

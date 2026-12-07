@@ -6,6 +6,23 @@ export type StudioMode = 'none' | 'blur' | 'image' | 'video' | 'clip' | 'screen'
 const MASK_W = 256
 const MASK_H = 144
 
+export type ClipLayout = 'pip' | 'focus'
+
+/** Mobile browsers stop decoding videos that are not in the document, which froze the LIVE canvas. */
+const keepDecoding = <T extends HTMLVideoElement>(el: T): T => {
+  el.setAttribute('aria-hidden', 'true')
+  Object.assign(el.style, { position: 'fixed', left: '0', top: '0', width: '2px', height: '2px', opacity: '0', pointerEvents: 'none', zIndex: '-1' })
+  if (!el.isConnected) document.body.appendChild(el)
+  return el
+}
+const discard = (el: HTMLVideoElement | null) => {
+  if (!el) return
+  el.pause()
+  el.removeAttribute('src')
+  el.srcObject = null
+  el.remove()
+}
+
 /**
  * Viorp Background Studio: on-device person segmentation (MediaPipe selfie
  * segmenter, self-hosted wasm + model) composited on a canvas so the LIVE can
@@ -36,6 +53,11 @@ export const useBackgroundStudio = () => {
   let screenVideo: HTMLVideoElement | null = null
   let audioCtx: AudioContext | null = null
   let mixDest: MediaStreamAudioDestinationNode | null = null
+  let micNode: MediaStreamAudioSourceNode | null = null
+  let micFor: MediaStream | null = null
+  let clipNode: MediaElementAudioSourceNode | null = null
+  let screenNode: MediaStreamAudioSourceNode | null = null
+  const clipLayout = ref<ClipLayout>('pip')
   const clipPlaying = ref(false)
   const clipMuted = ref(false)
   let onRevert: (() => void) | null = null
@@ -66,11 +88,46 @@ export const useBackgroundStudio = () => {
     c.drawImage(el, (w - dw) / 2, (h - dh) / 2, dw, dh)
   }
 
+  // CanvasRenderingContext2D.roundRect is missing before Safari/iOS 16.
+  const roundRect = (x: number, y: number, w: number, h: number, r: number) => {
+    if (!ctx) return
+    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return }
+    ctx.moveTo(x + r, y)
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r)
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r)
+  }
+
   const frame = () => {
     if (!running || !video || !canvas || !ctx || !small || !mask || !person) return
     if (!segmenter && mode.value !== 'clip' && mode.value !== 'screen') { schedule(); return }
     const w = video.videoWidth
     const h = video.videoHeight
+    if (w && h && mode.value === 'clip' && clipLayout.value === 'pip') {
+      // Host stays full screen; the clip plays in a card, like sharing a video on TikTok/Facebook LIVE.
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
+      ctx.drawImage(video, 0, 0, w, h)
+      if (clipVideo && clipVideo.readyState >= 2 && clipVideo.videoWidth) {
+        // Phones crop the camera to a tall portrait (~9:19.5), so keep the card inside that centre band.
+        const safe = Math.min(w, Math.round(h * 0.46))
+        const cw = Math.round(safe * 0.55)
+        const ch = Math.round(cw * clipVideo.videoHeight / clipVideo.videoWidth)
+        const x = Math.round((w - safe) / 2 + safe * 0.05)
+        const y = Math.round(h * 0.16)
+        const rad = Math.round(cw * 0.05)
+        ctx.save()
+        ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 12
+        ctx.beginPath(); roundRect(x, y, cw, ch, rad); ctx.closePath()
+        ctx.fillStyle = '#000'; ctx.fill()
+        ctx.shadowBlur = 0
+        ctx.clip()
+        ctx.drawImage(clipVideo, x, y, cw, ch)
+        ctx.restore()
+        ctx.lineWidth = Math.max(2, Math.round(cw * 0.012)); ctx.strokeStyle = '#fff'
+        ctx.beginPath(); roundRect(x, y, cw, ch, rad); ctx.stroke()
+      }
+      schedule()
+      return
+    }
     if (w && h && (mode.value === 'clip' || mode.value === 'screen')) {
       // Explainer layout: the clip/screen fills the frame, the host talks from a camera bubble.
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
@@ -134,23 +191,39 @@ export const useBackgroundStudio = () => {
     schedule()
   }
 
+  let tick = 0
   const schedule = () => {
     if (!running || !video) return
+    const id = ++tick
+    const run = () => { if (id !== tick || !running) return; tick++; frame() }
     const v = video as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number }
-    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(frame)
-    else requestAnimationFrame(frame)
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(run)
+    else requestAnimationFrame(run)
+    // Video-frame/animation callbacks pause in background tabs; keep the LIVE moving anyway.
+    setTimeout(run, 250)
   }
 
   let canvasTrack: MediaStreamTrack | null = null
-  /** Mic + clip/screen audio mixed into one track while explaining a clip. */
+  const ensureAudio = () => {
+    if (!audioCtx || audioCtx.state === 'closed') { audioCtx = new AudioContext(); mixDest = audioCtx.createMediaStreamDestination(); micNode = null; micFor = null }
+    void audioCtx.resume().catch(() => {})
+    return { ac: audioCtx, dest: mixDest! }
+  }
+  const connectMic = () => {
+    if (micFor === source && micNode) return
+    micNode?.disconnect(); micNode = null; micFor = source
+    if (!source?.getAudioTracks().length) return
+    const { ac, dest } = ensureAudio()
+    micNode = ac.createMediaStreamSource(new MediaStream(source.getAudioTracks()))
+    micNode.connect(dest)
+  }
+  /** Mic + clip/screen audio mixed into one track while sharing a clip or screen. */
   const mixedAudio = (): MediaStreamTrack[] => {
     const extra = mode.value === 'screen' ? screenStream?.getAudioTracks() ?? [] : []
     if (mode.value !== 'clip' && !extra.length) return source?.getAudioTracks() ?? []
-    if (!audioCtx) { audioCtx = new AudioContext(); mixDest = audioCtx.createMediaStreamDestination() }
-    const dest = mixDest!
-    if (source?.getAudioTracks().length) audioCtx.createMediaStreamSource(new MediaStream(source.getAudioTracks())).connect(dest)
-    if (extra.length) audioCtx.createMediaStreamSource(new MediaStream(extra)).connect(dest)
-    void audioCtx.resume()
+    const { ac, dest } = ensureAudio()
+    connectMic()
+    if (extra.length && !screenNode) { screenNode = ac.createMediaStreamSource(new MediaStream(extra)); screenNode.connect(dest) }
     return dest.stream.getAudioTracks()
   }
   const buildOutput = () => {
@@ -159,20 +232,26 @@ export const useBackgroundStudio = () => {
     return new MediaStream([...(canvasTrack ? [canvasTrack] : []), ...mixedAudio()])
   }
   const resetAudio = () => {
+    micNode?.disconnect(); micNode = null; micFor = null
+    clipNode?.disconnect(); clipNode = null
+    screenNode?.disconnect(); screenNode = null
     void audioCtx?.close().catch(() => {})
     audioCtx = null
     mixDest = null
   }
   const clearSources = () => {
-    if (clipVideo) { clipVideo.pause(); clipVideo.removeAttribute('src'); clipVideo = null }
-    screenStream?.getTracks().forEach(t => t.stop()); screenStream = null; screenVideo = null
+    clipNode?.disconnect(); clipNode = null
+    screenNode?.disconnect(); screenNode = null
+    discard(clipVideo); clipVideo = null
+    screenStream?.getTracks().forEach(t => t.stop()); screenStream = null
+    discard(screenVideo); screenVideo = null
     clipPlaying.value = false
-    resetAudio()
   }
   const toggleClip = () => {
     if (!clipVideo) return
     if (clipVideo.paused) { void clipVideo.play(); clipPlaying.value = true } else { clipVideo.pause(); clipPlaying.value = false }
   }
+  const swapClipLayout = () => { clipLayout.value = clipLayout.value === 'pip' ? 'focus' : 'pip' }
   const toggleClipSound = () => {
     if (!clipVideo) return
     clipMuted.value = !clipMuted.value
@@ -185,13 +264,10 @@ export const useBackgroundStudio = () => {
     if (!video) return camera
     video.muted = true
     video.playsInline = true
+    keepDecoding(video)
     video.srcObject = camera
     await video.play().catch(() => {})
-    if (output.value) {
-      resetAudio()
-      if (mode.value === 'clip' && clipVideo) attachClipAudio(clipVideo)
-      output.value = buildOutput()
-    }
+    if (output.value) output.value = buildOutput()
     return output.value ?? camera
   }
 
@@ -204,14 +280,13 @@ export const useBackgroundStudio = () => {
       if (next === 'blur' || next === 'image' || next === 'video') await ensureSegmenter()
       if (bgUrl) { URL.revokeObjectURL(bgUrl); bgUrl = null }
       bgImage = null
-      if (bgVideo) { bgVideo.pause(); bgVideo = null }
+      discard(bgVideo); bgVideo = null
       clearSources()
       if (next === 'clip') {
         if (!file) throw new Error('Pick a video clip')
         bgUrl = URL.createObjectURL(file)
-        clipVideo = document.createElement('video')
+        clipVideo = keepDecoding(document.createElement('video'))
         Object.assign(clipVideo, { src: bgUrl, loop: true, playsInline: true, muted: false })
-        clipVideo.crossOrigin = 'anonymous'
         mode.value = 'clip'
         attachClipAudio(clipVideo)
         await clipVideo.play()
@@ -219,7 +294,7 @@ export const useBackgroundStudio = () => {
         clipMuted.value = false
       } else if (next === 'screen') {
         screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true })
-        screenVideo = document.createElement('video')
+        screenVideo = keepDecoding(document.createElement('video'))
         Object.assign(screenVideo, { srcObject: screenStream, muted: true, playsInline: true })
         await screenVideo.play()
         screenStream.getVideoTracks()[0]?.addEventListener('ended', () => { stop(); onRevert?.() })
@@ -230,7 +305,7 @@ export const useBackgroundStudio = () => {
         await bgImage.decode()
       } else if (file && next === 'video') {
         bgUrl = URL.createObjectURL(file)
-        bgVideo = document.createElement('video')
+        bgVideo = keepDecoding(document.createElement('video'))
         Object.assign(bgVideo, { src: bgUrl, loop: true, muted: true, playsInline: true })
         await bgVideo.play()
       }
@@ -250,25 +325,26 @@ export const useBackgroundStudio = () => {
 
   /** Clip audio goes to the LIVE mix and to the host's speaker so they can follow it. */
   function attachClipAudio (el: HTMLVideoElement) {
-    if (!audioCtx) { audioCtx = new AudioContext(); mixDest = audioCtx.createMediaStreamDestination() }
-    const node = audioCtx.createMediaElementSource(el)
-    node.connect(mixDest!)
-    node.connect(audioCtx.destination)
+    const { ac, dest } = ensureAudio()
+    clipNode = ac.createMediaElementSource(el)
+    clipNode.connect(dest)
+    clipNode.connect(ac.destination)
   }
 
   const stop = () => {
     running = false
     mode.value = 'none'
     clearSources()
+    resetAudio()
     canvasTrack?.stop()
     canvasTrack = null
     output.value = null
-    if (bgVideo) { bgVideo.pause(); bgVideo = null }
+    discard(bgVideo); bgVideo = null
     if (bgUrl) { URL.revokeObjectURL(bgUrl); bgUrl = null }
     bgImage = null
   }
 
-  const dispose = () => { stop(); segmenter?.close(); segmenter = null; if (video) video.srcObject = null }
+  const dispose = () => { stop(); segmenter?.close(); segmenter = null; discard(video) }
 
-  return { mode, loading, error, output, clipPlaying, clipMuted, setSource, setBackground, toggleClip, toggleClipSound, whenReverted, stop, dispose }
+  return { mode, loading, error, output, clipPlaying, clipMuted, clipLayout, swapClipLayout, setSource, setBackground, toggleClip, toggleClipSound, whenReverted, stop, dispose }
 }
