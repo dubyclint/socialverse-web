@@ -130,10 +130,28 @@ export const buildStatementRows = async (userId: string, filter: StatementFilter
       if (page.length < 1000) return out
     }
   }
-  const [live, archived] = await Promise.all([readAll('wallet_ledger'), readAll('wallet_ledger_archive')])
+  // Everything booked before the period gives the opening balance.
+  const sumBefore = async (table: string) => {
+    const out = new Map<string, number>()
+    for (let offset = 0; ; offset += 1000) {
+      const { data, error } = await db.from(table as never).select('id, amount')
+        .eq('wallet_id', userId).lt('created_at', from).order('id').range(offset, offset + 999)
+      if (error) throw createError({ statusCode: 500, statusMessage: 'Could not read wallet history' })
+      const page = (data ?? []) as unknown as { id: string, amount: number | string }[]
+      for (const r of page) out.set(r.id, Number(r.amount))
+      if (page.length < 1000) return out
+    }
+  }
+  const [live, archived, beforeLive, beforeArchived] = await Promise.all([
+    readAll('wallet_ledger'), readAll('wallet_ledger_archive'), sumBefore('wallet_ledger'), sumBefore('wallet_ledger_archive')
+  ])
   const all = new Map<string, LedgerRow>()
   for (const r of [...live, ...archived]) all.set(r.id, r)
   const rows = [...all.values()].sort((a, b) => a.created_at.localeCompare(b.created_at))
+  const round = (n: number) => Math.round(n * 1e8) / 1e8
+  // Balances cover every transaction, even when the listed lines are filtered, so opening + all activity = closing.
+  const opening = round([...new Map([...beforeLive, ...beforeArchived]).values()].reduce((a, b) => a + b, 0))
+  const closing = round(opening + rows.reduce((a, r) => a + Number(r.amount), 0))
   const ids = [...new Set(rows.map(r => r.counterpart_id).filter((x): x is string => !!x))]
   const { data: people } = ids.length ? await db.from('user').select('user_id, username').in('user_id', ids.slice(0, 1000)) : { data: [] }
   const names = new Map((people ?? []).map(p => [p.user_id, p.username]))
@@ -157,7 +175,7 @@ export const buildStatementRows = async (userId: string, filter: StatementFilter
       reference: r.id.slice(0, 8).toUpperCase()
     })
   }
-  return { rows: out, totals: { credit, debit, net: credit - debit, count: out.length } }
+  return { rows: out, totals: { opening_balance: opening, credit, debit, net: credit - debit, closing_balance: closing, count: out.length } }
 }
 
 /** Holder snapshot: KYC legal name and address (latest approved KYC request). */

@@ -148,14 +148,16 @@ export async function renderStatementPdf({ st, s, rate }: StatementDoc): Promise
 
   // Totals.
   const totals: [string, string, boolean][] = [
-    ['Total credits', usd(st.totals?.credit), false], ['Total debits', usd(st.totals?.debit), false], ['Net (USD)', usd(st.totals?.net), true]
+    ...(st.totals?.opening_balance != null ? [[`Opening balance (${st.period_start})`, usd(st.totals.opening_balance), false] as [string, string, boolean]] : []),
+    ['Total credits', usd(st.totals?.credit), false], ['Total debits', usd(st.totals?.debit), false], ['Net (USD)', usd(st.totals?.net), true],
+    ...(st.totals?.closing_balance != null ? [[`Closing balance (${st.period_end})`, usd(st.totals.closing_balance), true] as [string, string, boolean]] : [])
   ]
-  if (y + 70 > bottom) { doc.addPage(); y = A4.m }
+  if (y + totals.length * 16 + 22 > bottom) { doc.addPage(); y = A4.m }
   y += 10
   const tx = right - 220
   for (const [label, val, bold] of totals) {
     doc.font(bold ? F.b : F.r).fontSize(9.5).fillColor('#0f172a')
-    text(label, tx, y, { width: 120 })
+    text(label, tx - 60, y, { width: 180 })
     text(val, tx + 120, y, { width: 100, align: 'right' })
     y += 16
   }
