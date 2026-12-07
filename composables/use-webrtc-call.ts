@@ -544,6 +544,8 @@ export const useWebrtcCall = () => {
     socket.on('call:participant-left', onParticipantLeft)
     socket.on('call:ended', onEnded)
     if (typeof window !== 'undefined') window.addEventListener('viorp:answer-call', onAnswerFromNotification)
+    // Not yet connected: the server's connect-time replay will arrive after these listeners.
+    if (socket.connected) socket.emit('call:sync')
   }
 
   return {

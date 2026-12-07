@@ -361,59 +361,66 @@ async function syncMessages() {
 }
 
 /**
- * Push notification handler
- * (Optional: implement if you need push notifications)
+ * Web Push: incoming calls (ring-style, stays until answered or cancelled), missed calls and alerts.
  */
 self.addEventListener('push', (event) => {
-  console.log('[Service Worker] Push notification received');
+  if (!event.data) return;
+  let data = {};
+  try { data = event.data.json(); } catch (e) { data = { body: event.data.text() }; }
 
-  if (!event.data) {
-    return;
-  }
-
-  const data = event.data.json();
-  const options = {
-    body: data.body || 'New notification',
-    icon: '/icons/icon-192x192.png',
-    badge: '/icons/icon-192x192.png',
-    tag: data.tag || 'notification',
-    requireInteraction: false,
-    data: {
-      url: data.url || '/'
+  event.waitUntil((async () => {
+    if (data.type === 'call_cancel') {
+      const open = await self.registration.getNotifications({ tag: 'call-' + data.callId });
+      open.forEach((n) => n.close());
+      return;
     }
-  };
+    const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    // A visible Viorp tab already rings in-app.
+    if (data.type === 'call' && windows.some((c) => c.visibilityState === 'visible')) return;
 
-  event.waitUntil(
-    self.registration.showNotification(data.title || 'SocialVerse', options)
-  );
+    const room = data.chatId ? '/chat?room=' + encodeURIComponent(data.chatId) : '/';
+    if (data.type === 'call') {
+      const kind = data.mode === 'VIDEO' ? 'video' : 'voice';
+      return self.registration.showNotification((data.callerName || 'Someone') + ' is calling', {
+        body: 'Incoming ' + kind + ' call on Viorp',
+        icon: '/icons/icon-192x192.png',
+        badge: '/icons/icon-192x192.png',
+        tag: 'call-' + data.callId,
+        renotify: true,
+        requireInteraction: true,
+        vibrate: [800, 400, 800, 400, 800, 400, 800],
+        actions: [{ action: 'answer', title: 'Open' }, { action: 'dismiss', title: 'Dismiss' }],
+        data: { url: room }
+      });
+    }
+    return self.registration.showNotification(data.title || 'Viorp', {
+      body: data.body || '',
+      icon: '/icons/icon-192x192.png',
+      badge: '/icons/icon-192x192.png',
+      tag: data.type === 'missed_call' ? 'missed-' + (data.chatId || '') : (data.tag || undefined),
+      data: { url: data.url || room }
+    });
+  })());
 });
 
-/**
- * Notification click handler
- */
 self.addEventListener('notificationclick', (event) => {
-  console.log('[Service Worker] Notification clicked');
-
   event.notification.close();
-
-  const urlToOpen = event.notification.data.url || '/';
-
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true })
-      .then((clientList) => {
-        // Check if there's already a window/tab open with the target URL
-        for (let i = 0; i < clientList.length; i++) {
-          const client = clientList[i];
-          if (client.url === urlToOpen && 'focus' in client) {
-            return client.focus();
-          }
-        }
-        // If not, open a new window/tab with the target URL
-        if (clients.openWindow) {
-          return clients.openWindow(urlToOpen);
-        }
-      })
-  );
+  if (event.action === 'dismiss') return;
+  const target = new URL((event.notification.data && event.notification.data.url) || '/', self.location.origin).href;
+  event.waitUntil((async () => {
+    const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    // Reuse an open Viorp tab and route in-app (no reload, so drafts survive).
+    for (const client of windows) {
+      if (new URL(client.url).origin === self.location.origin && 'focus' in client) {
+        await client.focus();
+        // client.url may be stale after in-app routing; router.push to the current route is a no-op.
+        const url = new URL(target);
+        client.postMessage({ type: 'viorp:navigate', url: url.pathname + url.search });
+        return;
+      }
+    }
+    if (clients.openWindow) await clients.openWindow(target);
+  })());
 });
 
 console.log('[Service Worker] Loaded and ready');
