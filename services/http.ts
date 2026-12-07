@@ -1,27 +1,19 @@
 // ============================================================================
 // FILE: /services/http.ts - CENTRALIZED NETWORK ORCHESTRATOR
 // ============================================================================
-// Authentication is carried by the Supabase SSR cookie, which the browser
-// attaches to these same-origin `/api/*` requests automatically. No bearer
-// token is injected here — the cookie is the single source of truth.
+// Delegates to the app-wide $fetch so every service call gets the same auth
+// handling: cookie on web, Bearer on native, refresh-and-retry on 401, retries on
+// transient 5xx/timeouts, and the acting-as identity header.
 // ============================================================================
-import { ofetch } from 'ofetch'
 import { applyActingAs } from '~/utils/acting-as'
 
-export const api = ofetch.create({
-  baseURL: '/api',
-  credentials: 'same-origin',
-  onRequest({ options }) {
-    applyActingAs(options as { headers?: HeadersInit })
-  },
-  onResponseError({ response }) {
-    // A 401 is left to route middleware; signing out here would drop the
-    // session on any single unauthorized response.
-    if (response.status >= 500) {
-      console.error('[API] Server error:', response._data?.message || 'Internal Server Error')
-    }
-  }
-})
+type ApiOptions = NonNullable<Parameters<typeof $fetch>[1]>
+
+export const api = <T = any>(path: string, options: ApiOptions = {}): Promise<T> => {
+  const opts = { timeout: 20_000, ...options } as ApiOptions
+  applyActingAs(opts as { headers?: HeadersInit })
+  return (globalThis.$fetch as typeof $fetch)(`/api${path.startsWith('/') ? path : `/${path}`}`, opts) as Promise<T>
+}
 
 /** Unwraps `{ data: T }` envelopes returned by the backend, passing through bare `T`. */
 export const unwrap = <T>(res: unknown): T => {

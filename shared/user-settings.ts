@@ -30,6 +30,8 @@ export interface NotificationSettings {
   emailDigest: boolean
   /** Chat message ringtone key (see MESSAGE_TONES in use-ringtone). */
   messageTone: string
+  /** Incoming call ringtone key (see CALL_TONES in use-ringtone). */
+  callTone: string
 }
 
 export interface StorageDataSettings {
@@ -94,7 +96,8 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
     pushEnabled: true,
     sound: true,
     emailDigest: false,
-    messageTone: 'chime'
+    messageTone: 'chime',
+    callTone: 'system'
   },
   storage_data: {
     autoDownloadPhotos: 'wifi',

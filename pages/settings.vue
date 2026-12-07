@@ -75,6 +75,12 @@
               <option v-for="(t, key) in MESSAGE_TONES" :key="key" :value="key">{{ t.label }}</option>
             </select>
           </div>
+          <div class="row">
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">Call ringtone</span><span class="block text-[11px] text-slate-400">Plays for incoming voice and video calls</span></span>
+            <select class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-white" :value="userSettings.notifications.callTone || 'system'" @change="pickCallTone(($event.target as HTMLSelectElement).value)">
+              <option v-for="(t, key) in CALL_TONES" :key="key" :value="key">{{ t.label }}</option>
+            </select>
+          </div>
         </template>
 
         <template v-if="activeTab === 'media'">
@@ -165,7 +171,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useUserSettings } from '~/composables/use-user-settings'
-import { MESSAGE_TONES, useRingtone } from '~/composables/use-ringtone'
+import { CALL_TONES, MESSAGE_TONES, useRingtone } from '~/composables/use-ringtone'
 import TwoFactorSettings from '~/components/settings/two-factor-settings.vue'
 import DeviceSecurity from '~/components/settings/device-security.vue'
 
@@ -210,6 +216,10 @@ const goBack = () => (window.history.length > 1 ? router.back() : navigateTo('/f
 
 const { settings: userSettings, saving: settingsSaving, error: settingsError, load: loadUserSettings, update: updateUserSettings } = useUserSettings()
 const toneRinger = useRingtone()
+const pickCallTone = (key: string) => {
+  useRingtone().preview(key)
+  void updateUserSettings('notifications', { callTone: key })
+}
 const pickTone = (key: string) => {
   toneRinger.ping('message', key)
   void updateUserSettings('notifications', { messageTone: key })

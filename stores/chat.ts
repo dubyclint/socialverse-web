@@ -43,21 +43,31 @@ export const useChatStore = defineStore('chat', {
     // --- Data Persistence ---
     async cacheChatState() {
       chatCacheService.save('chat_state_cache', {
+        ownerId: useSupabaseUser().value?.id ?? null,
         chatList: this.chatList,
         chats: Object.fromEntries(this.chats),
         currentChatId: this.currentChatId,
         userBalance: this.userBalance,
-        unreadCounts: Object.fromEntries(this.unreadCounts)
+        unreadCounts: Object.fromEntries(this.unreadCounts),
+        // Last 40 messages of the 15 most recent chats, so opening a chat is instant.
+        messages: Object.fromEntries(this.chatList.slice(0, 15)
+          .filter(id => this.messages.has(id))
+          .map(id => [id, this.messages.get(id)!.slice(-40)]))
       })
       this.isCached = true
     },
 
     async restoreChatState() {
       const cached = chatCacheService.load('chat_state_cache')
-      if (!cached) return
+      // The cache is per device; never show another account's chats after switching users.
+      if (!cached || !cached.ownerId || cached.ownerId !== useSupabaseUser().value?.id) return
       this.chatList = cached.chatList || []
       this.chats = new Map(Object.entries(cached.chats))
-      this.currentChatId = cached.currentChatId
+      if (cached.messages) {
+        for (const [id, list] of Object.entries(cached.messages as Record<string, ChatMessage[]>)) {
+          if (!this.messages.has(id)) this.messages.set(id, list)
+        }
+      }
       this.userBalance = cached.userBalance
       this.unreadCounts = new Map(Object.entries(cached.unreadCounts))
       this.isCached = true
@@ -182,12 +192,15 @@ export const useChatStore = defineStore('chat', {
         chatId,
         msgs.map(m => (m.id === messageId ? { ...m, ...patch } : m))
       )
+      // Keep the on-disk copy in step (edits, deletes for everyone, removed attachments).
+      this.cacheChatState()
     },
 
     removeMessage(chatId: string, messageId: string) {
       const msgs = this.messages.get(chatId)
       if (!msgs) return
       this.messages.set(chatId, msgs.filter(m => m.id !== messageId))
+      this.cacheChatState()
     },
 
     reset() {

@@ -497,11 +497,26 @@ export const useSocialFeed = () => {
     }
   }
 
-  const fetchProfileData = async () => {
-    profileLoading.value = true
+  let profileRetryTimer: ReturnType<typeof setTimeout> | null = null
+  const fetchProfileData = async (attempt = 0): Promise<void> => {
+    if (profileRetryTimer) { clearTimeout(profileRetryTimer); profileRetryTimer = null }
+    profileLoading.value = !userStore.profile
     profileError.value = null
     try {
-      await userStore.refreshProfile()
+      try {
+        await userStore.refreshProfile()
+      } catch (e) {
+        // Weak network / timeout: keep the profile already on screen and retry quietly
+        // (2s, 5s, 10s, then whenever the device comes back online).
+        if (attempt < 3) {
+          profileRetryTimer = setTimeout(() => { void fetchProfileData(attempt + 1) }, [2_000, 5_000, 10_000][attempt])
+        } else if (import.meta.client) {
+          window.addEventListener('online', () => { void fetchProfileData() }, { once: true })
+        }
+        if (userStore.profile) console.warn('[Feed] Profile refresh failed, keeping cached profile', e)
+        else if (attempt >= 3) throw e
+        return
+      }
 
       if (actingPage.value) await loadPageWallet(actingPage.value.id)
       else if (currentUserId.value) {
@@ -518,9 +533,8 @@ export const useSocialFeed = () => {
         }).format(row?.balance ?? 0)
       }
     } catch (e) {
-      const message = e instanceof Error ? e.message : 'Profile sync failed'
-      profileError.value = message
       console.error('[Feed] Profile sync failed', e)
+      if (!userStore.profile) profileError.value = 'Could not load your profile. Check your connection and tap Retry.'
     } finally {
       profileLoading.value = false
     }

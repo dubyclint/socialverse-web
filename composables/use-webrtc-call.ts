@@ -44,9 +44,23 @@ const AUDIO_CONSTRAINTS: MediaTrackConstraints = {
 
 const videoConstraints = (facing: 'user' | 'environment'): MediaTrackConstraints => ({
   facingMode: { ideal: facing },
-  width: { ideal: 1280 },
-  height: { ideal: 720 }
+  // 540p/24fps keeps video smooth on weak mobile data; the encoder still adapts down.
+  width: { ideal: 960, max: 1280 },
+  height: { ideal: 540, max: 720 },
+  frameRate: { ideal: 24, max: 30 }
 })
+
+/** Caps the video encoder so congested links drop resolution before freezing. */
+const capVideoSender = (pc: RTCPeerConnection) => {
+  for (const sender of pc.getSenders()) {
+    if (sender.track?.kind !== 'video') continue
+    const params = sender.getParameters()
+    if (!params.encodings?.length) params.encodings = [{}]
+    params.encodings[0]!.maxBitrate = 900_000
+    params.degradationPreference = 'balanced'
+    void sender.setParameters(params).catch(() => undefined)
+  }
+}
 
 const FALLBACK_ICE: RTCConfiguration = {
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }]
@@ -210,6 +224,7 @@ export const useWebrtcCall = () => {
     const stream = localStream.value
     if (stream) {
       stream.getTracks().forEach(track => pc.addTrack(track, stream))
+      capVideoSender(pc)
       if (call.value?.callType === 'video' && !stream.getVideoTracks().length) pc.addTransceiver('video', { direction: 'recvonly' })
     } else {
       pc.addTransceiver('audio', { direction: 'recvonly' })
@@ -432,7 +447,7 @@ export const useWebrtcCall = () => {
     }
     participants.value = (data.participants ?? []).map(person => ({ ...person, state: 'connected', stream: null }))
     clearRing()
-    ringtone.ring('incoming')
+    ringtone.ring('incoming', String(useUserSettings().settings.value.notifications?.callTone || 'system'))
     ringTimer = setTimeout(() => {
       if (call.value && !call.value.isActive) rejectCall()
     }, RING_TIMEOUT_MS)

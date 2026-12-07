@@ -183,6 +183,10 @@ const ring = async (ctx: CallContext, call: LiveCall, targets: string[], inviter
   call.ringPayload = payload
   const kind = call.mode === 'VIDEO' ? 'video' : 'voice'
   const caller = inviter?.name ?? 'Someone'
+  // Each callee's chosen ringtone, so a closed Android app rings with it too.
+  const { data: toneRows } = await ctx.admin.from('user_settings').select('user_id, notifications').in('user_id', targets)
+  const tones = new Map(((toneRows ?? []) as { user_id: string, notifications: { callTone?: string } | null }[])
+    .map(row => [row.user_id, String(row.notifications?.callTone || 'system')]))
   for (const target of targets) {
     call.invited.set(target, setTimeout(() => {
       void removeParticipant(ctx, call, target, 'missed')
@@ -191,7 +195,7 @@ const ring = async (ctx: CallContext, call: LiveCall, targets: string[], inviter
     ctx.io.to(userRoom(target)).emit('call:incoming', payload)
     // Rings the phone even when Viorp is closed; opening the app replays call:incoming.
     void sendPushAlert(target, caller, `Incoming ${kind} call`, {
-      data: { type: 'call', callId: call.id, chatId: call.chatId, mode: call.mode, callerName: caller },
+      data: { type: 'call', callId: call.id, chatId: call.chatId, mode: call.mode, callerName: caller, ringtone: tones.get(target) ?? 'system' },
       channel: 'calls',
       dataOnly: true,
       ttl: Math.round(RING_TIMEOUT_MS / 1000)

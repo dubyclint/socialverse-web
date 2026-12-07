@@ -1,6 +1,8 @@
 import { applyActingAs, setActingAs } from '~/utils/acting-as'
 import { Capacitor } from '@capacitor/core'
 import { useContextStore } from '~/stores/context'
+import { useChatStore } from '~/stores/chat'
+import { DEFAULT_USER_SETTINGS } from '~/shared/user-settings'
 
 const RETRY_STATUS = [401, 408, 409, 425, 429, 500, 502, 503, 504]
 
@@ -33,10 +35,17 @@ export default defineNuxtPlugin(() => {
     ? String(useRuntimeConfig().public.apiUrl || useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
     : ''
   const toApi = (url: string) => (apiBase && url.startsWith('/api/') ? apiBase + url : url)
+  // Bearer values this plugin added. A retry after a 401 carries the old header, so a
+  // value we injected is replaced with the refreshed token; caller-set headers are kept.
+  const injected = new Set<string>()
   const withBearer = async (headers: Headers) => {
-    if (headers.has('authorization')) return
+    const current = headers.get('authorization')
+    if (current && !injected.has(current)) return
     const { data } = await supabase.auth.getSession()
-    if (data.session?.access_token) headers.set('authorization', `Bearer ${data.session.access_token}`)
+    if (!data.session?.access_token) return
+    const value = `Bearer ${data.session.access_token}`
+    injected.add(value)
+    headers.set('authorization', value)
   }
   if (apiBase) {
     const nativeFetch = window.fetch.bind(window)
@@ -56,8 +65,10 @@ export default defineNuxtPlugin(() => {
     retryDelay: ctx => (ctx.response?.status === 401 ? 400 : 0),
     async onRequest({ request, options }) {
       applyActingAs(options as { headers?: HeadersInit })
-      if (apiBase && typeof request === 'string' && request.startsWith('/api/')) {
-        options.baseURL = apiBase
+      // Retries arrive with the already-absolute URL, so match both forms.
+      const relative = typeof request === 'string' && request.startsWith('/api/')
+      if (apiBase && (relative || (typeof request === 'string' && request.startsWith(`${apiBase}/api/`)))) {
+        if (relative) options.baseURL = apiBase
         const headers = new Headers(options.headers as HeadersInit | undefined)
         await withBearer(headers)
         options.headers = headers
@@ -68,10 +79,31 @@ export default defineNuxtPlugin(() => {
     }
   }) as typeof globalThis.$fetch
 
+  // A revoked/expired refresh token signs the client out; send the user to sign in
+  // instead of leaving a signed-in shell whose every request fails with 401.
+  const router = useRouter()
+  supabase.auth.onAuthStateChange((event) => {
+    if (event !== 'SIGNED_OUT') return
+    const route = router.currentRoute.value
+    if (['/', '/signin', '/signup'].includes(route.path) || route.path.startsWith('/auth/')) return
+    router.replace(`/signin?redirect=${encodeURIComponent(route.fullPath)}`).catch(() => undefined)
+  })
+
   const supabaseUser = useSupabaseUser()
   const context = useContextStore()
-  watch(() => supabaseUser.value?.id, (id) => {
-    if (id) context.init().catch(e => console.error('[context] init failed', e))
-    else context.reset()
+  const chatStore = useChatStore()
+  const userSettings = useUserSettings()
+  watch(() => supabaseUser.value?.id, (id, previous) => {
+    // Another account (or none): drop the previous account's chats and settings.
+    if (previous && previous !== id) chatStore.reset()
+    // Make every load() (e.g. the idle timer's) wait for this account's saved settings.
+    userSettings.loaded.value = false
+    if (id) {
+      context.init().catch(e => console.error('[context] init failed', e))
+      void userSettings.load(true)
+    } else {
+      context.reset()
+      userSettings.settings.value = { ...DEFAULT_USER_SETTINGS }
+    }
   }, { immediate: true })
 })

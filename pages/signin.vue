@@ -9,8 +9,8 @@
         <p class="text-slate-400 text-sm">Log in to continue</p>
       </div>
 
-      <div v-if="localError || userStore.error" class="mb-6 p-3 bg-rose-900/20 border border-rose-900/50 rounded-xl">
-        <p class="text-rose-400 text-xs font-medium">{{ localError || userStore.error }}</p>
+      <div v-if="localError" class="mb-6 p-3 bg-rose-900/20 border border-rose-900/50 rounded-xl">
+        <p class="text-rose-400 text-xs font-medium">{{ localError }}</p>
       </div>
 
       <form v-if="mfaStep" @submit.prevent="handleMfa" class="space-y-4">
@@ -108,11 +108,16 @@ const finish = async () => {
 }
 
 onMounted(async () => {
-  if (useSupabaseUser().value && await mfa.isPending().catch(() => false)) {
+  userStore.setError(null)
+  // The page can be reached with a still-valid session (e.g. the server could not
+  // refresh an expired cookie on reload); restore it instead of asking to sign in again.
+  const { data } = await useSupabaseClient().auth.getSession().catch(() => ({ data: { session: null } }))
+  if (!data.session && !userStore.isAuthenticated) return
+  if (await mfa.isPending().catch(() => false)) {
     mfaStep.value = true
     return
   }
-  if (userStore.isAuthenticated) await navigateTo('/feed', { replace: true })
+  await navigateTo(destination(), { replace: true })
 })
 
 const handleMfa = async () => {
