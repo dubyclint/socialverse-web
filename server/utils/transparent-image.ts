@@ -2,10 +2,9 @@ import { createHash } from 'node:crypto'
 import sharp from 'sharp'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { STORAGE_CONFIG } from '~/server/utils/storage'
+import { mediaCdnBase } from '~/server/utils/media-cdn'
 
 const PUBLIC_PATH = /\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/
-/** Same objects through the site's edge-cached proxy (`server/routes/media`). */
-const MEDIA_PATH = /^\/media\/([^/]+)\/(.+)$/
 
 /**
  * Paper photo (opaque JPG/PNG) → PNG with the paper made transparent. Adapts to the paper's
@@ -59,16 +58,17 @@ export const removePaperBackground = async (input: Buffer): Promise<Buffer> => {
  * Returns the original URL when the image already has transparency or cannot be processed.
  */
 export const toTransparentPng = async (url: string): Promise<string> => {
-  const config = useRuntimeConfig()
-  const supabaseUrl = String(config.public.supabase?.url || process.env.NUXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '')
+  const supabaseUrl = String(useRuntimeConfig().public.supabase?.url || process.env.NUXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '')
   let parsed: URL
-  let siteOrigin = ''
-  try { parsed = new URL(url); siteOrigin = new URL(String(config.public.siteUrl || 'https://viorp.com')).origin } catch { return url }
+  try { parsed = new URL(url) } catch { return url }
   if (!supabaseUrl) return url
   const supabaseOrigin = new URL(supabaseUrl).origin
-  const match = parsed.origin === supabaseOrigin ? PUBLIC_PATH.exec(parsed.pathname) : parsed.origin === siteOrigin ? MEDIA_PATH.exec(parsed.pathname) : null
+  // Uploads come back as media CDN URLs (`${MEDIA_CDN_BASE}/<bucket>/<path>`) or direct Storage URLs.
+  const cdn = mediaCdnBase()
+  const cdnPath = cdn && url.startsWith(cdn) ? /^([^/]+)\/([^?#]+)/.exec(url.slice(cdn.length)) : null
+  const match = cdnPath ?? (parsed.origin === supabaseOrigin ? PUBLIC_PATH.exec(parsed.pathname) : null)
   // Only our own Supabase Storage uploads bucket: no arbitrary server-side fetches or writes.
-  if (!match || match[1] !== STORAGE_CONFIG.buckets.uploads.name) return url
+  if (!match || match[1] !== STORAGE_CONFIG.buckets.uploads.name || match[2]!.split('/').some(seg => seg === '..' || seg === '.' || !seg)) return url
   try {
     const source = new URL(`/storage/v1/object/public/${match[1]}/${match[2]}`, supabaseOrigin)
     const res = await fetch(source, { redirect: 'error', signal: AbortSignal.timeout(15_000) })
