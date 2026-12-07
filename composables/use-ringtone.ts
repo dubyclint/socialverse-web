@@ -12,8 +12,9 @@ export const MESSAGE_TONES: Record<string, { label: string, notes: [number[], nu
   none: { label: 'Silent', notes: [] }
 }
 
-/** Selectable incoming-call ringtones (in-app and web; closed Android apps use the phone's ringtone). */
+/** Selectable incoming-call ringtones. `system` uses the phone's ringtone in the closed Android app (Classic on web). */
 export const CALL_TONES: Record<string, { label: string, notes: [number[], number, number][] }> = {
+  system: { label: 'Phone ringtone', notes: [[[880, 1320], 0, 0.35], [[880, 1320], 0.45, 0.35]] },
   classic: { label: 'Classic', notes: [[[880, 1320], 0, 0.35], [[880, 1320], 0.45, 0.35]] },
   digital: { label: 'Digital', notes: [[[1200], 0, 0.1], [[1200], 0.15, 0.1], [[1200], 0.3, 0.1], [[1200], 0.45, 0.1]] },
   marimba: { label: 'Marimba', notes: [[[523], 0, 0.12], [[659], 0.14, 0.12], [[784], 0.28, 0.12], [[1046], 0.42, 0.2]] },
@@ -66,7 +67,7 @@ const tone = (freqs: number[], start: number, length: number, gain = 0.18) => {
 
 const play = (pattern: Pattern, tone_?: string) => {
   if (pattern === 'incoming') {
-    const t = CALL_TONES[tone_ ?? ''] ?? CALL_TONES.classic!
+    const t = CALL_TONES[tone_ ?? ''] ?? CALL_TONES.system!
     for (const [freqs, start, length] of t.notes) tone(freqs, start, length)
     navigator.vibrate?.([400, 150, 400])
   } else if (pattern === 'outgoing') {

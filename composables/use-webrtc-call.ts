@@ -447,7 +447,7 @@ export const useWebrtcCall = () => {
     }
     participants.value = (data.participants ?? []).map(person => ({ ...person, state: 'connected', stream: null }))
     clearRing()
-    ringtone.ring('incoming', String(useUserSettings().settings.value.notifications?.callTone || 'classic'))
+    ringtone.ring('incoming', String(useUserSettings().settings.value.notifications?.callTone || 'system'))
     ringTimer = setTimeout(() => {
       if (call.value && !call.value.isActive) rejectCall()
     }, RING_TIMEOUT_MS)

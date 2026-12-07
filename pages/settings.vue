@@ -77,7 +77,7 @@
           </div>
           <div class="row">
             <span class="min-w-0"><span class="block text-sm font-bold text-white">Call ringtone</span><span class="block text-[11px] text-slate-400">Plays for incoming voice and video calls</span></span>
-            <select class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-white" :value="userSettings.notifications.callTone || 'classic'" @change="pickCallTone(($event.target as HTMLSelectElement).value)">
+            <select class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-white" :value="userSettings.notifications.callTone || 'system'" @change="pickCallTone(($event.target as HTMLSelectElement).value)">
               <option v-for="(t, key) in CALL_TONES" :key="key" :value="key">{{ t.label }}</option>
             </select>
           </div>

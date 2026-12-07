@@ -97,7 +97,7 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
     sound: true,
     emailDigest: false,
     messageTone: 'chime',
-    callTone: 'classic'
+    callTone: 'system'
   },
   storage_data: {
     autoDownloadPhotos: 'wifi',

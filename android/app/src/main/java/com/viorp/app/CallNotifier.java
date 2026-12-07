@@ -33,17 +33,35 @@ final class CallNotifier {
         return ("call:" + callId).hashCode();
     }
 
-    static void ensureChannel(Context context) {
+    /** Bundled tones (res/raw/ring_*.ogg) matching CALL_TONES in use-ringtone.ts; anything else uses the phone ringtone. */
+    private static final java.util.Set<String> TONES = new java.util.HashSet<>(java.util.Arrays.asList("classic", "digital", "marimba", "soft", "pulse"));
+
+    static String toneOf(String ringtone) {
+        return ringtone != null && TONES.contains(ringtone) ? ringtone : null;
+    }
+
+    // A channel's sound is fixed once created, so each tone gets its own channel.
+    static String channelId(String tone) {
+        return tone == null ? CHANNEL_ID : CHANNEL_ID + "_" + tone;
+    }
+
+    static Uri soundUri(Context context, String tone) {
+        if (tone == null) return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+        return Uri.parse("android.resource://" + context.getPackageName() + "/raw/ring_" + tone);
+    }
+
+    static void ensureChannel(Context context, String tone) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager manager = context.getSystemService(NotificationManager.class);
-        if (manager == null || manager.getNotificationChannel(CHANNEL_ID) != null) return;
-        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Incoming calls", NotificationManager.IMPORTANCE_HIGH);
+        String id = channelId(tone);
+        if (manager == null || manager.getNotificationChannel(id) != null) return;
+        NotificationChannel channel = new NotificationChannel(id, tone == null ? "Incoming calls" : "Incoming calls (" + tone + ")", NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription("Rings for incoming voice and video calls");
         AudioAttributes attributes = new AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build();
-        channel.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE), attributes);
+        channel.setSound(soundUri(context, tone), attributes);
         channel.enableVibration(true);
         channel.setVibrationPattern(new long[] { 0, 1000, 1000 });
         channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
@@ -68,7 +86,8 @@ final class CallNotifier {
         }
         String caller = data.get("callerName") != null ? data.get("callerName") : "Viorp";
         boolean video = "VIDEO".equals(data.get("mode"));
-        ensureChannel(context);
+        String tone = toneOf(data.get("ringtone"));
+        ensureChannel(context, tone);
 
         int id = notificationId(callId);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
@@ -86,7 +105,7 @@ final class CallNotifier {
             .putExtra(EXTRA_CALL_ID, callId);
         PendingIntent declineIntent = PendingIntent.getBroadcast(context, id + 2, decline, flags);
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, channelId(tone))
             .setSmallIcon(android.R.drawable.sym_call_incoming)
             .setContentTitle(caller)
             .setContentText(video ? "Incoming video call" : "Incoming voice call")
@@ -101,7 +120,7 @@ final class CallNotifier {
             .addAction(0, "Decline", declineIntent)
             .addAction(0, "Answer", answer);
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            builder.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE), AudioManager.STREAM_RING);
+            builder.setSound(soundUri(context, tone), AudioManager.STREAM_RING);
             builder.setVibrate(new long[] { 0, 1000, 1000 });
         }
         Notification notification = builder.build();
