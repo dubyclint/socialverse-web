@@ -11,7 +11,8 @@ export default defineEventHandler((event) => {
     const fields = {
       correlationId,
       method: event.method,
-      path: event.path,
+      // Signed download links carry a bearer token in `t`; keep it out of logs.
+      path: event.path.replace(/([?&](?:t|token|access_token)=)[^&]*/g, '$1[redacted]'),
       status,
       durationMs: Date.now() - startTime
     }
