@@ -142,11 +142,20 @@ export const buildStatementRows = async (userId: string, filter: StatementFilter
       if (page.length < 1000) return out
     }
   }
-  const [live, archived, beforeLive, beforeArchived] = await Promise.all([
-    readAll('wallet_ledger'), readAll('wallet_ledger_archive'), sumBefore('wallet_ledger'), sumBefore('wallet_ledger_archive')
+  // kyc_approve debits the wallet but records the fee only in `transactions`, not the ledger.
+  const kycFees = async () => {
+    const { data, error } = await db.from('transactions' as never).select('id, amount, metadata, created_at')
+      .eq('user_id', userId).not('metadata->kyc_request', 'is', null).lte('created_at', to).order('created_at')
+    if (error) throw createError({ statusCode: 500, statusMessage: 'Could not read wallet history' })
+    return ((data ?? []) as unknown as { id: string, amount: number | string, metadata: Record<string, unknown> | null, created_at: string }[])
+      .map(t => ({ id: t.id, amount: -Math.abs(Number(t.amount)), transaction_type: 'KYC_FEE', counterpart_id: null, metadata: t.metadata, created_at: t.created_at }) as LedgerRow)
+  }
+  const [live, archived, beforeLive, beforeArchived, kyc] = await Promise.all([
+    readAll('wallet_ledger'), readAll('wallet_ledger_archive'), sumBefore('wallet_ledger'), sumBefore('wallet_ledger_archive'), kycFees()
   ])
+  for (const k of kyc) if (k.created_at < from) beforeLive.set(k.id, Number(k.amount))
   const all = new Map<string, LedgerRow>()
-  for (const r of [...live, ...archived]) all.set(r.id, r)
+  for (const r of [...live, ...archived, ...kyc.filter(k => k.created_at >= from)]) all.set(r.id, r)
   const rows = [...all.values()].sort((a, b) => a.created_at.localeCompare(b.created_at))
   const round = (n: number) => Math.round(n * 1e8) / 1e8
   // Balances cover every transaction, even when the listed lines are filtered, so opening + all activity = closing.
