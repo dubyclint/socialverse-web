@@ -1,4 +1,8 @@
+import { createHash } from 'node:crypto'
 import { getServiceClient } from '~/server/utils/supabase-admin'
+
+// Truncating the id list made different author sets share a cache entry, so new authors showed as "Unknown user".
+const idSetKey = (ids: string[]) => createHash('sha1').update([...ids].sort().join(',')).digest('hex')
 import type { FeedTab } from '~/server/utils/feed-ranker'
 
 export interface CandidatePost {
@@ -89,9 +93,9 @@ export const getAuthors = defineCachedFunction(
     return data ?? []
   },
   {
-    name: 'feed-authors-v2',
+    name: 'feed-authors-v3',
     maxAge: AUTHOR_TTL_SECONDS,
-    getKey: (authorIds: string[]) => [...authorIds].sort().join(',').slice(0, 512)
+    getKey: (authorIds: string[]) => idSetKey(authorIds)
   }
 )
 
@@ -115,8 +119,8 @@ export const getPageAuthors = defineCachedFunction(
     return data ?? []
   },
   {
-    name: 'feed-page-authors-v2',
+    name: 'feed-page-authors-v3',
     maxAge: AUTHOR_TTL_SECONDS,
-    getKey: (pageIds: string[]) => [...pageIds].sort().join(',').slice(0, 512)
+    getKey: (pageIds: string[]) => idSetKey(pageIds)
   }
 )
