@@ -349,12 +349,27 @@ const loadChats = async () => {
   try {
     chatStore.setLoading(true)
     const response = await $fetch<ApiResponse<Chat[]>>('/api/chat/list')
-    if (response.success && response.data) chatStore.addChats(response.data)
+    if (response.success && response.data) {
+      chatStore.addChats(response.data)
+      void prefetchMessages()
+    }
   } catch (error) {
     console.error('Failed to load chats:', error)
     chatStore.setError('Failed to load chats')
   } finally {
     chatStore.setLoading(false)
+  }
+}
+
+/** Loads the newest page of the top chats in the background so they open instantly. */
+const prefetchMessages = async () => {
+  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return
+  for (const chat of chatStore.sortedChats.slice(0, 6)) {
+    if (chatStore.messages.has(chat.id)) continue
+    try {
+      const response = await $fetch<ApiResponse<ChatMessage[]>>(`/api/chat/${chat.id}/messages`)
+      if (response.success && response.data && !chatStore.messages.has(chat.id)) chatStore.addMessages(chat.id, response.data)
+    } catch { return }
   }
 }
 
@@ -399,7 +414,8 @@ const selectChat = async (chatId: string) => {
     setTimeout(() => void refreshUnread(), 1500)
   } catch (error) {
     console.error('Failed to load messages:', error)
-    chatStore.setError('Failed to load messages')
+    // Cached history is already on screen; only report when there is nothing to show.
+    if (!chatStore.messages.get(chatId)?.length) chatStore.setError('Failed to load messages')
   }
 }
 
@@ -475,6 +491,7 @@ const flushOutbox = async () => {
 }
 const onBackOnline = () => { void flushOutbox() }
 onMounted(() => {
+  if (!chatStore.chatList.length) void chatStore.restoreChatState()
   try {
     const stored = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]') as OutboxItem[]
     if (Array.isArray(stored) && stored.length) outbox.value = [...stored, ...outbox.value]
