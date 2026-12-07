@@ -199,7 +199,7 @@ const router = useRouter()
 const userStore = useUserStore()
 const postsStore = usePostsStore()
 
-const { uploading, progressPercentage, uploadFile } = useFileUpload()
+const { uploading, progressPercentage, uploadFile, error: uploadError } = useFileUpload()
 
 const userAvatar = computed(() => userStore.userAvatar)
 const userName = computed(() => userStore.userDisplayName || 'User')
@@ -364,7 +364,7 @@ const publishPost = async () => {
     const media: Array<{ url: string, type: string }> = []
     for (const item of mediaItems.value) {
       const uploaded = await uploadFile(item.file, 'posts', { optimize: !item.isVideo })
-      if (!uploaded) throw new Error('We could not upload your media. Please try again.')
+      if (!uploaded) throw new Error(uploadError.value || 'We could not upload your media. Please try again.')
       media.push({ url: uploaded.url, type: item.file.type })
     }
 

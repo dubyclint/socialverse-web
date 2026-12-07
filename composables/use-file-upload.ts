@@ -60,6 +60,78 @@ export const useFileUpload = () => {
 
   const progressPercentage = computed(() => progress.value.percentage)
 
+  const sendWithProgress = <T>(
+    method: string,
+    url: string,
+    body: XMLHttpRequestBodyInit,
+    headers: Record<string, string>,
+    parse: (xhr: XMLHttpRequest) => T
+  ) => new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open(method, url)
+    for (const [key, value] of Object.entries(headers)) xhr.setRequestHeader(key, value)
+    xhr.upload.addEventListener('progress', (event) => {
+      if (event.lengthComputable) {
+        progress.value = {
+          loaded: event.loaded,
+          total: event.total,
+          percentage: Math.round((event.loaded / event.total) * 100)
+        }
+      }
+    })
+    xhr.addEventListener('load', () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          resolve(parse(xhr))
+        } catch {
+          reject(new Error('Invalid upload response'))
+        }
+      } else if (xhr.status === 413 || /EntityTooLarge|maximum allowed size/i.test(xhr.responseText)) {
+        reject(new Error('This file is larger than storage currently allows. Try a shorter or compressed video.'))
+      } else {
+        reject(new Error(`Upload failed with status ${xhr.status}`))
+      }
+    })
+    xhr.addEventListener('error', () => reject(new Error('Network error during upload. Check your connection and try again.')))
+    xhr.send(body)
+  })
+
+  /** Browser → storage via a signed URL, so big files skip the web servers entirely. */
+  const uploadDirect = async (file: File, bucket: string): Promise<UploadedFile | 'unsupported'> => {
+    let ticket: { bucket: string, path: string, signedUrl: string, publicUrl: string }
+    try {
+      ticket = await $fetch('/api/upload/sign', {
+        method: 'POST',
+        body: { bucket, filename: file.name, mimeType: file.type, size: file.size }
+      })
+    } catch (err: any) {
+      const status = err?.statusCode ?? err?.response?.status
+      if (status === 404 || status === 405) return 'unsupported'
+      throw new Error(err?.data?.statusMessage || err?.statusMessage || 'Could not start the upload. Please try again.')
+    }
+
+    await sendWithProgress('PUT', ticket.signedUrl, file, {
+      'content-type': file.type || 'application/octet-stream',
+      'cache-control': 'max-age=31536000',
+      'x-upsert': 'false'
+    }, () => null)
+
+    const done = await $fetch<{ id?: string, size: number, type: string, uploadedAt: string }>('/api/upload/complete', {
+      method: 'POST',
+      body: { bucket: ticket.bucket, path: ticket.path, filename: file.name }
+    })
+
+    return {
+      url: ticket.publicUrl,
+      path: ticket.path,
+      size: done.size || file.size,
+      bucket: ticket.bucket,
+      filename: file.name,
+      mimeType: done.type || file.type,
+      uploadedAt: done.uploadedAt
+    }
+  }
+
   /**
    * Upload a single file
    */
@@ -87,43 +159,20 @@ export const useFileUpload = () => {
         if (userSettings.value.storage_data.uploadQuality === 'standard') file = await downscaleImage(file)
       }
 
-      // ✅ Create form data
+      const direct = await uploadDirect(file, bucket)
+      if (direct !== 'unsupported') {
+        uploadedFiles.value.push(direct)
+        return direct
+      }
+
+      // Legacy path for servers without the signed-upload endpoint.
       const formData = new FormData()
       formData.append('file', file)
       formData.append('bucket', bucket)
       if (options.optimize) formData.append('optimize', 'true')
       if (options.generateThumbnail) formData.append('generateThumbnail', 'true')
 
-      // ✅ Upload with progress tracking (XHR provides upload progress events)
-      const response = await new Promise<UploadResponse>((resolve, reject) => {
-        const xhr = new XMLHttpRequest()
-        xhr.open('POST', '/api/upload')
-
-        xhr.upload.addEventListener('progress', (event) => {
-          if (event.lengthComputable) {
-            progress.value = {
-              loaded: event.loaded,
-              total: event.total,
-              percentage: Math.round((event.loaded / event.total) * 100)
-            }
-          }
-        })
-
-        xhr.addEventListener('load', () => {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            try {
-              resolve(JSON.parse(xhr.responseText) as UploadResponse)
-            } catch {
-              reject(new Error('Invalid upload response'))
-            }
-          } else {
-            reject(new Error(`Upload failed with status ${xhr.status}`))
-          }
-        })
-
-        xhr.addEventListener('error', () => reject(new Error('Network error during upload')))
-        xhr.send(formData)
-      })
+      const response = await sendWithProgress('POST', '/api/upload', formData, {}, xhr => JSON.parse(xhr.responseText) as UploadResponse)
 
       if (!response.success) {
         error.value = response.error || 'Upload failed'
