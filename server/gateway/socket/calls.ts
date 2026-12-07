@@ -211,11 +211,15 @@ const ring = async (ctx: CallContext, call: LiveCall, targets: string[], inviter
 export const registerCallHandlers = (ctx: CallContext) => {
   const { io, admin, socket, isMember } = ctx
 
-  if (socket.userId) {
+  const replayRinging = () => {
+    if (!socket.userId) return
     for (const call of liveCalls.values()) {
       if (call.invited.has(socket.userId) && call.ringPayload) socket.emit('call:incoming', call.ringPayload)
     }
   }
+  replayRinging()
+  // Sent once the call UI is listening, in case the connect-time replay arrived before it mounted.
+  socket.on('call:sync', replayRinging)
 
   socket.on('call:invite', async (data: { chatId?: string, callType?: string, targetUserIds?: string[], targetUserId?: string }, ack?: (result: unknown) => void) => {
     const userId = socket.userId
