@@ -22,9 +22,11 @@ export const removePaperBackground = async (input: Buffer): Promise<Buffer> => {
   // Dark scanner/photo surround touching the edges (e.g. black corners around a stamp card).
   const surround = new Uint8Array(n)
   const isDark = (j: number) => { const i = j * 4; return lum[j]! < 60 && Math.max(data[i]!, data[i + 1]!, data[i + 2]!) - Math.min(data[i]!, data[i + 1]!, data[i + 2]!) < 30 }
-  const stack: number[] = []
-  for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x)
-  for (let y = 0; y < h; y++) stack.push(y * w, y * w + w - 1)
+  const edge: number[] = []
+  for (let x = 0; x < w; x++) edge.push(x, (h - 1) * w + x)
+  for (let y = 0; y < h; y++) edge.push(y * w, y * w + w - 1)
+  // Only a real surround covers much of the border; ink of a tightly cropped signature touches it in a few spots.
+  const stack = edge.filter(isDark).length >= edge.length * 0.2 ? edge : []
   while (stack.length) {
     const j = stack.pop()!
     if (surround[j] || !isDark(j)) continue
