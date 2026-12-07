@@ -9,6 +9,7 @@ const toKey = (b64: string) => {
 }
 
 const permission = ref<NotificationPermission | 'unsupported'>('default')
+const subscribed = ref(false)
 
 export function useWebPush() {
   const supported = import.meta.client && !Capacitor.isNativePlatform()
@@ -25,6 +26,7 @@ export function useWebPush() {
       let sub = await reg.pushManager.getSubscription()
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(key) })
       await $fetch('/api/push/web', { method: 'POST', body: sub.toJSON() })
+      subscribed.value = true
       return true
     } catch { return false }
   }
@@ -39,8 +41,9 @@ export function useWebPush() {
   /** Drops this browser's subscription (sign-out); the server prunes it on the next 410. */
   const unsubscribe = async () => {
     if (!supported) return
+    subscribed.value = false
     try { await (await (await navigator.serviceWorker.ready).pushManager.getSubscription())?.unsubscribe() } catch { /* already gone */ }
   }
 
-  return { supported, permission, sync, enable, unsubscribe }
+  return { supported, permission, subscribed, sync, enable, unsubscribe }
 }

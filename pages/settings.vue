@@ -77,7 +77,7 @@
           </div>
           <div v-if="webPush.supported" class="row">
             <span class="min-w-0"><span class="block text-sm font-bold text-white">Call alerts in this browser</span><span class="block text-[11px] text-slate-400">{{ webPush.permission.value === 'denied' ? 'Blocked: allow notifications for viorp.com in your browser settings' : 'Calls show a notification even when the Viorp tab is closed' }}</span></span>
-            <button v-if="webPush.permission.value !== 'granted'" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold disabled:opacity-50" :disabled="webPush.permission.value === 'denied'" @click="webPush.enable()">Turn on</button>
+            <button v-if="!webPush.subscribed.value" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold disabled:opacity-50" :disabled="webPush.permission.value === 'denied'" @click="webPush.enable()">Turn on</button>
             <span v-else class="text-xs font-bold text-emerald-400">On</span>
           </div>
           <div class="row">
