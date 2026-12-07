@@ -96,6 +96,8 @@ export default defineNuxtPlugin(() => {
   watch(() => supabaseUser.value?.id, (id, previous) => {
     // Another account (or none): drop the previous account's chats and settings.
     if (previous && previous !== id) chatStore.reset()
+    // Make every load() (e.g. the idle timer's) wait for this account's saved settings.
+    userSettings.loaded.value = false
     if (id) {
       context.init().catch(e => console.error('[context] init failed', e))
       void userSettings.load(true)
