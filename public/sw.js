@@ -413,10 +413,9 @@ self.addEventListener('notificationclick', (event) => {
     for (const client of windows) {
       if (new URL(client.url).origin === self.location.origin && 'focus' in client) {
         await client.focus();
-        if (client.url !== target) {
-          const url = new URL(target);
-          client.postMessage({ type: 'viorp:navigate', url: url.pathname + url.search });
-        }
+        // client.url may be stale after in-app routing; router.push to the current route is a no-op.
+        const url = new URL(target);
+        client.postMessage({ type: 'viorp:navigate', url: url.pathname + url.search });
         return;
       }
     }
