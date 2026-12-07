@@ -172,7 +172,8 @@ async function download(s: Statement, format: 'pdf' | 'word') {
     const { url } = await $fetch<{ url: string }>(`/api/wallet/statements/${s.id}/download-link`, { method: 'POST', body: { format } })
     if (Capacitor.isNativePlatform()) {
       const pub = useRuntimeConfig().public
-      window.open(String(pub.apiUrl || pub.siteUrl || '').replace(/\/$/, '') + url, '_system')
+      // Capacitor hands navigation to an external host to the system browser; no popup, so no tap is needed after the await.
+      window.location.assign(String(pub.apiUrl || pub.siteUrl || '').replace(/\/$/, '') + url)
       return
     }
     const a = Object.assign(document.createElement('a'), { href: url, download: `viorp-statement-${s.statement_code}.${format === 'word' ? 'doc' : 'pdf'}` })
