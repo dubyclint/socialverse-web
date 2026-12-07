@@ -2,14 +2,15 @@ import { createHash } from 'node:crypto'
 import sharp from 'sharp'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { STORAGE_CONFIG } from '~/server/utils/storage'
+import { mediaCdnBase } from '~/server/utils/media-cdn'
 
 const PUBLIC_PATH = /\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/
 
 /**
  * Paper photo (opaque JPG/PNG) → PNG with the paper made transparent. Adapts to the paper's
  * own brightness, so grey phone photos clear as well as white scans: clears a dark surround
- * touching the edges, takes the dominant light level as paper, fades pixels near it to transparent and, on grey
- * paper, stretches the ink so it stays dark on a white page.
+ * touching the edges, takes the dominant light level as paper, fades pixels near it to
+ * transparent and, on grey paper, stretches the ink so it stays dark on a white page.
  */
 export const removePaperBackground = async (input: Buffer): Promise<Buffer> => {
   const { data, info } = await sharp(input).rotate().ensureAlpha().raw().toBuffer({ resolveWithObject: true })
@@ -20,9 +21,11 @@ export const removePaperBackground = async (input: Buffer): Promise<Buffer> => {
   // Dark scanner/photo surround touching the edges (e.g. black corners around a stamp card).
   const surround = new Uint8Array(n)
   const isDark = (j: number) => { const i = j * 4; return lum[j]! < 60 && Math.max(data[i]!, data[i + 1]!, data[i + 2]!) - Math.min(data[i]!, data[i + 1]!, data[i + 2]!) < 30 }
-  const stack: number[] = []
-  for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x)
-  for (let y = 0; y < h; y++) stack.push(y * w, y * w + w - 1)
+  const edge: number[] = []
+  for (let x = 0; x < w; x++) edge.push(x, (h - 1) * w + x)
+  for (let y = 0; y < h; y++) edge.push(y * w, y * w + w - 1)
+  // Only a real surround covers much of the border; ink of a tightly cropped signature touches it in a few spots.
+  const stack = edge.filter(isDark).length >= edge.length * 0.2 ? edge : []
   while (stack.length) {
     const j = stack.pop()!
     if (surround[j] || !isDark(j)) continue
@@ -50,20 +53,25 @@ export const removePaperBackground = async (input: Buffer): Promise<Buffer> => {
 }
 
 /**
- * Signatures and stamps are often photographed on paper (JPG), so the white page shows
- * as a box on the statement. Re-encode them as PNG with near-white pixels made transparent
- * (soft edge between 205 and 240 brightness) and store the copy next to the original.
+ * Signatures and stamps are often photographed on paper (JPG), so the page shows as a box on
+ * the statement. Re-encode them with `removePaperBackground` and store the copy next to the original.
  * Returns the original URL when the image already has transparency or cannot be processed.
  */
 export const toTransparentPng = async (url: string): Promise<string> => {
   const supabaseUrl = String(useRuntimeConfig().public.supabase?.url || process.env.NUXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '')
   let parsed: URL
   try { parsed = new URL(url) } catch { return url }
-  const match = PUBLIC_PATH.exec(parsed.pathname)
+  if (!supabaseUrl) return url
+  const supabaseOrigin = new URL(supabaseUrl).origin
+  // Uploads come back as media CDN URLs (`${MEDIA_CDN_BASE}/<bucket>/<path>`) or direct Storage URLs.
+  const cdn = mediaCdnBase()
+  const cdnPath = cdn && url.startsWith(cdn) ? /^([^/]+)\/([^?#]+)/.exec(url.slice(cdn.length)) : null
+  const match = cdnPath ?? (parsed.origin === supabaseOrigin ? PUBLIC_PATH.exec(parsed.pathname) : null)
   // Only our own Supabase Storage uploads bucket: no arbitrary server-side fetches or writes.
-  if (!match || !supabaseUrl || parsed.origin !== new URL(supabaseUrl).origin || match[1] !== STORAGE_CONFIG.buckets.uploads.name) return url
+  if (!match || match[1] !== STORAGE_CONFIG.buckets.uploads.name || match[2]!.split('/').some(seg => seg === '..' || seg === '.' || !seg)) return url
   try {
-    const res = await fetch(parsed, { redirect: 'error', signal: AbortSignal.timeout(15_000) })
+    const source = new URL(`/storage/v1/object/public/${match[1]}/${match[2]}`, supabaseOrigin)
+    const res = await fetch(source, { redirect: 'error', signal: AbortSignal.timeout(15_000) })
     if (!res.ok) return url
     const input = Buffer.from(await res.arrayBuffer())
     if (!(await sharp(input).stats()).isOpaque) return url
