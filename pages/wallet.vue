@@ -53,6 +53,7 @@ type Tab = typeof TABS[number]
 
 const route = useRoute()
 const { cashRain } = useCelebrate()
+const { hideBalance, toggleHideBalance } = useBalanceVisibility()
 
 const requestedTab = TABS.find(t => t.toLowerCase().startsWith(String(route.query.tab ?? '-').toLowerCase()))
 const activeTab = ref<Tab>(requestedTab ?? 'History')
@@ -257,7 +258,7 @@ onMounted(() => {
       <template v-else-if="summary">
         <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="bg-gradient-to-br from-indigo-600/30 to-slate-900 border border-indigo-500/30 rounded-xl p-4">
-            <span class="text-[11px] text-slate-300 font-semibold uppercase tracking-wide">Total balance</span>
+            <span class="text-[11px] text-slate-300 font-semibold uppercase tracking-wide">Total balance <button type="button" class="ml-1 align-middle opacity-75 hover:opacity-100" :aria-label="hideBalance ? 'Show balance' : 'Hide balance'" :aria-pressed="hideBalance" @click="toggleHideBalance"><Icon :name="hideBalance ? 'eye-off' : 'eye'" size="14" /></button></span>
             <button v-if="summary.direct && directLimitAlert && showDirectWarning" type="button" class="pew-warn open" aria-expanded="true" aria-label="Dismiss PEW withdrawal limit warning" @click="hideDirectWarning">
               <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z" /></svg>
               <span>Limit</span>
@@ -269,13 +270,13 @@ onMounted(() => {
                 <small>{{ Math.round(directUsedPct) }}% used · {{ fmt(summary.direct.allowance_pew) }} / {{ fmt(summary.direct.limit_pew) }} PEW left · {{ summary.direct.window_days }}-day period</small>
               </div>
             </Transition>
-            <p class="text-2xl font-bold mt-1 font-mono">{{ fmt(summary.balance) }} <span class="text-sm text-slate-300">PEW</span></p>
+            <p class="text-2xl font-bold mt-1 font-mono">{{ hideBalance ? '••••' : fmt(summary.balance) }} <span class="text-sm text-slate-300">PEW</span></p>
           </div>
           <div class="bg-gradient-to-br from-emerald-600/25 to-slate-900 border border-emerald-500/30 rounded-xl p-4">
-            <span class="text-[11px] text-slate-300 font-semibold uppercase tracking-wide">Withdrawable balance</span>
-            <p class="text-2xl font-bold mt-1 font-mono">${{ fmt(summary.withdrawable_usd) }}</p>
+            <span class="text-[11px] text-slate-300 font-semibold uppercase tracking-wide">Withdrawable balance <button type="button" class="ml-1 align-middle opacity-75 hover:opacity-100" :aria-label="hideBalance ? 'Show balance' : 'Hide balance'" :aria-pressed="hideBalance" @click="toggleHideBalance"><Icon :name="hideBalance ? 'eye-off' : 'eye'" size="14" /></button></span>
+            <p class="text-2xl font-bold mt-1 font-mono">${{ hideBalance ? '••••' : fmt(summary.withdrawable_usd) }}</p>
             <p class="text-[11px] text-slate-400 mt-1">
-              From {{ fmt(summary.withdrawable_pew) }} PEW earned, after the {{ summary.fees.withdrawal_fee_pct }}% withdrawal fee. No further fee when you withdraw<span v-if="summary.fees.withdrawal_tax_pct">; bank and crypto pay {{ summary.fees.withdrawal_tax_pct }}% local tax</span>.
+              From {{ hideBalance ? '••••' : fmt(summary.withdrawable_pew) }} PEW earned, after the {{ summary.fees.withdrawal_fee_pct }}% withdrawal fee. No further fee when you withdraw<span v-if="summary.fees.withdrawal_tax_pct">; bank and crypto pay {{ summary.fees.withdrawal_tax_pct }}% local tax</span>.
             </p>
           </div>
         </section>
