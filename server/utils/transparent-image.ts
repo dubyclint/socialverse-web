@@ -52,38 +52,75 @@ export const removePaperBackground = async (input: Buffer): Promise<Buffer> => {
   return sharp(png).trim().png().toBuffer().catch(() => png)
 }
 
+type OwnUpload = { bucket: string, path: string, supabaseOrigin: string }
+
+/** Only our own Supabase Storage uploads bucket (direct or via the media CDN): no arbitrary server-side fetches or writes. */
+const ownUpload = (url: string): OwnUpload | null => {
+  const supabaseUrl = String(useRuntimeConfig().public.supabase?.url || process.env.NUXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '')
+  let parsed: URL
+  try { parsed = new URL(url) } catch { return null }
+  if (!supabaseUrl) return null
+  const supabaseOrigin = new URL(supabaseUrl).origin
+  // Uploads come back as media CDN URLs (`${MEDIA_CDN_BASE}/<bucket>/<path>`) or direct Storage URLs.
+  const cdn = mediaCdnBase()
+  const cdnPath = cdn && url.startsWith(cdn) ? /^([^/]+)\/([^?#]+)/.exec(url.slice(cdn.length)) : null
+  const match = cdnPath ?? (parsed.origin === supabaseOrigin ? PUBLIC_PATH.exec(parsed.pathname) : null)
+  if (!match || match[1] !== STORAGE_CONFIG.buckets.uploads.name || match[2]!.split('/').some(seg => seg === '..' || seg === '.' || !seg)) return null
+  return { bucket: match[1], path: match[2]!, supabaseOrigin }
+}
+
+const fetchUpload = async (u: OwnUpload): Promise<Buffer | null> => {
+  const res = await fetch(new URL(`/storage/v1/object/public/${u.bucket}/${u.path}`, u.supabaseOrigin), { redirect: 'error', signal: AbortSignal.timeout(15_000) })
+  return res.ok ? Buffer.from(await res.arrayBuffer()) : null
+}
+
+/** Content-addressed under a dedicated prefix, so it can never overwrite another object. */
+const storeBranding = async (png: Buffer): Promise<string | null> => {
+  const target = `statement-branding/${createHash('sha256').update(png).digest('hex')}.png`
+  const storage = getServiceClient().storage.from(STORAGE_CONFIG.buckets.uploads.name)
+  const { error } = await storage.upload(target, png, { upsert: true, contentType: 'image/png', cacheControl: '31536000' })
+  return error ? null : storage.getPublicUrl(target).data.publicUrl
+}
+
 /**
  * Signatures and stamps are often photographed on paper (JPG), so the page shows as a box on
  * the statement. Re-encode them with `removePaperBackground` and store the copy next to the original.
  * Returns the original URL when the image already has transparency or cannot be processed.
  */
 export const toTransparentPng = async (url: string): Promise<string> => {
-  const supabaseUrl = String(useRuntimeConfig().public.supabase?.url || process.env.NUXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '')
-  let parsed: URL
-  try { parsed = new URL(url) } catch { return url }
-  if (!supabaseUrl) return url
-  const supabaseOrigin = new URL(supabaseUrl).origin
-  // Uploads come back as media CDN URLs (`${MEDIA_CDN_BASE}/<bucket>/<path>`) or direct Storage URLs.
-  const cdn = mediaCdnBase()
-  const cdnPath = cdn && url.startsWith(cdn) ? /^([^/]+)\/([^?#]+)/.exec(url.slice(cdn.length)) : null
-  const match = cdnPath ?? (parsed.origin === supabaseOrigin ? PUBLIC_PATH.exec(parsed.pathname) : null)
-  // Only our own Supabase Storage uploads bucket: no arbitrary server-side fetches or writes.
-  if (!match || match[1] !== STORAGE_CONFIG.buckets.uploads.name || match[2]!.split('/').some(seg => seg === '..' || seg === '.' || !seg)) return url
+  const own = ownUpload(url)
+  if (!own) return url
   try {
-    const source = new URL(`/storage/v1/object/public/${match[1]}/${match[2]}`, supabaseOrigin)
-    const res = await fetch(source, { redirect: 'error', signal: AbortSignal.timeout(15_000) })
-    if (!res.ok) return url
-    const input = Buffer.from(await res.arrayBuffer())
-    if (!(await sharp(input).stats()).isOpaque) return url
-    const png = await removePaperBackground(input)
-    // Content-addressed under a dedicated prefix, so it can never overwrite another object.
-    const target = `statement-branding/${createHash('sha256').update(png).digest('hex')}.png`
-    const storage = getServiceClient().storage.from(STORAGE_CONFIG.buckets.uploads.name)
-    const { error } = await storage.upload(target, png, { upsert: true, contentType: 'image/png', cacheControl: '31536000' })
-    if (error) return url
-    return storage.getPublicUrl(target).data.publicUrl
+    const input = await fetchUpload(own)
+    if (!input || !(await sharp(input).stats()).isOpaque) return url
+    return (await storeBranding(await removePaperBackground(input))) ?? url
   } catch (err) {
     console.warn('[statement] could not make image transparent', (err as Error).message)
+    return url
+  }
+}
+
+/** Repaint a signature's strokes in one pen colour (e.g. blue ink), keeping their shape and soft edges. */
+export const inkSignature = async (url: string, hex: string): Promise<string> => {
+  const own = ownUpload(url)
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)
+  if (!own || !m) return url
+  try {
+    let input = await fetchUpload(own)
+    if (!input) return url
+    if ((await sharp(input).stats()).isOpaque) input = await removePaperBackground(input)
+    const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+    const [r, g, b] = [parseInt(m[1]!, 16), parseInt(m[2]!, 16), parseInt(m[3]!, 16)]
+    for (let i = 0; i < data.length; i += 4) {
+      const lum = 0.299 * data[i]! + 0.587 * data[i + 1]! + 0.114 * data[i + 2]!
+      // Dark ink keeps its opacity; light leftovers (paper haze) fade out.
+      data[i + 3] = Math.round(data[i + 3]! * Math.min(1, (255 - lum) / 128))
+      data[i] = r; data[i + 1] = g; data[i + 2] = b
+    }
+    const png = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer()
+    return (await storeBranding(png)) ?? url
+  } catch (err) {
+    console.warn('[statement] could not recolour signature', (err as Error).message)
     return url
   }
 }

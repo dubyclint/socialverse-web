@@ -132,6 +132,10 @@ const STATEMENT_TEXT = [
 const STATEMENT_IMAGES = [
   { key: 'signature_url', label: 'Signature' }, { key: 'stamp_url', label: 'Stamp' }, { key: 'logo_url', label: 'Logo (blank = Viorp logo)' }
 ] as const
+const SIGNATURE_INKS = [
+  { hex: '#1f3c99', label: 'Blue pen (default)' }, { hex: '#0b1f5c', label: 'Dark blue' },
+  { hex: '#111111', label: 'Black' }, { hex: '#0f6b3a', label: 'Green' }, { hex: '#b3121b', label: 'Red' }
+] as const
 const uploadingImage = ref('')
 const uploadStatementImage = async (key: string, e: Event) => {
   const file = (e.target as HTMLInputElement).files?.[0]
@@ -277,6 +281,22 @@ onMounted(() => {
                 <input type="file" accept="image/png,image/jpeg" class="hidden" @change="uploadStatementImage(img.key, $event)">
               </label>
               <button v-if="statementSettings[img.key]" type="button" class="px-3 py-1.5 rounded bg-rose-900/60 text-rose-200" @click="statementSettings[img.key] = ''">Remove</button>
+            </div>
+            <div v-if="img.key === 'signature_url'" class="flex flex-wrap items-center gap-2 pt-1">
+              <span>Ink colour</span>
+              <button
+                v-for="ink in SIGNATURE_INKS"
+                :key="ink.hex"
+                type="button"
+                :title="ink.label"
+                :aria-label="ink.label"
+                class="h-6 w-6 rounded-full border-2"
+                :class="statementSettings.signature_ink === ink.hex ? 'border-white' : 'border-slate-700'"
+                :style="{ background: ink.hex }"
+                @click="statementSettings.signature_ink = ink.hex"
+              />
+              <input v-model="statementSettings.signature_ink" type="color" aria-label="Custom ink colour" class="h-6 w-8 bg-transparent">
+              <span class="text-slate-500">Applied when you save.</span>
             </div>
           </div>
           <label class="sm:col-span-2 text-[11px] text-slate-400 space-y-1">

@@ -17,6 +17,10 @@ export interface StatementSettings {
   signatory_name: string
   signatory_position: string
   signature_url: string
+  /** Pen colour the signature is drawn in on statements. */
+  signature_ink: string
+  /** Uncoloured transparent signature that `signature_url` is recoloured from (server-managed). */
+  signature_source_url: string
   stamp_url: string
   logo_url: string
 }
@@ -34,6 +38,8 @@ export const DEFAULT_STATEMENT_SETTINGS: StatementSettings = {
   signatory_name: '',
   signatory_position: '',
   signature_url: '',
+  signature_ink: '#1f3c99',
+  signature_source_url: '',
   stamp_url: '',
   logo_url: '/logo.svg'
 }
