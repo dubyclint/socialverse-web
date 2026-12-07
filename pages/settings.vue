@@ -75,6 +75,11 @@
               <option v-for="(t, key) in MESSAGE_TONES" :key="key" :value="key">{{ t.label }}</option>
             </select>
           </div>
+          <div v-if="webPush.supported" class="row">
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">Call alerts in this browser</span><span class="block text-[11px] text-slate-400">{{ webPush.permission.value === 'denied' ? 'Blocked: allow notifications for viorp.com in your browser settings' : 'Calls show a notification even when the Viorp tab is closed' }}</span></span>
+            <button v-if="webPush.permission.value !== 'granted'" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold disabled:opacity-50" :disabled="webPush.permission.value === 'denied'" @click="webPush.enable()">Turn on</button>
+            <span v-else class="text-xs font-bold text-emerald-400">On</span>
+          </div>
           <div class="row">
             <span class="min-w-0"><span class="block text-sm font-bold text-white">Call ringtone</span><span class="block text-[11px] text-slate-400">Plays for incoming voice and video calls</span></span>
             <select class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-white" :value="userSettings.notifications.callTone || 'system'" @change="pickCallTone(($event.target as HTMLSelectElement).value)">
@@ -216,6 +221,7 @@ const goBack = () => (window.history.length > 1 ? router.back() : navigateTo('/f
 
 const { settings: userSettings, saving: settingsSaving, error: settingsError, load: loadUserSettings, update: updateUserSettings } = useUserSettings()
 const toneRinger = useRingtone()
+const webPush = useWebPush()
 const pickCallTone = (key: string) => {
   useRingtone().preview(key)
   void updateUserSettings('notifications', { callTone: key })

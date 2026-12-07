@@ -88,7 +88,8 @@
     "vue-router": "^4.6.3",
     "vue-sonner": "^1.3.0",
     "vue-virtual-scroller": "^2.0.0-beta.8",
-    "wavesurfer.js": "7.12.12"
+    "wavesurfer.js": "7.12.12",
+    "web-push": "^3.6.7"
   },
   "optionalDependencies": {
     "@tensorflow/tfjs": "^4.22.0",
@@ -112,6 +113,7 @@
     "@types/multer": "^1.4.11",
     "@types/node": "^22.0.0",
     "@types/nodemailer": "^6.4.14",
+    "@types/web-push": "^3.6.4",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
     "@typescript-eslint/parser": "^8.0.0",
     "@vitest/ui": "^4.1.10",
