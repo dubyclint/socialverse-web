@@ -93,13 +93,15 @@ export default defineNitroPlugin((nitroApp: any) => {
     // The handshake token is a Supabase access token; Supabase itself is the
     // only authority that can validate it (the project signs with rotating keys).
     const config = useRuntimeConfig()
-    const supabase = createClient(config.public.supabase.url, config.public.supabase.key)
+    const supabaseUrl = config.public.supabase?.url || process.env.SUPABASE_URL || process.env.NUXT_PUBLIC_SUPABASE_URL || ''
+    const supabase = createClient(supabaseUrl, config.public.supabase?.key || process.env.SUPABASE_ANON_KEY || process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY || '')
 
     // Socket handlers run outside the request cookie context, so membership is
     // checked explicitly against the service-role client rather than via RLS.
+    // This plugin can run before server/plugins/00-runtime-env.ts aliases the key, so read both names.
     const admin = createClient(
-      config.public.supabase.url,
-      process.env.SUPABASE_SERVICE_ROLE_KEY || config.supabase?.serviceKey || '',
+      supabaseUrl,
+      process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY || config.supabase?.serviceKey || '',
       { auth: { persistSession: false } }
     )
 
