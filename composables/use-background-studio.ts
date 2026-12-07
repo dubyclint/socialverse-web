@@ -88,6 +88,15 @@ export const useBackgroundStudio = () => {
     c.drawImage(el, (w - dw) / 2, (h - dh) / 2, dw, dh)
   }
 
+  // CanvasRenderingContext2D.roundRect is missing before Safari/iOS 16.
+  const roundRect = (x: number, y: number, w: number, h: number, r: number) => {
+    if (!ctx) return
+    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return }
+    ctx.moveTo(x + r, y)
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r)
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r)
+  }
+
   const frame = () => {
     if (!running || !video || !canvas || !ctx || !small || !mask || !person) return
     if (!segmenter && mode.value !== 'clip' && mode.value !== 'screen') { schedule(); return }
@@ -107,14 +116,14 @@ export const useBackgroundStudio = () => {
         const rad = Math.round(cw * 0.05)
         ctx.save()
         ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 12
-        ctx.beginPath(); ctx.roundRect(x, y, cw, ch, rad); ctx.closePath()
+        ctx.beginPath(); roundRect(x, y, cw, ch, rad); ctx.closePath()
         ctx.fillStyle = '#000'; ctx.fill()
         ctx.shadowBlur = 0
         ctx.clip()
         ctx.drawImage(clipVideo, x, y, cw, ch)
         ctx.restore()
         ctx.lineWidth = Math.max(2, Math.round(cw * 0.012)); ctx.strokeStyle = '#fff'
-        ctx.beginPath(); ctx.roundRect(x, y, cw, ch, rad); ctx.stroke()
+        ctx.beginPath(); roundRect(x, y, cw, ch, rad); ctx.stroke()
       }
       schedule()
       return
