@@ -36,8 +36,9 @@
           <span class="text-xs text-slate-400">{{ FILTERS[s.filter] || s.filter }} · {{ s.period_start }} → {{ s.period_end }}</span>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button class="btn" @click="openDoc(s, 'pdf')">PDF / print</button>
-          <button class="btn" @click="openDoc(s, 'word')">Word</button>
+          <button class="btn" :disabled="busy" @click="download(s, 'pdf')">Download PDF</button>
+          <button class="btn" :disabled="busy" @click="download(s, 'word')">Download Word</button>
+          <button class="btn" @click="openDoc(s, 'pdf')">Print</button>
           <button class="btn" :disabled="busy" @click="createCode(s)">New verification code ({{ fees.verify_code }} PEW per 30 days)</button>
           <select v-model="durations[s.id]" class="field !w-auto !mt-0">
             <option v-for="d in DURATIONS" :key="d.ms" :value="d.ms">{{ d.label }}</option>
@@ -83,6 +84,7 @@
 </template>
 
 <script setup lang="ts">
+import { Capacitor } from '@capacitor/core'
 import { onMounted, reactive, ref, watch } from 'vue'
 
 interface Code { id: string, code: string, expires_at: string, max_uses: number, uses: number, is_active: boolean }
@@ -144,7 +146,7 @@ async function requestStatement() {
   notice.value = `Statement ${r.statement_code} is ready.`
   await load(); option.value = 'B'
   const s = statements.value.find(x => x.statement_code === r.statement_code)
-  if (s) openDoc(s, form.format as 'pdf' | 'word')
+  if (s) download(s, form.format as 'pdf' | 'word')
 }
 
 async function openDoc(s: Statement, format: 'pdf' | 'word') {
@@ -162,6 +164,21 @@ async function openDoc(s: Statement, format: 'pdf' | 'word') {
     frame.onload = () => { frame.contentWindow?.focus(); frame.contentWindow?.print(); setTimeout(() => frame.remove(), 60_000) }
     document.body.appendChild(frame)
   })
+}
+
+/** Real file download (PDF or Word). Native apps hand a short-lived link to the system browser, which saves it. */
+async function download(s: Statement, format: 'pdf' | 'word') {
+  await run(async () => {
+    const { url } = await $fetch<{ url: string }>(`/api/wallet/statements/${s.id}/download-link`, { method: 'POST', body: { format } })
+    if (Capacitor.isNativePlatform()) {
+      const pub = useRuntimeConfig().public
+      // Capacitor hands navigation to an external host to the system browser; no popup, so no tap is needed after the await.
+      window.location.assign(String(pub.apiUrl || pub.siteUrl || '').replace(/\/$/, '') + url)
+      return
+    }
+    const a = Object.assign(document.createElement('a'), { href: url, download: `viorp-statement-${s.statement_code}.${format === 'word' ? 'doc' : 'pdf'}` })
+    document.body.appendChild(a); a.click(); a.remove()
+  }, format === 'word' ? 'Word file downloading.' : 'PDF downloading.')
 }
 
 async function createCode(s: Statement) {

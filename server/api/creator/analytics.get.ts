@@ -1,12 +1,11 @@
 import { getQuery } from 'h3'
 import { requireStaff } from '~/server/utils/staff'
 import { requireUser } from '~/server/utils/auth'
-import { isMonetized } from '~/server/utils/monetization'
 import { loadCreatorRevenueConfig, revenueDb } from '~/server/utils/creator-revenue'
 import { buildCreatorInsights } from '~/server/utils/creator-insights'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 
-/** Creator Studio data (own data for monetized creators; any creator for staff): plays, ad-interacted engaged views, ledger, drop-off curve. */
+/** Creator Studio data (own data for every creator; any creator for staff): plays, ad-interacted engaged views, ledger, drop-off curve. */
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
   const q = getQuery(event)
@@ -17,7 +16,8 @@ export default defineEventHandler(async (event) => {
   if (pageId) {
     const { data: role } = await db.from('page_admins').select('role').eq('page_id', pageId).eq('user_id', user.id).maybeSingle()
     if (!role) await requireStaff(event, 'metrics')
-  } else if (!(creatorId === user.id && await isMonetized(user.id))) await requireStaff(event, 'metrics')
+  // Everyone can see their own studio; monetization only gates earnings, not analytics.
+  } else if (creatorId !== user.id) await requireStaff(event, 'metrics')
   const cfg = await loadCreatorRevenueConfig()
   const gate = cfg.engaged_seconds
   const { data: posts } = await db.from('posts').select('id, views_count, engaged_views_count, likes_count, comments_count, shares_count, content, media_urls, created_at').eq(pageId ? 'page_id' : 'user_id', pageId || creatorId).or(pageId ? `page_id.eq.${pageId}` : 'page_id.is.null').order('created_at', { ascending: false }).limit(200)
