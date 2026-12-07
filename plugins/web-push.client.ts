@@ -1,9 +1,15 @@
 // Keeps this browser's call-alert subscription attached to whoever is signed in.
-import { defineNuxtPlugin } from '#app'
+import { defineNuxtPlugin, useRouter } from '#app'
 import { watch } from 'vue'
 import { useSupabaseUser } from '#imports'
 
 export default defineNuxtPlugin(() => {
+  if (!('serviceWorker' in navigator)) return
+  const router = useRouter()
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    const url = event.data?.type === 'viorp:navigate' ? event.data.url : null
+    if (typeof url === 'string' && url.startsWith('/') && !url.startsWith('//')) void router.push(url)
+  })
   const push = useWebPush()
   if (!push.supported) return
   const user = useSupabaseUser()

@@ -409,11 +409,14 @@ self.addEventListener('notificationclick', (event) => {
   const target = new URL((event.notification.data && event.notification.data.url) || '/', self.location.origin).href;
   event.waitUntil((async () => {
     const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
-    // Reuse an open Viorp tab; reconnecting the socket replays a still-ringing call.
+    // Reuse an open Viorp tab and route in-app (no reload, so drafts survive).
     for (const client of windows) {
       if (new URL(client.url).origin === self.location.origin && 'focus' in client) {
         await client.focus();
-        if ('navigate' in client) await client.navigate(target).catch(() => undefined);
+        if (client.url !== target) {
+          const url = new URL(target);
+          client.postMessage({ type: 'viorp:navigate', url: url.pathname + url.search });
+        }
         return;
       }
     }
