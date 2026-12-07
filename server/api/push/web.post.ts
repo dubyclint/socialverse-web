@@ -1,5 +1,6 @@
 import { requireAuth } from '~/server/gateway/auth/auth-bouncer'
 import { getServiceClient } from '~/server/utils/supabase-admin'
+import { isPushEndpoint } from '~/server/utils/web-push'
 
 type Body = { endpoint?: string, keys?: { p256dh?: string, auth?: string }, remove?: boolean } | null
 
@@ -8,9 +9,7 @@ export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)
   const body = await readBody<Body>(event).catch(() => null)
   const endpoint = typeof body?.endpoint === 'string' ? body.endpoint.trim() : ''
-  let host = ''
-  try { host = new URL(endpoint).protocol === 'https:' ? new URL(endpoint).host : '' } catch { /* invalid */ }
-  if (!host || endpoint.length > 2048) throw createError({ statusCode: 400, statusMessage: 'Invalid subscription' })
+  if (!isPushEndpoint(endpoint) || endpoint.length > 2048) throw createError({ statusCode: 400, statusMessage: 'Invalid subscription' })
   const admin = getServiceClient()
   if (body?.remove) {
     await admin.from('web_push_subscriptions').delete().eq('endpoint', endpoint).eq('user_id', user.id)
