@@ -192,12 +192,15 @@ export const useChatStore = defineStore('chat', {
         chatId,
         msgs.map(m => (m.id === messageId ? { ...m, ...patch } : m))
       )
+      // Keep the on-disk copy in step (edits, deletes for everyone, removed attachments).
+      this.cacheChatState()
     },
 
     removeMessage(chatId: string, messageId: string) {
       const msgs = this.messages.get(chatId)
       if (!msgs) return
       this.messages.set(chatId, msgs.filter(m => m.id !== messageId))
+      this.cacheChatState()
     },
 
     reset() {
