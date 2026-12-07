@@ -153,9 +153,10 @@ export const buildStatementRows = async (userId: string, filter: StatementFilter
   const [live, archived, beforeLive, beforeArchived, kyc] = await Promise.all([
     readAll('wallet_ledger'), readAll('wallet_ledger_archive'), sumBefore('wallet_ledger'), sumBefore('wallet_ledger_archive'), kycFees()
   ])
-  for (const k of kyc) if (k.created_at < from) beforeLive.set(k.id, Number(k.amount))
+  const fromMs = Date.parse(from)
+  for (const k of kyc) if (Date.parse(k.created_at) < fromMs) beforeLive.set(k.id, Number(k.amount))
   const all = new Map<string, LedgerRow>()
-  for (const r of [...live, ...archived, ...kyc.filter(k => k.created_at >= from)]) all.set(r.id, r)
+  for (const r of [...live, ...archived, ...kyc.filter(k => Date.parse(k.created_at) >= fromMs)]) all.set(r.id, r)
   const rows = [...all.values()].sort((a, b) => a.created_at.localeCompare(b.created_at))
   const round = (n: number) => Math.round(n * 1e8) / 1e8
   // Balances cover every transaction, even when the listed lines are filtered, so opening + all activity = closing.
