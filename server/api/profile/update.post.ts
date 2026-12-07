@@ -4,7 +4,7 @@ import { parseDob } from '~/shared/dob'
 import type { Database } from '~/types/database.types'
 import { requireUser } from '~/server/utils/auth'
 import { loadOwnProfile } from '~/server/utils/own-profile'
-import { changeUsername, normaliseUsername, verifyPassword } from '~/server/utils/username-change'
+import { normaliseUsername, requestUsernameChange, type UsernameRequest, verifyPassword } from '~/server/utils/username-change'
 import { MARITAL_STATUSES, sanitiseFieldVisibility } from '~/shared/profile-fields'
 
 type UserUpdate = Database['public']['Tables']['user']['Update']
@@ -62,12 +62,13 @@ export default defineEventHandler(async (event) => {
   const body = (await readBody<UpdateBody>(event)) ?? {}
   const supabase = await serverSupabaseClient<Database>(event)
 
+  let usernameRequest: UsernameRequest | null = null
   if (body.username !== undefined && body.username !== null) {
     const next = normaliseUsername(body.username)
     const current = await loadOwnProfile(user.id)
     if (current && next !== current.username) {
       await verifyPassword(user.email, body.current_password)
-      await changeUsername(user.id, next)
+      usernameRequest = await requestUsernameChange(user.id, current.username, next)
     }
   }
 
@@ -152,5 +153,5 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  return { success: true, profile: await loadOwnProfile(user.id) }
+  return { success: true, profile: await loadOwnProfile(user.id), username_request: usernameRequest }
 })

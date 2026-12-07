@@ -76,7 +76,7 @@ export const useFileUpload = () => {
       error.value = null
 
       // ✅ Validate file on client side
-      const maxSize = 100 * 1024 * 1024 // 100MB
+      const maxSize = 200 * 1024 * 1024 // 200MB
       if (file.size > maxSize) {
         error.value = `File size exceeds ${maxSize / 1024 / 1024}MB limit`
         return null

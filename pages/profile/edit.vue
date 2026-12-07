@@ -103,7 +103,10 @@
               />
             </div>
             <p class="text-slate-500 text-xs mt-1">
-              Up to 6 changes a month. Your previous username stays reserved for you for 90 days.
+              One change every 6 months, approved by Viorp staff. Your previous username stays reserved for you for 90 days.
+            </p>
+            <p v-if="pendingUsername" class="text-amber-400 text-xs mt-1">
+              Waiting for admin approval: @{{ pendingUsername }}
             </p>
             <div v-if="usernameChanged" class="mt-3">
               <label class="block text-sm font-medium text-slate-300 mb-2">Current password</label>
@@ -411,7 +414,7 @@
             <Icon name="mdi:check-circle" class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" />
             <div>
               <h3 class="text-green-400 font-semibold">Profile Updated</h3>
-              <p class="text-green-300 text-sm mt-1">Your profile has been saved successfully</p>
+              <p class="text-green-300 text-sm mt-1">{{ successText }}</p>
             </div>
           </div>
         </div>
@@ -522,6 +525,13 @@ const originalFormData = ref(cloneForm(formData.value))
 const fieldErrors = ref<Record<string, string>>({})
 const formError = ref<string | null>(null)
 const formSuccess = ref(false)
+const successText = ref('Your profile has been saved successfully')
+const pendingUsername = ref<string | null>(null)
+const loadPendingUsername = async () => {
+  try {
+    pendingUsername.value = (await $fetch<{ request: { new_username: string } | null }>('/api/profile/username-request')).request?.new_username ?? null
+  } catch { pendingUsername.value = null }
+}
 const isSubmitting = ref(false)
 
 const avatarPreview = ref<string | null>(null)
@@ -711,16 +721,24 @@ const handleSubmit = async () => {
 
     // 2. Update profile (the phone number is saved by its own Update button)
     const { phone: _phone, phone_country: _country, ...fields } = formData.value
+    const requestedUsername = usernameChanged.value ? formData.value.username.trim().replace(/^@/, '').toLowerCase() : null
     await profileStore.updateProfile({
       ...fields,
       avatar_url,
       current_password: usernameChanged.value ? currentPassword.value : undefined
     })
     currentPassword.value = ''
-    
+    if (requestedUsername) {
+      pendingUsername.value = requestedUsername
+      formData.value.username = profile.value?.username || originalFormData.value.username
+      successText.value = `Saved. Your new username @${requestedUsername} is waiting for admin approval.`
+    } else {
+      successText.value = 'Your profile has been saved successfully'
+    }
+
     originalFormData.value = cloneForm(formData.value)
     formSuccess.value = true
-    setTimeout(() => router.push('/profile'), 1000)
+    setTimeout(() => router.push('/profile'), requestedUsername ? 3000 : 1000)
   } catch (err: unknown) {
     submitError.value = errorMessage(err, 'Update failed')
   } finally {
@@ -730,6 +748,7 @@ const handleSubmit = async () => {
 
 onMounted(() => {
   loadProfile()
+  void loadPendingUsername()
   loadPhoneStatus().catch(() => { phoneStatus.value = null })
 })
 onBeforeUnmount(stopVerifyPoll)

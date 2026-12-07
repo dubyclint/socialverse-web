@@ -64,6 +64,7 @@ const GROUPS: { title: string, tiles: Tile[] }[] = [
     { to: '/admin/veep', icon: 'play', title: 'Veep views', desc: 'View-tier seconds and monetization target', perm: null },
     { to: '/admin/creator-revenue', icon: 'trending-up', title: 'Creator revenue', desc: 'Creator share %, eCPM, DAU gate, render rate', perm: null },
   { to: '/admin/creator-payouts', icon: 'wallet', title: 'Creator payouts', desc: 'Review, adjust and release creator earnings', perm: null },
+    { to: '/admin/username-requests', icon: 'users', title: 'Username changes', desc: 'Approve or reject username change requests', perm: 'security' },
     { to: '/admin/kyc', icon: 'shield', title: 'KYC identity', desc: 'Review KYC, fee and sentence, assign or revoke', perm: 'verification' },
     { to: '/admin/compliance', icon: 'alert-triangle', title: 'Compliance', desc: 'Bans, timed bans, feature restrictions, reports', perm: 'compliance', queue: 'openReports' },
     { to: '/admin/staff', icon: 'shield', title: 'Staff & sellers', desc: 'Grant/revoke P2P sellers, support, P2P admin and dispute-decider roles', perm: 'admin' },

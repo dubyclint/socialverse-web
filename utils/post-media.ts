@@ -1,8 +1,8 @@
 // Shared post-media rules so the composer, the edit modal and the upload
 // endpoint all enforce the same limits.
 
-export const POST_VIDEO_MAX_BYTES = 10 * 1024 * 1024
-export const POST_IMAGE_MAX_BYTES = 10 * 1024 * 1024
+export const POST_VIDEO_MAX_BYTES = 200 * 1024 * 1024
+export const POST_IMAGE_MAX_BYTES = 200 * 1024 * 1024
 export const POST_MEDIA_MAX_ITEMS = 4
 
 export const POST_VIDEO_MIME_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'] as const
