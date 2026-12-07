@@ -4,6 +4,8 @@ type Db = ReturnType<typeof getServiceClient>
 interface PostRow { id: string, content: string | null, media_urls: string[] | null, created_at: string, views_count?: number | null, engaged_views_count?: number | null, likes_count?: number | null, comments_count?: number | null, shares_count?: number | null }
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 1000) / 10 : 0)
 
+const MIN_DEMOGRAPHIC_VIEWERS = 5
+
 export const AGE_BUCKETS = [
   { key: '13-25', min: 13, max: 25 }, { key: '26-40', min: 26, max: 40 }, { key: '41-60', min: 41, max: 60 },
   { key: '61-64', min: 61, max: 64 }, { key: '65+', min: 65, max: 200 }
@@ -88,6 +90,8 @@ export const buildCreatorInsights = async (db: Db, ownerId: string | null, posts
     countries.set(c, (countries.get(c) ?? 0) + 1)
   }
   const toPct = (m: Map<string, number>) => { const t = [...m.values()].reduce((a, b) => a + b, 0); return [...m.entries()].map(([key, count]) => ({ key, count, pct: pct(count, t) })).sort((a, b) => b.count - a.count) }
+  // Too few viewers would let a creator infer one person's hidden gender, age or country.
+  if (personRows.length < MIN_DEMOGRAPHIC_VIEWERS || total < MIN_DEMOGRAPHIC_VIEWERS) { gender.clear(); age.clear(); countries.clear() }
   const demographics = { gender: toPct(gender), age: toPct(age).sort((a, b) => AGE_BUCKETS.findIndex(x => x.key === a.key) - AGE_BUCKETS.findIndex(x => x.key === b.key)), countries: toPct(countries).slice(0, 15) }
 
   // Tips
