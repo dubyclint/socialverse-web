@@ -1,6 +1,7 @@
 import PDFDocument from 'pdfkit'
 import sharp from 'sharp'
 import { mediaCdnBase, supabaseStorageBase } from '~/server/utils/media-cdn'
+import { removePaperBackground } from '~/server/utils/transparent-image'
 import { BUNDLED_LOGO, FILTER_LABEL, usdFmt, type StatementDoc } from '~/server/utils/statement-document'
 
 const A4 = { w: 595.28, h: 841.89, m: 40 }
@@ -13,7 +14,7 @@ const COLS = [
 ] as const
 
 /** Any image URL (or data URI) as PNG bytes; null when missing or unreadable, so the PDF still renders. */
-async function png(src: string | null | undefined, origin: string): Promise<Buffer | null> {
+async function png(src: string | null | undefined, origin: string, clearPaper = false): Promise<Buffer | null> {
   if (!src) return null
   try {
     let input: Buffer
@@ -28,7 +29,10 @@ async function png(src: string | null | undefined, origin: string): Promise<Buff
       if (!res.ok) return null
       input = Buffer.from(await res.arrayBuffer())
     }
-    return await sharp(input, { density: 300 }).png().toBuffer()
+    // Stamps/signatures photographed on paper (opaque JPG): make the paper transparent, as the HTML's multiply blend does.
+    const out = clearPaper && (await sharp(input).stats()).isOpaque ? await removePaperBackground(input) : await sharp(input, { density: 300 }).png().toBuffer()
+    // 700px is sharp at the 170pt page seal and keeps the PDF small.
+    return await sharp(out).resize({ width: 700, height: 700, fit: 'inside', withoutEnlargement: true }).png({ compressionLevel: 9 }).toBuffer()
   } catch { return null }
 }
 
@@ -42,7 +46,7 @@ export async function renderStatementPdf({ st, s, rate }: StatementDoc): Promise
   const origin = useRuntimeConfig().public.siteUrl || 'https://viorp.com'
   const logoSrc = !s.logo_url || /^\/(logo\.svg|viorp-logo\.png)$/.test(s.logo_url) ? BUNDLED_LOGO : s.logo_url
   const [logo, stamp, sig] = await Promise.all([
-    png(logoSrc, origin), png(st.issued_by?.stamp_url || s.stamp_url, origin), png(st.issued_by?.signature_url || s.signature_url, origin)
+    png(logoSrc, origin), png(st.issued_by?.stamp_url || s.stamp_url, origin, true), png(st.issued_by?.signature_url || s.signature_url, origin, true)
   ])
   const usd = (n: unknown) => usdFmt(Number(n ?? 0) * rate)
   const contacts = [s.hq_address, s.hq_phone && `Tel: ${s.hq_phone}`, s.hq_email, s.hq_contact].filter(Boolean) as string[]
@@ -56,14 +60,17 @@ export async function renderStatementPdf({ st, s, rate }: StatementDoc): Promise
     doc.registerFont('Body', Buffer.from(regular as Uint8Array)); doc.registerFont('Body-Bold', Buffer.from(bold as Uint8Array))
     F.r = 'Body'; F.b = 'Body-Bold'
   }
+  // Embed each image once; pdfkit only de-duplicates path strings, so a Buffer drawn on every page would be stored per page.
+  const embed = (b: Buffer | null) => (b ? (doc as unknown as { openImage: (src: Buffer) => Buffer }).openImage(b) : null)
+  const [logoImg, stampImg, sigImg] = [embed(logo), embed(stamp), embed(sig)]
   const chunks: Buffer[] = []
   doc.on('data', (c: Buffer) => chunks.push(c))
   const done = new Promise<Buffer>(resolve => doc.on('end', () => resolve(Buffer.concat(chunks))))
 
   // Signed stamp: signature centred inside the stamp.
   const seal = (cx: number, cy: number, size: number) => {
-    if (stamp) doc.image(stamp, cx - size / 2, cy - size / 2, { fit: [size, size], align: 'center', valign: 'center' })
-    if (sig) doc.image(sig, cx - size * 0.35, cy - size * 0.2, { fit: [size * 0.7, size * 0.4], align: 'center', valign: 'center' })
+    if (stampImg) doc.image(stampImg, cx - size / 2, cy - size / 2, { fit: [size, size], align: 'center', valign: 'center' })
+    if (sigImg) doc.image(sigImg, cx - size * 0.35, cy - size * 0.2, { fit: [size * 0.7, size * 0.4], align: 'center', valign: 'center' })
   }
   const pageSeal = () => {
     if (!stamp && !sig) return
@@ -79,7 +86,7 @@ export async function renderStatementPdf({ st, s, rate }: StatementDoc): Promise
 
   // Header: logo and Viorp details.
   let y = A4.m
-  if (logo) doc.image(logo, left, y, { height: 48 })
+  if (logoImg) doc.image(logoImg, left, y, { height: 48 })
   doc.font(F.b).fontSize(11).fillColor('#0f172a')
   text(s.company_name || 'Viorp', left + 200, y, { width: right - left - 200, align: 'right' })
   doc.font(F.r).fontSize(9).fillColor('#334155')

@@ -6,6 +6,50 @@ import { STORAGE_CONFIG } from '~/server/utils/storage'
 const PUBLIC_PATH = /\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/
 
 /**
+ * Paper photo (opaque JPG/PNG) → PNG with the paper made transparent. Adapts to the paper's
+ * own brightness, so grey phone photos clear as well as white scans: clears a dark surround
+ * touching the edges, takes the dominant light level as paper, fades pixels near it to transparent and, on grey
+ * paper, stretches the ink so it stays dark on a white page.
+ */
+export const removePaperBackground = async (input: Buffer): Promise<Buffer> => {
+  const { data, info } = await sharp(input).rotate().ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  const { width: w, height: h } = info
+  const n = w * h
+  const lum = new Uint8Array(n)
+  for (let i = 0, j = 0; j < n; i += 4, j++) lum[j] = Math.round(0.299 * data[i]! + 0.587 * data[i + 1]! + 0.114 * data[i + 2]!)
+  // Dark scanner/photo surround touching the edges (e.g. black corners around a stamp card).
+  const surround = new Uint8Array(n)
+  const isDark = (j: number) => { const i = j * 4; return lum[j]! < 60 && Math.max(data[i]!, data[i + 1]!, data[i + 2]!) - Math.min(data[i]!, data[i + 1]!, data[i + 2]!) < 30 }
+  const stack: number[] = []
+  for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x)
+  for (let y = 0; y < h; y++) stack.push(y * w, y * w + w - 1)
+  while (stack.length) {
+    const j = stack.pop()!
+    if (surround[j] || !isDark(j)) continue
+    surround[j] = 1
+    const x = j % w
+    if (x > 0) stack.push(j - 1)
+    if (x < w - 1) stack.push(j + 1)
+    if (j >= w) stack.push(j - w)
+    if (j < n - w) stack.push(j + w)
+  }
+  const sorted = Uint8Array.from(lum.filter((_, j) => !surround[j])).sort()
+  if (!sorted.length) return sharp(input).png().toBuffer()
+  const paper = sorted[Math.floor(sorted.length * 0.85)]!
+  const ink = sorted[Math.floor(sorted.length * 0.02)]!
+  const range = Math.max(paper - ink, 1)
+  const margin = Math.max(8, range * 0.12)
+  const ramp = Math.max(20, range * 0.35)
+  const stretch = paper < 230
+  for (let i = 0, j = 0; j < n; i += 4, j++) {
+    data[i + 3] = surround[j] ? 0 : Math.round(255 * Math.min(1, Math.max(0, (paper - margin - lum[j]!) / ramp)))
+    if (stretch) for (let c = 0; c < 3; c++) data[i + c] = Math.min(255, Math.max(0, Math.round((data[i + c]! - ink) * 255 / range)))
+  }
+  const png = await sharp(data, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer()
+  return sharp(png).trim().png().toBuffer().catch(() => png)
+}
+
+/**
  * Signatures and stamps are often photographed on paper (JPG), so the white page shows
  * as a box on the statement. Re-encode them as PNG with near-white pixels made transparent
  * (soft edge between 205 and 240 brightness) and store the copy next to the original.
@@ -23,13 +67,7 @@ export const toTransparentPng = async (url: string): Promise<string> => {
     if (!res.ok) return url
     const input = Buffer.from(await res.arrayBuffer())
     if (!(await sharp(input).stats()).isOpaque) return url
-    const { data, info } = await sharp(input).rotate().ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-    for (let i = 0; i < data.length; i += 4) {
-      const light = Math.min(data[i]!, data[i + 1]!, data[i + 2]!)
-      if (light >= 240) data[i + 3] = 0
-      else if (light > 205) data[i + 3] = Math.round(255 * (240 - light) / 35)
-    }
-    const png = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer()
+    const png = await removePaperBackground(input)
     // Content-addressed under a dedicated prefix, so it can never overwrite another object.
     const target = `statement-branding/${createHash('sha256').update(png).digest('hex')}.png`
     const storage = getServiceClient().storage.from(STORAGE_CONFIG.buckets.uploads.name)
