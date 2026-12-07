@@ -1,6 +1,7 @@
 import { createError, readBody } from 'h3'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { requireWalletAdmin } from '~/server/utils/wallet'
+import { toTransparentPng } from '~/server/utils/transparent-image'
 import { DEFAULT_STATEMENT_SETTINGS, getStatementSettings, type StatementSettings } from '~/server/utils/wallet-statements'
 
 /** Control dashboard: statement/verification fees and the branding printed on statements. */
@@ -20,6 +21,9 @@ export default defineEventHandler(async (event) => {
     } else {
       (next[k] as string) = String(v).slice(0, 500)
     }
+  }
+  for (const k of ['signature_url', 'stamp_url'] as const) {
+    if (next[k] && /^https:\/\//.test(next[k])) next[k] = await toTransparentPng(next[k])
   }
   const { error } = await getServiceClient().from('platform_configurations')
     .upsert({ config_key: 'statement_settings', config_values: next } as never, { onConflict: 'config_key' })

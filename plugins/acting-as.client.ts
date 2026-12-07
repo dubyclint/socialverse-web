@@ -33,8 +33,12 @@ export default defineNuxtPlugin(() => {
     ? String(useRuntimeConfig().public.apiUrl || useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
     : ''
   const toApi = (url: string) => (apiBase && url.startsWith('/api/') ? apiBase + url : url)
-  const withBearer = async (headers: Headers) => {
-    if (headers.has('authorization')) return
+  // Bearer headers this plugin added. A retry after a 401 reuses the same options, so
+  // the stale token must be replaced with the refreshed one instead of being kept.
+  const injected = new WeakSet<object>()
+  const withBearer = async (headers: Headers, owner?: object) => {
+    if (headers.has('authorization') && !(owner && injected.has(owner))) return
+    if (owner) injected.add(owner)
     const { data } = await supabase.auth.getSession()
     if (data.session?.access_token) headers.set('authorization', `Bearer ${data.session.access_token}`)
   }
@@ -59,7 +63,7 @@ export default defineNuxtPlugin(() => {
       if (apiBase && typeof request === 'string' && request.startsWith('/api/')) {
         options.baseURL = apiBase
         const headers = new Headers(options.headers as HeadersInit | undefined)
-        await withBearer(headers)
+        await withBearer(headers, options)
         options.headers = headers
       }
     },
@@ -67,6 +71,16 @@ export default defineNuxtPlugin(() => {
       if (response.status === 401 && useSupabaseUser().value) await refreshOnce()
     }
   }) as typeof globalThis.$fetch
+
+  // A revoked/expired refresh token signs the client out; send the user to sign in
+  // instead of leaving a signed-in shell whose every request fails with 401.
+  const router = useRouter()
+  supabase.auth.onAuthStateChange((event) => {
+    if (event !== 'SIGNED_OUT') return
+    const route = router.currentRoute.value
+    if (['/', '/signin', '/signup'].includes(route.path) || route.path.startsWith('/auth/')) return
+    router.replace(`/signin?redirect=${encodeURIComponent(route.fullPath)}`).catch(() => undefined)
+  })
 
   const supabaseUser = useSupabaseUser()
   const context = useContextStore()
