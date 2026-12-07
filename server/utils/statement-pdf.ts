@@ -48,6 +48,14 @@ export async function renderStatementPdf({ st, s, rate }: StatementDoc): Promise
   const contacts = [s.hq_address, s.hq_phone && `Tel: ${s.hq_phone}`, s.hq_email, s.hq_contact].filter(Boolean) as string[]
 
   const doc = new PDFDocument({ size: 'A4', margin: A4.m, bufferPages: false, info: { Title: `Viorp statement ${st.statement_code}`, Author: s.company_name || 'Viorp' } })
+  // Unicode font (DejaVu Sans) so names with accents and non-Latin letters print correctly; Helvetica only as fallback.
+  const F = { r: 'Helvetica', b: 'Helvetica-Bold' }
+  const fonts = useStorage('assets:server')
+  const [regular, bold] = await Promise.all([fonts.getItemRaw('fonts/DejaVuSans.ttf'), fonts.getItemRaw('fonts/DejaVuSans-Bold.ttf')]).catch(() => [null, null])
+  if (regular && bold) {
+    doc.registerFont('Body', Buffer.from(regular as Uint8Array)); doc.registerFont('Body-Bold', Buffer.from(bold as Uint8Array))
+    F.r = 'Body'; F.b = 'Body-Bold'
+  }
   const chunks: Buffer[] = []
   doc.on('data', (c: Buffer) => chunks.push(c))
   const done = new Promise<Buffer>(resolve => doc.on('end', () => resolve(Buffer.concat(chunks))))
@@ -72,14 +80,14 @@ export async function renderStatementPdf({ st, s, rate }: StatementDoc): Promise
   // Header: logo and Viorp details.
   let y = A4.m
   if (logo) doc.image(logo, left, y, { height: 48 })
-  doc.font('Helvetica-Bold').fontSize(11).fillColor('#0f172a')
+  doc.font(F.b).fontSize(11).fillColor('#0f172a')
   text(s.company_name || 'Viorp', left + 200, y, { width: right - left - 200, align: 'right' })
-  doc.font('Helvetica').fontSize(9).fillColor('#334155')
+  doc.font(F.r).fontSize(9).fillColor('#334155')
   for (const line of [...contacts, ...(s.branches ?? [])]) text(line, left + 200, doc.y, { width: right - left - 200, align: 'right' })
   y = Math.max(doc.y, A4.m + 52) + 8
   doc.moveTo(left, y).lineTo(right, y).lineWidth(1.5).strokeColor('#7c3aed').stroke()
   y += 10
-  doc.font('Helvetica-Bold').fontSize(16).fillColor('#0f172a')
+  doc.font(F.b).fontSize(16).fillColor('#0f172a')
   text('Account statement', left, y)
   y = doc.y + 6
 
@@ -93,9 +101,9 @@ export async function renderStatementPdf({ st, s, rate }: StatementDoc): Promise
   let metaBottom = y
   meta.forEach(([label, lines], i) => {
     const x = left + i * colW
-    doc.font('Helvetica-Bold').fontSize(9).fillColor('#0f172a')
+    doc.font(F.b).fontSize(9).fillColor('#0f172a')
     text(label, x, y, { width: colW - 10 })
-    doc.font('Helvetica').fontSize(9).fillColor('#334155')
+    doc.font(F.r).fontSize(9).fillColor('#334155')
     for (const l of lines) text(l, x, doc.y, { width: colW - 10 })
     metaBottom = Math.max(metaBottom, doc.y)
   })
@@ -104,13 +112,13 @@ export async function renderStatementPdf({ st, s, rate }: StatementDoc): Promise
   // Transaction table, continuing across pages with the header repeated.
   const header = () => {
     doc.rect(left, y, right - left, 18).fill('#ede9fe')
-    doc.font('Helvetica-Bold').fontSize(8.5).fillColor('#0f172a')
+    doc.font(F.b).fontSize(8.5).fillColor('#0f172a')
     let x = left
     for (const c of COLS) { text(c.label, x + 4, y + 5, { width: c.w - 8, align: 'right' in c ? 'right' : 'left' }); x += c.w }
     y += 20
   }
   header()
-  doc.font('Helvetica').fontSize(8.5)
+  doc.font(F.r).fontSize(8.5)
   const rows = st.rows.length
     ? st.rows.map(r => ({
         date: new Date(r.date).toISOString().slice(0, 16).replace('T', ' '),
@@ -121,9 +129,9 @@ export async function renderStatementPdf({ st, s, rate }: StatementDoc): Promise
       }))
     : [{ date: '', desc: 'No transactions in this period.', ref: '', credit: '', debit: '' }]
   for (const r of rows) {
-    doc.font('Helvetica').fontSize(8.5)
+    doc.font(F.r).fontSize(8.5)
     const h = Math.max(...COLS.map(c => doc.heightOfString(r[c.key] || ' ', { width: c.w - 8 }))) + 8
-    if (y + h > bottom) { doc.addPage(); y = A4.m; header(); doc.font('Helvetica').fontSize(8.5) }
+    if (y + h > bottom) { doc.addPage(); y = A4.m; header(); doc.font(F.r).fontSize(8.5) }
     let x = left
     doc.fillColor('#0f172a')
     for (const c of COLS) { text(r[c.key], x + 4, y + 4, { width: c.w - 8, align: 'right' in c ? 'right' : 'left' }); x += c.w }
@@ -139,7 +147,7 @@ export async function renderStatementPdf({ st, s, rate }: StatementDoc): Promise
   y += 10
   const tx = right - 220
   for (const [label, val, bold] of totals) {
-    doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(9.5).fillColor('#0f172a')
+    doc.font(bold ? F.b : F.r).fontSize(9.5).fillColor('#0f172a')
     text(label, tx, y, { width: 120 })
     text(val, tx + 120, y, { width: 100, align: 'right' })
     y += 16
@@ -154,11 +162,11 @@ export async function renderStatementPdf({ st, s, rate }: StatementDoc): Promise
   if (stamp || sig) seal(left + 65, y + 65, 130)
   doc.fillColor('#0f172a')
   closeLines.forEach((l, i) => {
-    doc.font(i === 0 ? 'Helvetica-Bold' : 'Helvetica').fontSize(9.5)
+    doc.font(i === 0 ? F.b : F.r).fontSize(9.5)
     text(l, left + 150, i === 0 ? y + 20 : doc.y, { width: right - left - 150 })
   })
   y += closeH
-  doc.font('Helvetica').fontSize(8).fillColor('#64748b')
+  doc.font(F.r).fontSize(8).fillColor('#64748b')
   text(`Statement ID ${st.statement_code} · Verify at ${origin}/wallet?tab=statement`, left, y, { width: right - left, align: 'center' })
 
   doc.end()
