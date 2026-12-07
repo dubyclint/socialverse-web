@@ -4,12 +4,14 @@ import { getServiceClient } from '~/server/utils/supabase-admin'
 import { STORAGE_CONFIG } from '~/server/utils/storage'
 
 const PUBLIC_PATH = /\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/
+/** Same objects through the site's edge-cached proxy (`server/routes/media`). */
+const MEDIA_PATH = /^\/media\/([^/]+)\/(.+)$/
 
 /**
  * Paper photo (opaque JPG/PNG) → PNG with the paper made transparent. Adapts to the paper's
  * own brightness, so grey phone photos clear as well as white scans: clears a dark surround
- * touching the edges, takes the dominant light level as paper, fades pixels near it to transparent and, on grey
- * paper, stretches the ink so it stays dark on a white page.
+ * touching the edges, takes the dominant light level as paper, fades pixels near it to
+ * transparent and, on grey paper, stretches the ink so it stays dark on a white page.
  */
 export const removePaperBackground = async (input: Buffer): Promise<Buffer> => {
   const { data, info } = await sharp(input).rotate().ensureAlpha().raw().toBuffer({ resolveWithObject: true })
@@ -50,20 +52,24 @@ export const removePaperBackground = async (input: Buffer): Promise<Buffer> => {
 }
 
 /**
- * Signatures and stamps are often photographed on paper (JPG), so the white page shows
- * as a box on the statement. Re-encode them as PNG with near-white pixels made transparent
- * (soft edge between 205 and 240 brightness) and store the copy next to the original.
+ * Signatures and stamps are often photographed on paper (JPG), so the page shows as a box on
+ * the statement. Re-encode them with `removePaperBackground` and store the copy next to the original.
  * Returns the original URL when the image already has transparency or cannot be processed.
  */
 export const toTransparentPng = async (url: string): Promise<string> => {
-  const supabaseUrl = String(useRuntimeConfig().public.supabase?.url || process.env.NUXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '')
+  const config = useRuntimeConfig()
+  const supabaseUrl = String(config.public.supabase?.url || process.env.NUXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '')
   let parsed: URL
-  try { parsed = new URL(url) } catch { return url }
-  const match = PUBLIC_PATH.exec(parsed.pathname)
+  let siteOrigin = ''
+  try { parsed = new URL(url); siteOrigin = new URL(String(config.public.siteUrl || 'https://viorp.com')).origin } catch { return url }
+  if (!supabaseUrl) return url
+  const supabaseOrigin = new URL(supabaseUrl).origin
+  const match = parsed.origin === supabaseOrigin ? PUBLIC_PATH.exec(parsed.pathname) : parsed.origin === siteOrigin ? MEDIA_PATH.exec(parsed.pathname) : null
   // Only our own Supabase Storage uploads bucket: no arbitrary server-side fetches or writes.
-  if (!match || !supabaseUrl || parsed.origin !== new URL(supabaseUrl).origin || match[1] !== STORAGE_CONFIG.buckets.uploads.name) return url
+  if (!match || match[1] !== STORAGE_CONFIG.buckets.uploads.name) return url
   try {
-    const res = await fetch(parsed, { redirect: 'error', signal: AbortSignal.timeout(15_000) })
+    const source = new URL(`/storage/v1/object/public/${match[1]}/${match[2]}`, supabaseOrigin)
+    const res = await fetch(source, { redirect: 'error', signal: AbortSignal.timeout(15_000) })
     if (!res.ok) return url
     const input = Buffer.from(await res.arrayBuffer())
     if (!(await sharp(input).stats()).isOpaque) return url
