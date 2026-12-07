@@ -1,6 +1,6 @@
-import { serverSupabaseServiceRole } from '#supabase/server'
 import { requireAdmin } from '~/server/gateway/auth/auth-utils'
-import type { Database } from '~/types/database.types'
+import { getServiceClient } from '~/server/utils/supabase-admin'
+import { verifyCloudflareStream } from '~/server/utils/streaming/cloudflare'
 import type { StreamingConfig } from '~/server/api/stream/[id]/transport.get'
 
 export default defineEventHandler(async (event): Promise<{ success: boolean }> => {
@@ -19,6 +19,11 @@ export default defineEventHandler(async (event): Promise<{ success: boolean }> =
     })
   }
 
+  if (provider === 'cloudflare') {
+    const check = await verifyCloudflareStream()
+    if (!check.ok) throw createError({ statusCode: 400, statusMessage: check.message })
+  }
+
   const values: StreamingConfig = {
     provider,
     whip_ingest_url: ingest,
@@ -26,13 +31,12 @@ export default defineEventHandler(async (event): Promise<{ success: boolean }> =
     bearer_token: (body.bearer_token ?? '').trim()
   }
 
-  const supabase = serverSupabaseServiceRole<Database>(event)
-
-  const { error } = await supabase
+  // getServiceClient reads the key at runtime; the module's service role is baked in at build time.
+  const { error } = await getServiceClient()
     .from('platform_configurations')
     .upsert({
       config_key: 'streaming',
-      config_values: values,
+      config_values: values as never,
       updated_at: new Date().toISOString()
     }, { onConflict: 'config_key' })
 

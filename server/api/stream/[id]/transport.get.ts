@@ -1,7 +1,8 @@
-import { serverSupabaseClient, serverSupabaseServiceRole } from '#supabase/server'
+import { serverSupabaseClient } from '#supabase/server'
 import { requireAuth } from '~/server/gateway/auth/auth-bouncer'
 import { loadConfig } from '~/server/utils/platform-config'
-import { createCloudflareLiveInput } from '~/server/utils/streaming/cloudflare'
+import { cloudflareErrorMessage, cloudflareStreamCredentials, createCloudflareLiveInput } from '~/server/utils/streaming/cloudflare'
+import { getServiceClient } from '~/server/utils/supabase-admin'
 import type { Database } from '~/types/database.types'
 import { signLiveToken } from '~/server/utils/stream-hub'
 
@@ -51,44 +52,45 @@ export default defineEventHandler(async (event): Promise<{ success: boolean, dat
 
   if (error || !stream) throw createError({ statusCode: 404, statusMessage: 'Stream not found' })
 
-  const config = await loadConfig(supabase, 'streaming', DEFAULT_STREAMING)
+  // Service client: the transport must not depend on what RLS lets this viewer read.
+  const config = await loadConfig(getServiceClient(), 'streaming', DEFAULT_STREAMING)
   const isBroadcaster = stream.creator_id === user.id
   const wsToken = signLiveToken(stream.id, user.id, isBroadcaster ? 'broadcaster' : 'viewer')
 
   if (config.provider === 'cloudflare') {
-    const { cloudflareAccountId, cloudflareStreamToken } = useRuntimeConfig(event)
-
-    if (!cloudflareAccountId || !cloudflareStreamToken) {
-      // No credentials means no edge fan-out; mesh keeps small rooms working.
-      return { success: true, data: { mode: 'mesh', wsToken } }
+    const mesh = (reason: string) => {
+      console.error(`[stream/transport] Cloudflare unavailable for ${stream.id}, using mesh: ${reason}`)
+      return { success: true, data: { mode: 'mesh' as const, wsToken } }
     }
 
     let ingestUrl = stream.ingest_url
     let playbackUrl = stream.playback_url
 
     if (!playbackUrl) {
+      // Viewers follow whatever the broadcaster negotiated; until then mesh.
       if (!isBroadcaster) return { success: true, data: { mode: 'mesh', wsToken } }
 
-      const input = await createCloudflareLiveInput(
-        cloudflareAccountId,
-        cloudflareStreamToken,
-        `${stream.title} (${stream.id})`
-      )
-      ingestUrl = input.ingestUrl
-      playbackUrl = input.playbackUrl
+      const creds = await cloudflareStreamCredentials().catch(() => null)
+      if (!creds) return mesh('credentials missing')
 
-      const admin = serverSupabaseServiceRole<Database>(event)
-      const { error: updateError } = await admin
-        .from('streams')
-        .update({
-          media_provider: 'cloudflare',
-          provider_input_id: input.inputId,
-          ingest_url: input.ingestUrl,
-          playback_url: input.playbackUrl
-        })
-        .eq('id', stream.id)
-
-      if (updateError) throw createError({ statusCode: 500, statusMessage: updateError.message })
+      try {
+        const input = await createCloudflareLiveInput(creds, `${stream.title} (${stream.id})`)
+        const { error: updateError } = await getServiceClient()
+          .from('streams')
+          .update({
+            media_provider: 'cloudflare',
+            provider_input_id: input.inputId,
+            ingest_url: input.ingestUrl,
+            playback_url: input.playbackUrl
+          })
+          .eq('id', stream.id)
+        if (updateError) return mesh(updateError.message)
+        ingestUrl = input.ingestUrl
+        playbackUrl = input.playbackUrl
+      } catch (err) {
+        // A Cloudflare outage or bad token must not stop the LIVE from starting.
+        return mesh(cloudflareErrorMessage(err))
+      }
     }
 
     return {
