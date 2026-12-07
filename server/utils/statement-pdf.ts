@@ -1,5 +1,6 @@
 import PDFDocument from 'pdfkit'
 import sharp from 'sharp'
+import { mediaCdnBase, supabaseStorageBase } from '~/server/utils/media-cdn'
 import { BUNDLED_LOGO, FILTER_LABEL, usdFmt, type StatementDoc } from '~/server/utils/statement-document'
 
 const A4 = { w: 595.28, h: 841.89, m: 40 }
@@ -18,7 +19,12 @@ async function png(src: string | null | undefined, origin: string): Promise<Buff
     let input: Buffer
     if (src.startsWith('data:')) input = Buffer.from(src.slice(src.indexOf(',') + 1), 'base64')
     else {
-      const res = await fetch(src.startsWith('http') ? src : `${origin}${src}`, { signal: AbortSignal.timeout(8000) })
+      // Only our own site paths and Supabase Storage / media CDN objects: no arbitrary server-side fetches.
+      const storage = supabaseStorageBase()
+      const cdn = mediaCdnBase()
+      const url = src.startsWith('/') && !src.startsWith('//') ? `${origin}${src}` : ((storage && src.startsWith(storage)) || (cdn && src.startsWith(cdn)) ? src : '')
+      if (!url) return null
+      const res = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(8000) })
       if (!res.ok) return null
       input = Buffer.from(await res.arrayBuffer())
     }
