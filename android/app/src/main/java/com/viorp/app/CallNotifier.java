@@ -87,6 +87,12 @@ final class CallNotifier {
         String caller = data.get("callerName") != null ? data.get("callerName") : "Viorp";
         boolean video = "VIDEO".equals(data.get("mode"));
         String tone = toneOf(data.get("ringtone"));
+        // A user who silenced or blocked "Incoming calls" stays silenced whatever tone they pick.
+        if (tone != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager nm = context.getSystemService(NotificationManager.class);
+            NotificationChannel base = nm == null ? null : nm.getNotificationChannel(CHANNEL_ID);
+            if (base != null && base.getImportance() < NotificationManager.IMPORTANCE_DEFAULT) tone = null;
+        }
         ensureChannel(context, tone);
 
         int id = notificationId(callId);
