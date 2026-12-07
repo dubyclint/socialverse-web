@@ -36,5 +36,11 @@ export function useWebPush() {
     return sync()
   }
 
-  return { supported, permission, sync, enable }
+  /** Drops this browser's subscription (sign-out); the server prunes it on the next 410. */
+  const unsubscribe = async () => {
+    if (!supported) return
+    try { await (await (await navigator.serviceWorker.ready).pushManager.getSubscription())?.unsubscribe() } catch { /* already gone */ }
+  }
+
+  return { supported, permission, sync, enable, unsubscribe }
 }

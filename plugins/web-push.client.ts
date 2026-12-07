@@ -7,5 +7,9 @@ export default defineNuxtPlugin(() => {
   const push = useWebPush()
   if (!push.supported) return
   const user = useSupabaseUser()
-  watch(() => user.value?.id, (id) => { if (id) void push.sync() }, { immediate: true })
+  watch(() => user.value?.id, (id, previous) => {
+    if (id) void push.sync()
+    // Signed out: stop this browser showing that account's calls and alerts.
+    else if (previous) void push.unsubscribe()
+  }, { immediate: true })
 })
