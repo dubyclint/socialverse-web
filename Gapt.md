@@ -707,3 +707,13 @@ In Google Play Console, go to Testing -> Closed testing -> Manage track -> Creat
 bundle signin profile fix into this same release update
  So many fix on web have not been updated on app . Implement all done on web to app immediately skip nothing , I can already see fix and changes on Post creation is not implemented on app yet
 On post creation : already currently there is format like photo, video, text .  Now I want you to add a viorp custom Text-on-Image / Quote Graphic format with ability of the user to choose its colour options .
+
+- for efficiency: note: please only apply what is best and efficient. 
+How to Stop Log Ingestion From Rising
+
+Every API request, database query, auth check, and edge function generates log data. You cannot turn logs completely off on Supabase, so you need to cut down noisy events:
+• Turn Off Full SQL Query Logging (log_statement). By default or during debugging, Postgres may log every single SQL query. Following the Supabase Logs Ingest Guide, set log_statement to none via the Supabase CLI or Custom Postgres Configuration unless you actively need to inspect every raw query.
+• Raise the Slow Query Threshold (log_min_duration_statement). Increase this setting (e.g., to 1000ms or 2000ms) so Postgres only logs • genuinely slow queries rather than every fast routine read/write.
+• Reduce Polling and Repeated API Calls. Check your frontend code for useEffect loops, aggressive polling intervals, or frequent background fetches. Every request to PostgREST or Auth creates a log entry.
+• Cut Down console.log in Edge Functions. If you use Edge Functions, remove verbose console.log() statements inside loops or high-traffic endpoints, as every line printed adds to your ingested log volume.
+• Cache Repeated Queries (Also Fixes Cached Egress). Since Cached Egress caused your current grace period, check if your app is repeatedly fetching large files from Supabase Storage or making identical uncached database requests. Set proper Cache-Control headers or cache data locally in the user's browser
