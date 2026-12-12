@@ -1,14 +1,16 @@
-A Page can follow and can be followed independent of the linked account. A page can follow account and also a page and can be followed by both too
+A Page can follow and can be followed independent of the linked account. A page can follow account and also a page and can be followed by both personal account and page.
 
-A user a page is linked should not be shown public on page profile unless allows it. So page setting should have show user page is linked to shown publicly on /off
-The statement PDF download fails on web , it crash to 404 error on app
+a page linked to a user should not be shown public on page profile, unless user allows it. So page setting should have showing of user page linked set on /off .
+
+- The statement PDF download fails on web , it crash to 404 error on app
 
 It produces crash word documents with  missing logo and stamp and heading . 
 
 So both the PDF and word document download failed in both app and web
 
-- you failed to test and stop live stream studio upload to crash or replace live stream video
- Problem 513: My app show loading profile on signin which usually fails to load profile but sign in sucessfully, this happens after logout for a while and sign in again later . The load profile fails on sign in especially on first signin, but on logout and signin retry it loads profile successful.  This is not giving a good vibe. My app default auto sign out is 30 with ability of user to set it between 15mins to 8hrs .   How do Facebook, Tiktok handle this
+- you failed to test and stop live stream studio upload to crash or replace live stream video.
+- 
+priority 1: Problem 513: My app show loading profile on signin which usually fails to load profile but sign in sucessfully, this happens after logout for a while and sign in again later . The load profile fails on sign in especially on first signin, but on logout and signin retry it loads profile successful.  This is not giving a good vibe. My app default auto sign out is 30 with ability of user to set it between 15mins to 8hrs .   How do Facebook, Tiktok handle this
 
 apply the Facebook, Tiktok Solutions:
 
@@ -71,7 +73,8 @@ There are other things on notification you must add ,check Facebook and add othe
 User can request  from admin to remove the message button on profile for its non friends not to message him . So non friends can't message him or chat him just like Facebook. Admin can approve and revoke it anytime 
 
 - without admin permission on chat message settings user can restrict any of its friend from messaging him  or calling or video calling for a set time .
-I want global language on this web / app project at the best Using i18n .i18n is chosen ,  I want zero cost, since strings.xml is for app only
+
+priority 2: I want global language on this web / app project at the best Using i18n .i18n is chosen ,  I want zero cost, since strings.xml is for app only
 
 -Use an i18n (internationalization) JSON setup for a unified web and app project, as it is completely free, works across both platforms, and lets you reuse the exact same translation files.
 If you are building a native Android-only app (Java/Kotlin), strings.xml is the standard choice. However, because you are running both a website (viorp.com) and an app, strings.xml only works on Android, whereas i18n with JSON files handles your website and cross-platform apps (like React Native or Flutter) simultaneously at zero cost.
