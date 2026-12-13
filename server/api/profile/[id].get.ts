@@ -5,6 +5,7 @@ import { getServiceClient } from '~/server/utils/supabase-admin'
 import { countFollowGraph, loadRelationships } from '~/server/utils/social-graph'
 import { checkPresence } from '~/server/utils/presence'
 import { privacyGate } from '~/server/utils/privacy-visibility'
+import { contactRefusal } from '~/server/utils/contact-controls'
 import { PRIVATE_PROFILE_FIELDS, isFieldPublic } from '~/shared/profile-fields'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -40,10 +41,11 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'User not found' })
   }
 
-  const [counts, relationships, canSee] = await Promise.all([
+  const [counts, relationships, canSee, messageRefusal] = await Promise.all([
     countFollowGraph(service, profile.user_id),
     loadRelationships(service, viewer.id, [profile.user_id]),
-    privacyGate(service, viewer.id, [profile.user_id])
+    privacyGate(service, viewer.id, [profile.user_id]),
+    viewer.id === profile.user_id ? null : contactRefusal(service, viewer.id, profile.user_id, 'message')
   ])
   const relationship = relationships.get(profile.user_id)!
 
@@ -98,6 +100,7 @@ export default defineEventHandler(async (event) => {
     last_seen: presenceVisible ? profile.last_seen : null,
     ...counts,
     relationship,
+    can_message: !messageRefusal,
     following_hidden: profile.hide_following && !isSelf
   }
 })

@@ -2,7 +2,7 @@
 <!-- UPDATED MESSAGE BUBBLE COMPONENT WITH PEWGIFT INTEGRATION -->
 
 <template>
-  <div class="message-bubble" :class="messageClasses" :style="senderStyle" @contextmenu="handleContextMenu" @click="toggleActions">
+  <div class="message-bubble" :class="messageClasses" :style="senderStyle" @contextmenu="handleContextMenu" @click="toggleActions" @dblclick="openActions">
     <!-- Sender Avatar (for group chats) -->
     <NuxtLink
       v-if="showAvatar && !isOwn"
@@ -92,8 +92,12 @@
           </span>
         </div>
         <p v-if="isDeleted" class="deleted-text">This message was deleted</p>
-        <p v-else-if="!isTranslated">{{ statusReply ? statusReply.text : message.content }}</p>
-        <p v-else class="translated-text">{{ translatedContent }}</p>
+        <p v-else :class="{ 'translated-text': isTranslated }">
+          <template v-for="(seg, i) in linkSegments(isTranslated ? translatedContent : (statusReply ? statusReply.text : message.content))" :key="i">
+            <a v-if="seg.href" :href="seg.href" target="_blank" rel="noopener noreferrer nofollow" class="message-link" @click.stop="openLink(seg.href, $event)">{{ seg.text }}</a>
+            <template v-else>{{ seg.text }}</template>
+          </template>
+        </p>
         <span v-if="isEdited" class="edited-badge">(edited)</span>
       </div>
 
@@ -318,11 +322,42 @@ const avatarClick = (): void => {
 
 const quickReactions = ['👍', '❤️', '😂', '😮', '😢', '🙏']
 
+// Links in messages are tappable; only http(s) is ever linked, so no script URLs.
+const URL_RE = /\b(?:https?:\/\/|www\.)[^\s<>"]+[^\s<>".,:;'!?)\]]/gi
+const linkSegments = (text?: string | null): { text: string, href?: string }[] => {
+  const value = text ?? ''
+  const out: { text: string, href?: string }[] = []
+  let last = 0
+  for (const m of value.matchAll(URL_RE)) {
+    const at = m.index ?? 0
+    if (at > last) out.push({ text: value.slice(last, at) })
+    out.push({ text: m[0], href: m[0].toLowerCase().startsWith('www.') ? `https://${m[0]}` : m[0] })
+    last = at + m[0].length
+  }
+  if (last < value.length) out.push({ text: value.slice(last) })
+  return out
+}
+// Viorp links stay inside the app; everything else opens in the browser.
+const openLink = (href: string, event: MouseEvent): void => {
+  try {
+    const url = new URL(href)
+    if (/(^|\.)viorp\.com$/i.test(url.hostname)) {
+      event.preventDefault()
+      void navigateTo(`${url.pathname}${url.search}${url.hash}`)
+    }
+  } catch { /* malformed: let the browser handle it */ }
+}
+
 // Only one message shows its action strip at a time, chat-wide.
 const openActionsId = useState<string | null>('chat-open-actions', () => null)
 const showActions = computed(() => Boolean(props.message.id) && openActionsId.value === props.message.id)
 const closeActions = (): void => {
   openActionsId.value = null
+}
+// Tap, double-tap and long-press all open the same action sheet (reactions, Reply, Copy, Forward, Delete, Translate, Edit, Select, Pewgift).
+const openActions = (): void => {
+  if (!props.message.id || isDeleted.value || props.selectionMode) return
+  openActionsId.value = props.message.id
 }
 const toggleActions = (event: MouseEvent): void => {
   const target = event.target as HTMLElement | null
@@ -524,10 +559,12 @@ const sendPewgift = async () => {
 const handleContextMenu = (event: MouseEvent) => {
   event.preventDefault()
   if (!props.message.id) return
-  // Long-press (contextmenu on touch) selects the message, like WhatsApp.
-  if (props.selectionMode) return
-  closeActions()
-  emit('select', props.message.id)
+  // While selecting, long-press adds/removes the message; otherwise it opens the same sheet as a tap.
+  if (props.selectionMode) {
+    emit('select', props.message.id)
+    return
+  }
+  openActions()
 }
 </script>
 
@@ -539,13 +576,13 @@ const handleContextMenu = (event: MouseEvent) => {
   font-size: 11px;
   font-style: italic;
   opacity: 0.75;
-  margin-bottom: 2px;
+  margin-bottom: 0;
 }
 
 .message-bubble {
   display: flex;
   gap: 8px;
-  margin-bottom: 3px;
+  margin-bottom: 0;
   animation: fadeIn 0.2s ease;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -591,7 +628,20 @@ const handleContextMenu = (event: MouseEvent) => {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+}
+
+/* One spacing rule for every kind of message (text, audio, file, gift, call, video): the column gap. */
+.message-content > :where(.gift-card, .contact-card, .message-text, .message-attachments, .message-reactions, .forwarded-label, .message-time) {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.message-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-all;
 }
 
 .sender-name {
@@ -605,7 +655,6 @@ const handleContextMenu = (event: MouseEvent) => {
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  margin-bottom: 4px;
   border-radius: 14px;
   background: linear-gradient(135deg, #f59e0b, #db2777);
   color: #fff;

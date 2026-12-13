@@ -1,6 +1,7 @@
 import type { Server as SocketIOServer, Socket } from 'socket.io'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { sendPushAlert } from '../../utils/send-push-alert'
+import { contactRefusalInRoom } from '../../utils/contact-controls'
 
 /** Everyone on a call, caller included. */
 export const MAX_CALL_PARTICIPANTS = 8
@@ -226,6 +227,8 @@ export const registerCallHandlers = (ctx: CallContext) => {
     const chatId = data?.chatId
     if (!userId || !chatId) return ack?.({ success: false, error: 'Invalid call request' })
     if (!(await isMember(chatId, userId))) return ack?.({ success: false, error: 'Not a member of this chat' })
+    const refusal = await contactRefusalInRoom(admin, chatId, userId, data.callType === 'video' ? 'video' : 'voice')
+    if (refusal) return ack?.({ success: false, error: refusal })
 
     const { data: memberRows } = await admin.from('chat_room_members').select('user_id').eq('room_id', chatId)
     const members = ((memberRows ?? []) as { user_id: string }[]).map(row => row.user_id).filter(id => id !== userId)
