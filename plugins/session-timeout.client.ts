@@ -33,6 +33,8 @@ export default defineNuxtPlugin({
     }
 
     let inactivityTimer: ReturnType<typeof setTimeout> | null = null
+    // Never judge idleness against the default before the user's own window has loaded.
+    let settingsReady = false
 
     const readLastActivity = (): number => {
       const stored = Number(window.localStorage.getItem(ACTIVITY_KEY))
@@ -58,7 +60,7 @@ export default defineNuxtPlugin({
     /** Schedules against the persisted stamp so a reopened tab resumes the clock. */
     const scheduleFromStamp = () => {
       clearInactivityTimer()
-      if (!user.value || !timeoutMs()) return
+      if (!user.value || !settingsReady || !timeoutMs()) return
 
       const idleFor = Date.now() - readLastActivity()
       if (idleFor >= SIGN_OUT_AFTER_MS) {
@@ -106,8 +108,10 @@ export default defineNuxtPlugin({
         if (!window.localStorage.getItem(ACTIVITY_KEY)) {
           window.localStorage.setItem(ACTIVITY_KEY, String(Date.now()))
         }
-        void load().then(scheduleFromStamp)
-        scheduleFromStamp()
+        void load().catch(() => undefined).finally(() => {
+          settingsReady = true
+          scheduleFromStamp()
+        })
       },
       { immediate: true }
     )
