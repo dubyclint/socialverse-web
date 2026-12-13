@@ -83,7 +83,13 @@ export default defineNuxtPlugin(() => {
     async onResponseError({ response }) {
       if (response.status === 401 && useSupabaseUser().value) await refreshOnce()
       // Money endpoint refused an idle session: ask for the password, then the user retries.
-      if (response.status === 423) { const lock = useWalletLock(); lock.lock(); lock.prompt.value = true }
+      // Other 423s (e.g. a frozen balance) are not about the password, so only the wallet-lock error prompts.
+      const body = response._data as { statusMessage?: string, message?: string } | undefined
+      if (response.status === 423 && /wallet locked/i.test(String(body?.statusMessage ?? body?.message ?? response.statusText ?? ''))) {
+        const lock = useWalletLock()
+        lock.lock()
+        lock.prompt.value = true
+      }
     }
   }) as typeof globalThis.$fetch
 
