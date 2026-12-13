@@ -6,7 +6,7 @@ import { requireStaff } from '~/server/utils/staff'
 export default defineEventHandler(async (event) => {
   await requireStaff(event, 'security')
   const status = String(getQuery(event).status ?? 'pending')
-  const search = String(getQuery(event).q ?? '').trim().replace(/^@/, '').replace(/[%_,()]/g, '')
+  const search = String(getQuery(event).q ?? '').trim().replace(/^@/, '').replace(/[,()]/g, '').replace(/[\\%_]/g, '\\$&')
   const db = getServiceClient()
   let query = db.from('message_privacy_requests' as never)
     .select('user_id, status, reason, review_note, reviewed_at, created_at')
