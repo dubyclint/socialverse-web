@@ -1,3 +1,4 @@
+import { requireRecentAuth } from '~/server/utils/wallet-lock'
 import { createError, readBody } from 'h3'
 import { resolvePayoutName } from '~/server/utils/kyc'
 import { requireUser } from '~/server/utils/auth'
@@ -20,6 +21,7 @@ const REQUIRED: Record<WithdrawBody['method'], string[]> = {
 /** Moves earned PEW out of the wallet into a pending request for admin review. */
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
+  await requireRecentAuth(event, user.id)
   await assertAllowed(user.id, 'wallet')
   const body = await readBody<WithdrawBody>(event)
   const amount = Number(body?.amount)

@@ -1,16 +1,18 @@
 // ============================================================================
 // FILE: /plugins/session-timeout.client.ts
-// Signs the user out after the idle window configured in the user's general
-// settings. The last-activity stamp is persisted so idle time keeps counting
-// while the tab is closed.
+// Locks the wallet after the idle window in the user's general settings (15 min
+// to 8 h); the social app stays signed in, like Facebook/TikTok. Only a very long
+// absence (30 days) signs the user out. The last-activity stamp is persisted so
+// idle time keeps counting while the app or tab is closed.
 // ============================================================================
 import { defineNuxtPlugin, useRouter } from '#app'
 import { watch } from 'vue'
 import { useSupabaseUser, useSupabaseClient } from '#imports'
 
-const WARNING_BEFORE = 5 * 60 * 1000
 const ACTIVITY_KEY = 'socialverse:last-activity'
 const MAX_IDLE_MINUTES = 8 * 60
+const DEFAULT_IDLE_MINUTES = 30
+const SIGN_OUT_AFTER_MS = 30 * 24 * 60 * 60 * 1000
 
 export default defineNuxtPlugin({
   name: 'socialverse-session-timeout',
@@ -22,33 +24,35 @@ export default defineNuxtPlugin({
     const router = useRouter()
     const { settings, load } = useUserSettings()
 
-    // Idle sign-out is mandatory: 8 hours at most, shorter if the user picked it.
+    const walletLock = useWalletLock()
+
+    // Wallet lock is mandatory: 8 hours at most, shorter if the user picked it.
     const timeoutMs = () => {
-      const minutes = Number(settings.value.general.idleLogoutMinutes) || MAX_IDLE_MINUTES
+      const minutes = Number(settings.value.general.idleLogoutMinutes) || DEFAULT_IDLE_MINUTES
       return Math.min(minutes, MAX_IDLE_MINUTES) * 60 * 1000
     }
 
     let inactivityTimer: ReturnType<typeof setTimeout> | null = null
-    let warningTimer: ReturnType<typeof setTimeout> | null = null
 
     const readLastActivity = (): number => {
       const stored = Number(window.localStorage.getItem(ACTIVITY_KEY))
       return Number.isFinite(stored) && stored > 0 ? stored : Date.now()
     }
 
-    const expire = async () => {
+    const signOut = async () => {
       window.localStorage.removeItem(ACTIVITY_KEY)
-      const client = useSupabaseClient()
-      await client.auth.signOut()
+      await useSupabaseClient().auth.signOut()
       await router.push('/signin')
       window.dispatchEvent(new CustomEvent('session-expired'))
     }
 
+    const expire = () => {
+      if (!walletLock.locked.value) walletLock.lock()
+    }
+
     const clearInactivityTimer = () => {
       if (inactivityTimer) clearTimeout(inactivityTimer)
-      if (warningTimer) clearTimeout(warningTimer)
       inactivityTimer = null
-      warningTimer = null
     }
 
     /** Schedules against the persisted stamp so a reopened tab resumes the clock. */
@@ -57,21 +61,16 @@ export default defineNuxtPlugin({
       if (!user.value || !timeoutMs()) return
 
       const idleFor = Date.now() - readLastActivity()
-      const remaining = timeoutMs() - idleFor
-
-      if (remaining <= 0) {
-        void expire()
+      if (idleFor >= SIGN_OUT_AFTER_MS) {
+        void signOut()
         return
       }
-
-      if (remaining > WARNING_BEFORE) {
-        warningTimer = setTimeout(
-          () => window.dispatchEvent(new CustomEvent('session-warning')),
-          remaining - WARNING_BEFORE
-        )
+      const remaining = timeoutMs() - idleFor
+      if (remaining <= 0) {
+        expire()
+        return
       }
-
-      inactivityTimer = setTimeout(() => void expire(), remaining)
+      inactivityTimer = setTimeout(expire, remaining)
     }
 
     const resetInactivityTimer = () => {

@@ -1,6 +1,7 @@
 import { getQuery, setHeader } from 'h3'
 import { requireUser } from '~/server/utils/auth'
-import { loadStatementForUser, renderStatementHtml, verifyStatementDownload } from '~/server/utils/statement-document'
+import { loadStatementForUser, verifyStatementDownload } from '~/server/utils/statement-document'
+import { renderStatementDocx } from '~/server/utils/statement-docx'
 import { renderStatementPdf } from '~/server/utils/statement-pdf'
 
 /**
@@ -16,9 +17,9 @@ export default defineEventHandler(async (event) => {
   const name = `viorp-statement-${doc.st.statement_code}`
   setHeader(event, 'Cache-Control', 'private, no-store')
   if (q.format === 'word') {
-    setHeader(event, 'Content-Type', 'application/msword; charset=utf-8')
-    setHeader(event, 'Content-Disposition', `attachment; filename="${name}.doc"`)
-    return renderStatementHtml(doc, { isWord: true })
+    setHeader(event, 'Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+    setHeader(event, 'Content-Disposition', `attachment; filename="${name}.docx"`)
+    return await renderStatementDocx(doc)
   }
   setHeader(event, 'Content-Type', 'application/pdf')
   setHeader(event, 'Content-Disposition', `attachment; filename="${name}.pdf"`)
