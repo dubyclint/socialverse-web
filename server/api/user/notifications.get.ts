@@ -52,7 +52,9 @@ export default defineEventHandler(async (event): Promise<NotificationsResponse> 
       .select('id', { count: 'exact', head: true })
       .eq(pageId ? 'recipient_page_id' : 'recipient_id', pageId ?? user.id)
       .filter('recipient_page_id', pageId ? 'not.is' : 'is', 'null')
-      .eq('is_read', false),
+      .eq('is_read', false)
+      // Gifts have their own wallet badge and stay unread until opened there.
+      .neq('event_type', 'GIFT_RECEIVED'),
     supabase
       .from('notifications')
       .select('id', { count: 'exact', head: true })
