@@ -167,10 +167,12 @@ const EVENT_META: Record<string, { label: string, icon: string }> = {
 
 const metaFor = (note: NotificationItem) => EVENT_META[note.event_type] ?? { label: 'Update', icon: 'bell' }
 
-const POST_EVENTS = new Set(['COMMENT_ADDED', 'COMMENT_REPLY', 'MENTION', 'TAG', 'POST_LIKE', 'GIFT_RECEIVED', 'POST_SHARED'])
+const POST_EVENTS = new Set(['COMMENT_ADDED', 'COMMENT_REPLY', 'MENTION', 'TAG', 'POST_LIKE', 'POST_SHARED'])
 
 const linkFor = (note: NotificationItem): string => {
   const lower = (note.message_text || '').toLowerCase()
+  // Gift source ids can be a post, chat, stream or status; the wallet is where gifts are opened.
+  if (note.event_type === 'GIFT_RECEIVED') return '/wallet'
   if (lower.includes('your status')) return '/my-status'
   if (lower.includes('their status') && note.notifier_id) return `/status?u=${note.notifier_id}`
   if (POST_EVENTS.has(note.event_type) && note.source_id) return `/posts/${note.source_id}`
