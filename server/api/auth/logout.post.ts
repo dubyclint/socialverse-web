@@ -1,3 +1,4 @@
+import { forgetCachedUser } from '~/server/gateway/auth/auth-header'
 // ============================================================================
 // FILE: /server/api/auth/logout.post.ts - PRODUCTION AUDIT READY
 // ============================================================================
@@ -49,6 +50,7 @@ export default defineEventHandler(async (event) => {
 
     // 4. Revoke Active Supabase Authentication Session Context
     try {
+      forgetCachedUser((event.context as { accessToken?: string | null }).accessToken)
       const { error: signOutError } = await supabase.auth.signOut()
       if (signOutError) {
         console.warn('[Logout API] ⚠️ Supabase remote token revocation mismatch:', signOutError.message)

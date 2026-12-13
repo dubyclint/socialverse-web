@@ -1,11 +1,33 @@
 // ============================================================================
 // FILE: /server/gateway/auth/auth-header.ts
 // ============================================================================
-import { createClient } from '@supabase/supabase-js'
+import { createHash } from 'node:crypto'
+import { createClient, type User } from '@supabase/supabase-js'
 import { serverSupabaseClient, serverSupabaseSession, serverSupabaseUser } from '#supabase/server'
 import { isMfaPending } from '~/server/utils/mfa'
 import { assertNotBanned } from '~/server/utils/staff'
 import { useRuntimeConfig } from '#imports'
+
+// Every /api call used to ask Supabase Auth who the token belongs to (5 auth-table reads each).
+// A verified token -> user answer is reused for 30 s per instance; bans are still checked per write.
+const USER_TTL_MS = 30_000
+const userCache = new Map<string, { user: User, until: number }>()
+const tokenKey = (token: string) => createHash('sha256').update(token).digest('base64url')
+const cachedUser = async (token: string, fetchUser: () => Promise<User | null>): Promise<User | null> => {
+  const key = tokenKey(token)
+  const hit = userCache.get(key)
+  if (hit && hit.until > Date.now()) return hit.user
+  const user = await fetchUser()
+  if (user) {
+    if (userCache.size > 5000) userCache.clear()
+    userCache.set(key, { user, until: Date.now() + USER_TTL_MS })
+  } else {
+    userCache.delete(key)
+  }
+  return user
+}
+/** Drop a token's cached user (sign-out). */
+export const forgetCachedUser = (token: string | null | undefined) => { if (token) userCache.delete(tokenKey(token)) }
 
 const BAN_EXEMPT = ['/api/auth/', '/api/account', '/api/support', '/api/legal']
 
@@ -29,8 +51,9 @@ export default defineEventHandler(async (event) => {
 
   let mfaPending = false
   try {
-    let user = await serverSupabaseUser(event).catch(() => null)
-    let accessToken: string | null = null
+    const session = await serverSupabaseSession(event).catch(() => null)
+    let accessToken: string | null = session?.access_token ?? null
+    let user: User | null = accessToken ? await cachedUser(accessToken, () => serverSupabaseUser(event).catch(() => null)) : null
 
     if (!user) {
       const authHeader = getHeader(event, 'authorization') || ''
@@ -42,15 +65,17 @@ export default defineEventHandler(async (event) => {
         auth: { persistSession: false, autoRefreshToken: false },
         global: { headers: { Authorization: `Bearer ${token}` } }
       })
-      const { data, error } = await tokenClient.auth.getUser(token)
-      if (error || !data?.user) return
+      const tokenUser = await cachedUser(token, async () => {
+        const { data, error } = await tokenClient.auth.getUser(token)
+        return error ? null : data?.user ?? null
+      })
+      if (!tokenUser) return
 
-      user = data.user
+      user = tokenUser
       accessToken = token
       event.context._supabaseClient = tokenClient
     } else {
       await serverSupabaseClient(event)
-      accessToken = (await serverSupabaseSession(event).catch(() => null))?.access_token ?? null
     }
     mfaPending = isMfaPending(user.factors, accessToken)
 
