@@ -284,7 +284,9 @@ export const registerCallHandlers = (ctx: CallContext) => {
       const kind = call.mode === 'VIDEO' ? 'video' : 'voice'
       // Members of this call's room follow the same rule as the first ring (groups open, 1:1 checked); others are direct contacts.
       if (await isMember(call.chatId, id)) {
-        if (await contactRefusalInRoom(admin, call.chatId, userId, kind)) continue
+        // Groups and Page inboxes stay open; in a 1:1 room the adder (possibly a guest) needs direct contact permission.
+        const { data: room } = await admin.from('chat_rooms').select('is_group_chat, page_id').eq('id', call.chatId).maybeSingle()
+        if (!(room?.is_group_chat || room?.page_id) && (await contactRefusal(admin, userId, id, kind))) continue
       } else if (!(await sharesChat(admin, userId, id)) || (await contactRefusal(admin, userId, id, kind))) continue
       allowed.push(id)
     }
