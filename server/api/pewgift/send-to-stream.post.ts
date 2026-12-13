@@ -54,6 +54,18 @@ export default defineEventHandler(async (event) => {
 
   const receipt = result as unknown as { transaction_id: string, total_cost: number, new_sender_balance: number, host_id: string, split: boolean, host_pct?: number }
 
+  // Drives the streamer's money rain and unopened-gift wallet badge.
+  if (body.streamerId !== user.id) {
+    await supabase.from('notifications').insert({
+      recipient_id: body.streamerId,
+      notifier_id: user.id,
+      event_type: 'GIFT_RECEIVED',
+      source_id: body.streamId,
+      message_text: `sent you ${body.quantity && body.quantity > 1 ? `${body.quantity}× ` : 'a '}${gift.name} on your live`,
+      is_read: false
+    } as never)
+  }
+
   // Gifts sent into a live battle count towards the streamer's side.
   const { data: participant } = await supabase
     .from('stream_match_participants')

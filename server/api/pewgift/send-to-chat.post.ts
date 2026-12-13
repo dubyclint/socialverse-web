@@ -73,6 +73,16 @@ export default defineEventHandler(async (event) => {
 
   const receipt = result as { transaction_id: string, total_cost: number, new_sender_balance: number }
 
+  // Drives the recipient's money rain and unopened-gift wallet badge.
+  await supabase.from('notifications').insert({
+    recipient_id: body.recipientId,
+    notifier_id: body.isAnonymous ? null : user.id,
+    event_type: 'GIFT_RECEIVED',
+    source_id: body.chatId,
+    message_text: `sent you ${body.quantity && body.quantity > 1 ? `${body.quantity}× ` : 'a '}${gift.name} in chat`,
+    is_read: false
+  } as never)
+
   const content = body.message || `Sent a ${gift.name}!`
   const { data: inserted } = await supabase.from('chat_messages').insert({
     room_id: body.chatId,
