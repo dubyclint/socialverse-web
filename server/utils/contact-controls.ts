@@ -5,7 +5,8 @@ export type ContactKind = 'message' | 'voice' | 'video'
 const KIND_COLUMN: Record<ContactKind, 'block_messages' | 'block_voice' | 'block_video'> = {
   message: 'block_messages', voice: 'block_voice', video: 'block_video'
 }
-const KIND_LABEL: Record<ContactKind, string> = { message: 'messages', voice: 'voice calls', video: 'video calls' }
+// One neutral answer for every reason, so the sender can't tell a block, a restriction or PALs-only apart.
+const REFUSED = 'You can’t contact this person right now.'
 
 /**
  * Why `senderId` may not reach `recipientId` this way, or null when allowed. Checked on the
@@ -22,12 +23,12 @@ export const contactRefusal = async (db: SupabaseClient, senderId: string, recip
       .eq('owner_id', recipientId).eq('target_id', senderId).gt('until', new Date().toISOString()).maybeSingle(),
     db.from('message_privacy_requests').select('status').eq('user_id', recipientId).eq('status', 'approved').maybeSingle()
   ])
-  if (blocks?.length) return 'You can’t contact this person.'
-  if (restriction && (restriction as Record<string, unknown>)[KIND_COLUMN[kind]]) return `This person isn’t accepting ${KIND_LABEL[kind]} from you right now.`
+  if (blocks?.length) return REFUSED
+  if (restriction && (restriction as Record<string, unknown>)[KIND_COLUMN[kind]]) return REFUSED
   if (privacy) {
     const { data: pal } = await db.from('pals').select('id').eq('status', 'accepted')
       .or(`and(user_id.eq.${senderId},pal_id.eq.${recipientId}),and(user_id.eq.${recipientId},pal_id.eq.${senderId})`).limit(1)
-    if (!pal?.length) return 'This person only accepts messages and calls from PALs.'
+    if (!pal?.length) return REFUSED
   }
   return null
 }
