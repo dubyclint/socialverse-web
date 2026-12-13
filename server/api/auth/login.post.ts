@@ -52,7 +52,10 @@ export default defineEventHandler(async (event) => {
   // The profile rides along with the tokens, so the app never waits on a second request right after sign-in.
   const [, profile] = await Promise.all([
     db.rpc('login_guard_success' as never, { p_key: key } as never),
-    loadOwnProfile(data.session.user.id).catch(() => null)
+    // An MFA-enrolled account gets its profile only after the second factor (auth middleware gates it the same way).
+    (data.user?.factors ?? []).some(f => f.status === 'verified')
+      ? Promise.resolve(null)
+      : loadOwnProfile(data.session.user.id).catch(() => null)
   ])
   return { access_token: data.session.access_token, refresh_token: data.session.refresh_token, profile }
 })
