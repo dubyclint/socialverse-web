@@ -3,6 +3,8 @@ import { requireAuth } from '~/server/gateway/auth/auth-bouncer'
 import { mapGiftError } from '~/server/utils/pewgift-errors'
 import type { Database } from '~/types/database.types'
 import { assertAllowed } from '~/server/utils/staff'
+import { getServiceClient } from '~/server/utils/supabase-admin'
+import { contactRefusal, contactRefusalInRoom } from '~/server/utils/contact-controls'
 
 export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)
@@ -28,6 +30,12 @@ export default defineEventHandler(async (event) => {
     .single()
 
   if (!gift) throw createError({ statusCode: 404, statusMessage: 'Gift not found' })
+
+  const service = getServiceClient()
+  const refusal = body.roomId
+    ? await contactRefusalInRoom(service, body.roomId, user.id, 'message')
+    : await contactRefusal(service, user.id, body.recipientId, 'message')
+  if (refusal) throw createError({ statusCode: 403, statusMessage: refusal })
 
   const { data: result, error } = await supabase.rpc('send_pewgift', {
     p_sender_id: user.id,

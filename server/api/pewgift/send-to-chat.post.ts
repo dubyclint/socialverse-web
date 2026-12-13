@@ -5,6 +5,8 @@ import { enforceRateLimit } from '~/server/utils/rate-limit'
 import type { Database } from '~/types/database.types'
 import { getSocketServer, chatAudience } from '~/server/utils/socket-hub'
 import { assertAllowed } from '~/server/utils/staff'
+import { getServiceClient } from '~/server/utils/supabase-admin'
+import { contactRefusalInRoom } from '~/server/utils/contact-controls'
 
 interface SendGiftToChatRequest {
   chatId: string
@@ -59,6 +61,10 @@ export default defineEventHandler(async (event) => {
     .single()
 
   if (giftError || !gift) throw createError({ statusCode: 404, statusMessage: 'Gift not found' })
+
+  // Refuse before charging: a restricted 1:1 chat would reject the gift message after the transfer.
+  const refusal = await contactRefusalInRoom(getServiceClient(), body.chatId, user.id, 'message')
+  if (refusal) throw createError({ statusCode: 403, statusMessage: refusal })
 
   const { data: result, error: txError } = await supabase.rpc('send_pewgift', {
     p_sender_id: user.id,
