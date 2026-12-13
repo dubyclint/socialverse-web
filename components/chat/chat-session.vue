@@ -5,7 +5,7 @@
   <div class="chat-session" :style="themeStyle">
     <Teleport to="body">
       <div v-if="restrictOpen" class="restrict-backdrop" @click.self="restrictOpen = false">
-        <form class="restrict-sheet" @submit.prevent="saveRestrict">
+        <form class="restrict-sheet" @submit.prevent="saveRestrict()">
           <h3>Restrict {{ chat.name }}</h3>
           <p class="restrict-hint">They won't know. Blocked messages and calls fail on their side until the time ends.</p>
           <label class="restrict-row"><input v-model="restrictForm.messages" type="checkbox"> Messages</label>
