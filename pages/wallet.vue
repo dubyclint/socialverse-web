@@ -219,8 +219,17 @@ const reviewReturnedDeposit = async (depositId: string) => {
   }
 }
 
+// New gifts stay marked as unopened (wallet tab dot) until the user opens them here.
+const { gifts: unopenedGifts, markGiftsSeen } = useUnreadCounts()
+const openGifts = () => {
+  cashRain()
+  void markGiftsSeen()
+  activeTab.value = 'Gifts'
+  document.getElementById('wallet-history')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
 onMounted(() => {
-  void useUnreadCounts().markGiftsSeen()
+  void useUnreadCounts().refresh()
   loadWallet()
   if (typeof route.query.deposit === 'string') reviewReturnedDeposit(route.query.deposit)
 })
@@ -243,6 +252,10 @@ onMounted(() => {
         </NuxtLink>
       </header>
 
+      <button v-if="unopenedGifts > 0" type="button" class="w-full flex items-center justify-between gap-3 text-left text-sm font-bold text-amber-100 bg-gradient-to-r from-amber-500/25 to-pink-600/25 border border-amber-400/40 rounded-xl px-4 py-3" @click="openGifts">
+        <span>🎁 {{ unopenedGifts === 1 ? 'You received a new gift' : `You received ${unopenedGifts} new gifts` }}</span>
+        <span class="shrink-0 bg-amber-400 text-slate-950 text-xs px-3 py-1.5 rounded-lg">Open</span>
+      </button>
       <p v-if="depositNotice" class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-2">
         {{ depositNotice }}
       </p>
@@ -317,7 +330,7 @@ onMounted(() => {
           </button>
         </nav>
 
-        <section v-if="activeTab === 'History' || activeTab === 'Gifts'" class="bg-slate-900 border border-slate-800 rounded-xl divide-y divide-slate-800">
+        <section v-if="activeTab === 'History' || activeTab === 'Gifts'" id="wallet-history" class="bg-slate-900 border border-slate-800 rounded-xl divide-y divide-slate-800">
           <p v-if="!(activeTab === 'Gifts' ? gifts : history).length" class="text-sm text-slate-400 p-6 text-center">
             {{ activeTab === 'Gifts' ? 'No gifts sent or received yet.' : 'No transactions yet.' }}
           </p>
