@@ -344,7 +344,9 @@ const linkSegments = (text?: string | null): { text: string, href?: string }[] =
 const openLink = (href: string, event: MouseEvent): void => {
   try {
     const url = new URL(href)
-    if (/(^|\.)viorp\.com$/i.test(url.hostname)) {
+    // Media, API and file URLs are served over HTTP, not by app pages.
+    const isFile = /^\/(media|api|_nuxt)\//.test(url.pathname) || /\.[a-z0-9]{2,5}$/i.test(url.pathname)
+    if (/(^|\.)viorp\.com$/i.test(url.hostname) && !isFile) {
       event.preventDefault()
       void navigateTo(`${url.pathname}${url.search}${url.hash}`)
     }
