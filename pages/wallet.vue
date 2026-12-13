@@ -224,6 +224,7 @@ const { gifts: unopenedGifts, markGiftsSeen } = useUnreadCounts()
 const openGifts = () => {
   cashRain()
   void markGiftsSeen()
+  void loadWallet()
   activeTab.value = 'Gifts'
   document.getElementById('wallet-history')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
