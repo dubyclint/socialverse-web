@@ -8,6 +8,10 @@
     <nav class="sa-tabs">
       <button v-for="t in TABS" :key="t.value" :class="{ active: tab === t.value }" @click="tab = t.value">{{ t.label }}</button>
     </nav>
+    <form class="sa-row" @submit.prevent="load">
+      <input v-model.trim="search" class="sa-input" style="flex:1" placeholder="Search username" aria-label="Search username" />
+      <button class="sa-btn" type="submit">Search</button>
+    </form>
     <p v-if="error" class="sa-error">{{ error }}</p>
     <p v-if="notice" class="sa-ok">{{ notice }}</p>
     <p v-if="loading" class="sa-muted">Loading…</p>
@@ -54,6 +58,7 @@ const TABS = [
   { value: 'revoked', label: 'Revoked' }
 ]
 const tab = ref('pending')
+const search = ref('')
 const requests = ref<RequestRow[]>([])
 const notes = reactive<Record<string, string>>({})
 const loading = ref(false)
@@ -69,7 +74,7 @@ const load = async () => {
   loading.value = true
   error.value = ''
   try {
-    requests.value = (await $fetch<{ requests: RequestRow[] }>('/api/admin/message-privacy', { query: { status: tab.value } })).requests
+    requests.value = (await $fetch<{ requests: RequestRow[] }>('/api/admin/message-privacy', { query: { status: tab.value, q: search.value || undefined } })).requests
   } catch (err) {
     error.value = msg(err, 'Could not load requests')
   } finally {
