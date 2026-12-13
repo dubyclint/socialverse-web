@@ -1,6 +1,7 @@
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { resolveActor } from '~/server/utils/actor'
 import { requireAuth } from '~/server/gateway/auth/auth-bouncer'
+import { privacyGate } from '~/server/utils/privacy-visibility'
 import type { Database } from '~/types/database.types'
 
 type NotificationRow = Database['public']['Tables']['notifications']['Row']
@@ -36,10 +37,14 @@ export default defineEventHandler(async (event): Promise<NotificationsResponse> 
 
   // Who did it: name and photo, so alerts read "Ada sent you a PAL request" instead of a bare message.
   const notifierIds = [...new Set((data ?? []).map(n => n.notifier_id).filter((id): id is string => Boolean(id)))]
-  const { data: people } = notifierIds.length
-    ? await supabase.from('user').select('user_id, username, display_name, avatar_url').in('user_id', notifierIds)
-    : { data: [] as Notifier[] }
-  const byId = new Map((people ?? []).map(p => [p.user_id, p as Notifier]))
+  const [{ data: people }, canSee] = await Promise.all([
+    notifierIds.length
+      ? supabase.from('user').select('user_id, username, display_name, avatar_url').in('user_id', notifierIds)
+      : Promise.resolve({ data: [] as Notifier[] }),
+    privacyGate(supabase, user.id, notifierIds)
+  ])
+  // Same profile-photo visibility as the profile page.
+  const byId = new Map((people ?? []).map(p => [p.user_id, { ...p, avatar_url: canSee(p.user_id, 'profilePhoto') ? p.avatar_url : null } as Notifier]))
 
   const [{ count }, { count: gifts }] = await Promise.all([
     supabase
