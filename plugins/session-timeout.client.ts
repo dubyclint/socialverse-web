@@ -80,6 +80,8 @@ export default defineNuxtPlugin({
         clearInactivityTimer()
         return
       }
+      // Until the stored stamp has been judged against the saved window, a first tap must not overwrite it.
+      if (!settingsReady) return
       window.localStorage.setItem(ACTIVITY_KEY, String(Date.now()))
       scheduleFromStamp()
     }
