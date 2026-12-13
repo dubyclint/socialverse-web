@@ -1,7 +1,7 @@
 import type { Server as SocketIOServer, Socket } from 'socket.io'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { sendPushAlert } from '../../utils/send-push-alert'
-import { contactRefusalInRoom } from '../../utils/contact-controls'
+import { contactRefusal, contactRefusalInRoom } from '../../utils/contact-controls'
 
 /** Everyone on a call, caller included. */
 export const MAX_CALL_PARTICIPANTS = 8
@@ -281,7 +281,9 @@ export const registerCallHandlers = (ctx: CallContext) => {
 
     const allowed: string[] = []
     for (const id of candidates) {
-      if ((await isMember(call.chatId, id)) || (await sharesChat(admin, userId, id))) allowed.push(id)
+      if (!(await isMember(call.chatId, id)) && !(await sharesChat(admin, userId, id))) continue
+      if (await contactRefusal(admin, userId, id, call.mode === 'VIDEO' ? 'video' : 'voice')) continue
+      allowed.push(id)
     }
     if (!allowed.length) return ack?.({ success: false, error: 'Nobody to add' })
 
