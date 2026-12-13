@@ -106,10 +106,10 @@ export const useUserStore = defineStore('user', () => {
       if (bundled) profile.value = bundled
       else {
         hydrateCachedProfile(user.value?.id)
-        const fresh = profileService.getMeWithRetry(data?.session?.access_token || undefined)
+        // Not awaited: an MFA account can't load it until the code is entered, and sign-in's finish() waits when needed.
+        void profileService.getMeWithRetry(data?.session?.access_token || undefined)
           .then((p) => { profile.value = p })
           .catch(() => { /* feed keeps the cached profile and retries quietly */ })
-        if (!profile.value) await fresh
       }
 
       return { success: true }
