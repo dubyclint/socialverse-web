@@ -330,9 +330,12 @@ const linkSegments = (text?: string | null): { text: string, href?: string }[] =
   let last = 0
   for (const m of value.matchAll(URL_RE)) {
     const at = m.index ?? 0
+    let url = m[0]
+    // Keep a closing ")" that balances one inside the URL, e.g. wiki/Foo_(bar).
+    while (value[at + url.length] === ')' && (url.match(/\(/g)?.length ?? 0) > (url.match(/\)/g)?.length ?? 0)) url += ')'
     if (at > last) out.push({ text: value.slice(last, at) })
-    out.push({ text: m[0], href: m[0].toLowerCase().startsWith('www.') ? `https://${m[0]}` : m[0] })
-    last = at + m[0].length
+    out.push({ text: url, href: url.toLowerCase().startsWith('www.') ? `https://${url}` : url })
+    last = at + url.length
   }
   if (last < value.length) out.push({ text: value.slice(last) })
   return out
