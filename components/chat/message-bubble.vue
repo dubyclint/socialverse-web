@@ -345,7 +345,7 @@ const openLink = (href: string, event: MouseEvent): void => {
   try {
     const url = new URL(href)
     // Media, API and file URLs are served over HTTP, not by app pages.
-    const isFile = /^\/(media|api|_nuxt)\//.test(url.pathname) || /\.(png|jpe?g|gif|webp|avif|svg|mp4|webm|mov|m3u8|mp3|m4a|ogg|wav|pdf|docx?|xlsx?|pptx?|zip|txt|csv|json)$/i.test(url.pathname)
+    const isFile = /^\/(media|api|_nuxt)\//.test(url.pathname) || /\.(png|jpe?g|gif|webp|avif|svg|mp4|webm|mov|m3u8|mp3|m4a|ogg|wav|pdf|docx?|xlsx?|pptx?|zip|txt|csv|json|html?|xml|webmanifest|ico|js|css)$/i.test(url.pathname)
     if (/(^|\.)viorp\.com$/i.test(url.hostname) && !isFile) {
       event.preventDefault()
       void navigateTo(`${url.pathname}${url.search}${url.hash}`)
