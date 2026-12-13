@@ -281,8 +281,11 @@ export const registerCallHandlers = (ctx: CallContext) => {
 
     const allowed: string[] = []
     for (const id of candidates) {
-      if (!(await isMember(call.chatId, id)) && !(await sharesChat(admin, userId, id))) continue
-      if (await contactRefusal(admin, userId, id, call.mode === 'VIDEO' ? 'video' : 'voice')) continue
+      const kind = call.mode === 'VIDEO' ? 'video' : 'voice'
+      // Members of this call's room follow the same rule as the first ring (groups open, 1:1 checked); others are direct contacts.
+      if (await isMember(call.chatId, id)) {
+        if (await contactRefusalInRoom(admin, call.chatId, userId, kind)) continue
+      } else if (!(await sharesChat(admin, userId, id)) || (await contactRefusal(admin, userId, id, kind))) continue
       allowed.push(id)
     }
     if (!allowed.length) return ack?.({ success: false, error: 'Nobody to add' })
