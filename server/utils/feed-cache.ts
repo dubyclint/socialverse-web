@@ -28,6 +28,8 @@ export interface CandidatePost {
   momentum_retained?: boolean | null
   is_admin_pushed?: boolean | null
   is_universal_audio?: boolean | null
+  comments_locked?: boolean | null
+  post_style?: unknown
 }
 
 export interface CandidateAuthor {
@@ -44,7 +46,7 @@ const CANDIDATE_TTL_SECONDS = 60
 const AUTHOR_TTL_SECONDS = 300
 
 export const CANDIDATE_COLUMNS =
-  'id, user_id, content, media_urls, hashtags, likes_count, comments_count, shares_count, views_count, created_at, title, page_id, language, country, language_tag, country_code, view_velocity, prev_view_velocity, momentum_score, momentum_retained, is_admin_pushed, is_universal_audio'
+  'id, user_id, content, media_urls, hashtags, likes_count, comments_count, shares_count, views_count, created_at, title, page_id, language, country, language_tag, country_code, view_velocity, prev_view_velocity, momentum_score, momentum_retained, is_admin_pushed, is_universal_audio, comments_locked, post_style'
 
 /**
  * Public posts only — the pool is shared between viewers, so anything with

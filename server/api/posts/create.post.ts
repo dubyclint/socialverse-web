@@ -1,3 +1,5 @@
+import type { Json } from '~/types/database.types'
+import { QUOTE_MAX_CHARS, parsePostStyle } from '~/shared/post-style'
 // FILE: /server/api/posts/create.post.ts - FIXED
 // ============================================================================
 // CREATE POST ENDPOINT - Handle post creation with all features
@@ -30,6 +32,8 @@ interface CreatePostRequest {
   scheduledAt?: string
   languageTag?: string | null
   saveAsDraft?: boolean
+  /** Text-on-colour quote post: { type: 'quote', bg: <QUOTE_BACKGROUNDS key> }. */
+  style?: unknown
 }
 
 interface CreatePostResponse {
@@ -152,6 +156,7 @@ export default defineEventHandler(async (event): Promise<CreatePostResponse> => 
         country_code: postCountry,
         country: postCountry,
         media_urls: (body.media || []).map(item => item.url).filter(Boolean),
+        post_style: !hasMedia && (body.content?.trim().length ?? 0) <= QUOTE_MAX_CHARS ? (parsePostStyle(body.style) as Json | null) : null,
         scheduled_at: scheduledAt,
         is_draft: body.saveAsDraft || false,
         created_at: new Date().toISOString(),

@@ -22,6 +22,7 @@
           <div class="stats">
             <span class="stat static"><strong>{{ page.posts_count }}</strong> Posts</span>
             <button type="button" class="stat" @click="openFollowers"><strong>{{ page.followers_count }}</strong> Followers</button>
+            <span v-if="page.following_count" class="stat static"><strong>{{ page.following_count }}</strong> Following</span>
           </div>
 
           <div class="actions">
@@ -111,6 +112,7 @@
           <label>Contact email<input v-model.trim="edit.contact_email" type="email" maxlength="200"></label>
           <label>Contact phone<input v-model.trim="edit.contact_phone" type="tel" maxlength="40"></label>
           <label>Year founded<input v-model.number="edit.founded_year" type="number" min="1800" :max="new Date().getFullYear()"></label>
+          <label class="check-row"><input v-model="edit.show_owner" type="checkbox"> Show my linked personal account on this Page</label>
           <div class="photo-row">
             <label class="file-btn"><Icon name="camera" size="14" /> Page photo<input type="file" accept="image/*" hidden @change="onAvatar"></label>
             <label class="file-btn"><Icon name="image" size="14" /> Cover photo<input type="file" accept="image/*" hidden @change="onCover"></label>
@@ -189,6 +191,7 @@ interface PageView {
   is_verified?: boolean | null, verified_type?: string | null
   cover_url: string | null, website: string | null, location: string | null, contact_email: string | null
   contact_phone: string | null, founded_year: number | null, created_at: string
+  show_owner?: boolean, following_count?: number
   owner?: { user_id: string, username: string | null, display_name: string | null, full_name: string | null, avatar_url: string | null, is_verified: boolean | null, verified_type: string | null } | null
 }
 interface Follower { id: string, username: string | null, name: string, avatar_url: string | null, is_verified: boolean, verified_type: string | null }
@@ -212,7 +215,8 @@ const hasMore = ref(false)
 const admins = ref<Admin[]>([])
 const edit = reactive({
   name: '', category: '', bio: '', avatar_url: '' as string | null, cover_url: '' as string | null,
-  website: '', location: '', contact_email: '', contact_phone: '', founded_year: null as number | null
+  website: '', location: '', contact_email: '', contact_phone: '', founded_year: null as number | null,
+  show_owner: false
 })
 const photoSrc = ref<string | null>(null)
 const tab = ref<'posts' | 'photos' | 'veep' | 'studio' | 'about' | 'manage'>('posts')
@@ -300,7 +304,7 @@ const load = async () => {
     Object.assign(edit, {
       name: p.name, category: p.category ?? '', bio: p.bio ?? '', avatar_url: p.avatar_url, cover_url: p.cover_url,
       website: p.website ?? '', location: p.location ?? '', contact_email: p.contact_email ?? '',
-      contact_phone: p.contact_phone ?? '', founded_year: p.founded_year
+      contact_phone: p.contact_phone ?? '', founded_year: p.founded_year, show_owner: p.show_owner === true
     })
     await loadPosts(true)
     if (page.value.viewer_role) {
@@ -476,5 +480,7 @@ input, textarea, select { background: #0f172a; border: 1px solid #334155; border
   .profile-header { flex-direction: column; align-items: center; text-align: center; }
   h1, .actions, .stats { justify-content: center; }
 }
+.check-row { display: flex !important; flex-direction: row !important; align-items: center; gap: 0.5rem; }
+.check-row input { width: auto !important; }
 </style>
 

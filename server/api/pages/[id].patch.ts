@@ -23,6 +23,7 @@ export default defineEventHandler(async (event) => {
   if (body.avatar_url !== undefined) update.avatar_url = cleanText(body.avatar_url, 1000, 'Avatar')
   if (body.cover_url !== undefined) update.cover_url = cleanText(body.cover_url, 1000, 'Cover')
   if (body.location !== undefined) update.location = cleanText(body.location, 120, 'Location')
+  if (body.show_owner !== undefined) (update as Record<string, unknown>).show_owner = body.show_owner === true
   if (body.contact_phone !== undefined) update.contact_phone = cleanText(body.contact_phone, 40, 'Phone')
   if (body.contact_email !== undefined) {
     const email = cleanText(body.contact_email, 200, 'Email')

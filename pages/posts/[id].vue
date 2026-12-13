@@ -65,7 +65,8 @@
       <div ref="commentsSection" class="comments-section">
         <h3>Comments ({{ comments.length }})</h3>
 
-        <form class="comment-form" @submit.prevent="addComment">
+        <p v-if="post?.commentsLocked && !post?.isMine" class="post-error">Comments are turned off for this post.</p>
+        <form v-else class="comment-form" @submit.prevent="addComment">
           <textarea
             v-model="newComment"
             placeholder="Add a comment..."

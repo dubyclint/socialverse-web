@@ -33,6 +33,7 @@
         <ul v-if="menuOpen" class="post-menu" @click="menuOpen = false">
           <li v-if="isMine"><button type="button" @click="editing = true"><Icon name="edit" size="14" /> Edit post</button></li>
           <li v-if="isMine"><button type="button" @click="togglePin"><Icon name="pin" size="14" /> {{ pinnedAt ? 'Unpin from profile' : 'Pin to profile' }}</button></li>
+          <li v-if="isMine"><button type="button" @click="toggleCommentsLock"><Icon :name="commentsLocked ? 'unlock' : 'lock'" size="14" /> {{ commentsLocked ? 'Turn on commenting' : 'Turn off commenting' }}</button></li>
           <li v-if="isMine"><button type="button" @click="onDelete"><Icon name="trash" size="14" /> Delete post</button></li>
           <li><button type="button" @click="copyLink"><Icon name="copy" size="14" /> Copy link</button></li>
           <li v-if="!isMine"><button type="button" @click="report"><Icon name="flag" size="14" /> Report</button></li>
@@ -40,8 +41,11 @@
       </div>
     </header>
 
-    <div v-if="content" class="post-body">
-      <p ref="textEl" class="post-text" :class="{ clamp: !textOpen }">{{ content }}</p>
+    <div v-if="content && quoteBackground" class="quote-card" :style="{ background: quoteBackground }">
+      <p>{{ content }}</p>
+    </div>
+    <div v-else-if="content" class="post-body">
+      <p ref="textEl" class="post-text" :class="{ clamp: !textOpen, short: isShortText }">{{ content }}</p>
       <button v-if="textLong" type="button" class="read-more" @click="textOpen = !textOpen">{{ textOpen ? 'Show less' : 'Read more' }}</button>
     </div>
 
@@ -121,6 +125,7 @@
       v-if="commentsOpen"
       :post-id="post.id"
       :viewer-avatar="viewerAvatar"
+      :locked="commentsLocked && !isMine"
       @delta="commentsCount = Math.max(0, commentsCount + $event)"
       @synced="onCommentsSynced"
     />
@@ -135,6 +140,7 @@
 </template>
 
 <script setup lang="ts">
+import { QUOTE_BACKGROUNDS, SHORT_POST_CHARS, parsePostStyle } from '~/shared/post-style'
 import { useStatusRings } from '~/composables/useStatusRings'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import PresenceDot from '~/components/presence-dot.vue'
@@ -249,6 +255,23 @@ async function togglePin() {
     flash(r.pinned_at ? 'Pinned to your profile' : 'Unpinned')
   } catch (e: any) {
     flash(e?.data?.statusMessage || 'Could not update pin')
+  }
+}
+// Text-only posts: a chosen colour background (quote graphic), or bold/larger when short.
+const quoteBackground = computed(() => {
+  const style = parsePostStyle((props.post as { post_style?: unknown }).post_style)
+  return style && !media.value.length ? QUOTE_BACKGROUNDS[style.bg] : null
+})
+const isShortText = computed(() => !media.value.length && !props.post.repost_of && (content.value ?? '').trim().length <= SHORT_POST_CHARS)
+
+const commentsLocked = ref((props.post as { comments_locked?: boolean }).comments_locked === true)
+async function toggleCommentsLock() {
+  try {
+    const r = await $fetch<{ comments_locked: boolean }>(`/api/posts/${props.post.id}/comments-lock`, { method: 'POST', body: { locked: !commentsLocked.value } })
+    commentsLocked.value = r.comments_locked
+    flash(r.comments_locked ? 'Commenting turned off' : 'Commenting turned on')
+  } catch (e: any) {
+    flash(e?.data?.statusMessage || 'Could not update commenting')
   }
 }
 const commentsOpen = ref(false)
@@ -510,6 +533,9 @@ const formatTimeAgo = (value: string) => {
 
 .post-body { padding: 0 0.85rem 0.6rem; }
 
+.post-text.short { font-size: 1.25rem; font-weight: 700; line-height: 1.35; }
+.quote-card { display: flex; align-items: center; justify-content: center; min-height: 220px; margin: 0.4rem 0; padding: 1.5rem; border-radius: 14px; text-align: center; }
+.quote-card p { margin: 0; color: #fff; font-size: 1.4rem; font-weight: 800; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
 .post-text.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .read-more { background: none; border: 0; padding: 0; margin-top: 2px; color: #60a5fa; font-size: 0.78rem; font-weight: 600; cursor: pointer; min-height: 0; }
 .post-text {
