@@ -199,7 +199,7 @@ create policy chat_messages_member_read on public.chat_messages
 
 drop policy if exists chat_messages_send on public.chat_messages;
 create policy chat_messages_send on public.chat_messages
-  for insert to authenticated with check (sender_id = auth.uid() and public.is_chat_room_member(room_id));
+  for insert to authenticated with check (sender_id = auth.uid() and public.is_chat_room_member(room_id) and public.chat_contact_allowed(room_id));
 
 drop policy if exists chat_messages_update_own on public.chat_messages;
 create policy chat_messages_update_own on public.chat_messages
