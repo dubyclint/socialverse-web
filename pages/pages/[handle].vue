@@ -26,7 +26,7 @@
           </div>
 
           <div class="actions">
-            <template v-if="page.viewer_role">
+            <template v-if="page.viewer_role && !actingAsOtherPage">
               <button type="button" class="btn" @click="postAsPage"><Icon name="plus" size="16" /> Post as Page</button>
               <button type="button" class="btn secondary" @click="actAs">{{ isActive ? 'Acting as this Page' : 'Act as this Page' }}</button>
               <NuxtLink to="/chat" class="btn secondary"><Icon name="message-circle" size="16" /> Inbox</NuxtLink>
@@ -260,6 +260,8 @@ const setupSteps = computed(() => {
 })
 const canEdit = computed(() => page.value?.viewer_role === 'OWNER' || page.value?.viewer_role === 'MANAGER')
 const isActive = computed(() => context.activeActor?.id === page.value?.id)
+// Acting as one Page while viewing another the operator manages: show the visitor actions so Pages can follow each other.
+const actingAsOtherPage = computed(() => context.activeActor?.type === 'PAGE' && !isActive.value)
 const msg = (e: unknown, fallback: string) => {
   const err = e as { data?: { statusMessage?: string }, statusMessage?: string }
   return err.data?.statusMessage || err.statusMessage || fallback
