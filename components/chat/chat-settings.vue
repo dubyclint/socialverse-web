@@ -201,8 +201,8 @@
             />
             <settings-item
               icon="log-out"
-              title="Auto Logout"
-              :subtitle="`${(settings.general.idleLogoutMinutes || 480) < 60 ? `${settings.general.idleLogoutMinutes} minutes` : `${(settings.general.idleLogoutMinutes || 480) / 60} hours`} idle`"
+              title="Wallet lock"
+              :subtitle="`Password needed after ${(settings.general.idleLogoutMinutes || 30) < 60 ? `${settings.general.idleLogoutMinutes || 30} minutes` : `${settings.general.idleLogoutMinutes / 60} hours`} idle`"
               @click="currentSection = 'idleLogout'"
             />
             <settings-item

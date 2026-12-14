@@ -49,7 +49,7 @@ async function load() {
   } catch (e) { error.value = (e as { data?: { statusMessage?: string } })?.data?.statusMessage || 'Could not load the queue' } finally { loaded.value = true }
 }
 let poller: ReturnType<typeof setInterval> | null = null
-onMounted(() => { load(); poller = setInterval(load, 15000) })
+onMounted(() => { load(); poller = setInterval(() => { if (document.visibilityState === 'visible') void load() }, 15000) })
 onBeforeUnmount(() => { if (poller) clearInterval(poller) })
 </script>
 

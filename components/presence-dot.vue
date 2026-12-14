@@ -11,7 +11,7 @@ const { watchUser, isOnline } = useOnlineStatus()
 
 let timer: ReturnType<typeof setInterval> | null = null
 watch(() => props.userId, id => watchUser(id), { immediate: true })
-onMounted(() => { timer = setInterval(() => watchUser(props.userId), 50_000) })
+onMounted(() => { timer = setInterval(() => { if (document.visibilityState === 'visible') watchUser(props.userId) }, 50_000) })
 onBeforeUnmount(() => { if (timer) clearInterval(timer) })
 </script>
 

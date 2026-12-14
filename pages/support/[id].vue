@@ -137,7 +137,7 @@ async function decide(a: 'release' | 'cancel') {
   try { await $fetch(`/api/p2p/trades/${trade.value.id}/decide`, { method: 'POST', body: { action: a, note: decisionNote.value } }); await load() } catch (e) { error.value = errMsg(e) } finally { busy.value = false }
 }
 
-onMounted(() => { load(); poller = setInterval(load, 8000) })
+onMounted(() => { load(); poller = setInterval(() => { if (document.visibilityState === 'visible') void load() }, 8000) })
 onBeforeUnmount(() => { if (poller) clearInterval(poller) })
 </script>
 

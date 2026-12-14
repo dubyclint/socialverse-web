@@ -86,6 +86,7 @@
 
 <script setup lang="ts">
 import { Capacitor } from '@capacitor/core'
+import { Browser } from '@capacitor/browser'
 import { onMounted, reactive, ref, watch } from 'vue'
 
 interface Code { id: string, code: string, expires_at: string, max_uses: number, uses: number, is_active: boolean }
@@ -151,14 +152,10 @@ async function requestStatement() {
 }
 
 async function openDoc(s: Statement, format: 'pdf' | 'word') {
+  // Android/iOS WebViews cannot print or save blobs: hand the PDF to the system viewer, which can print and save it.
+  if (Capacitor.isNativePlatform() || format === 'word') return download(s, format)
   await run(async () => {
-    const html = await $fetch<string>(`/api/wallet/statements/${s.id}/document`, { query: { format: format === 'word' ? 'word' : 'html' }, responseType: 'text' })
-    if (format === 'word') {
-      const url = URL.createObjectURL(new Blob([html], { type: 'application/msword' }))
-      const a = Object.assign(document.createElement('a'), { href: url, download: `viorp-statement-${s.statement_code}.doc` })
-      a.click(); setTimeout(() => URL.revokeObjectURL(url), 10_000)
-      return
-    }
+    const html = await $fetch<string>(`/api/wallet/statements/${s.id}/document`, { query: { format: 'html' }, responseType: 'text' })
     // Print from a hidden frame so the authenticated document never needs a public URL (works on web and in native WebViews).
     const frame = Object.assign(document.createElement('iframe'), { srcdoc: html })
     frame.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0'
@@ -173,11 +170,14 @@ async function download(s: Statement, format: 'pdf' | 'word') {
     const { url } = await $fetch<{ url: string }>(`/api/wallet/statements/${s.id}/download-link`, { method: 'POST', body: { format } })
     if (Capacitor.isNativePlatform()) {
       const pub = useRuntimeConfig().public
-      // Capacitor hands navigation to an external host to the system browser; no popup, so no tap is needed after the await.
-      window.location.assign(String(pub.apiUrl || pub.siteUrl || '').replace(/\/$/, '') + url)
+      // Always an absolute https URL: a relative one would resolve inside the app bundle and 404.
+      const absolute = `${String(pub.apiUrl || pub.siteUrl || 'https://viorp.com').replace(/\/$/, '')}${url}`
+      // The in-app browser downloads/opens the file without leaving the app; older app builds fall back to the system browser.
+      if (Capacitor.isPluginAvailable('Browser')) await Browser.open({ url: absolute, presentationStyle: 'popover' })
+      else window.location.assign(absolute)
       return
     }
-    const a = Object.assign(document.createElement('a'), { href: url, download: `viorp-statement-${s.statement_code}.${format === 'word' ? 'doc' : 'pdf'}` })
+    const a = Object.assign(document.createElement('a'), { href: url, download: `viorp-statement-${s.statement_code}.${format === 'word' ? 'docx' : 'pdf'}` })
     document.body.appendChild(a); a.click(); a.remove()
   }, format === 'word' ? 'Word file downloading.' : 'PDF downloading.')
 }

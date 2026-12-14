@@ -381,6 +381,8 @@ export const rankPosts = async (
       shares_count: row.shares_count ?? 0,
       gifts_count: 0,
       views_count: row.views_count ?? 0,
+      comments_locked: row.comments_locked === true,
+      post_style: row.post_style ?? null,
       liked_by_me: likedPostIds.has(row.id),
       repost_of: null,
       author: pageAuthor

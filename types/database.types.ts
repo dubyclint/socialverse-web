@@ -28,6 +28,7 @@ export type Database = {
           created_by_user_id: string
           followers_count: number
           posts_count: number
+          show_owner: boolean
           created_at: string
           updated_at: string
         }
@@ -49,6 +50,7 @@ export type Database = {
           created_by_user_id: string
           followers_count?: number
           posts_count?: number
+          show_owner?: boolean
           created_at?: string
           updated_at?: string
         }
@@ -70,6 +72,7 @@ export type Database = {
           created_by_user_id?: string
           followers_count?: number
           posts_count?: number
+          show_owner?: boolean
           created_at?: string
           updated_at?: string
         }
@@ -2315,6 +2318,8 @@ export type Database = {
           scheduled_at: string | null
           scheduled_for: string | null
           pinned_at: string | null
+          comments_locked: boolean
+          post_style: Json | null
           views_count: number
           engaged_views_count: number
           language_tag: string | null
@@ -2356,6 +2361,8 @@ export type Database = {
           scheduled_at?: string | null
           scheduled_for?: string | null
           pinned_at?: string | null
+          comments_locked?: boolean
+          post_style?: Json | null
           views_count?: number
           engaged_views_count?: number
           language_tag?: string | null
@@ -2397,6 +2404,8 @@ export type Database = {
           scheduled_at?: string | null
           scheduled_for?: string | null
           pinned_at?: string | null
+          comments_locked?: boolean
+          post_style?: Json | null
           views_count?: number
           engaged_views_count?: number
           language_tag?: string | null

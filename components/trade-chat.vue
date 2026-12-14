@@ -116,7 +116,7 @@ async function send() {
 }
 
 watch(() => props.tradeId, () => { messages.value = []; load() }, { immediate: true })
-onMounted(() => { timer = setInterval(load, 4000) })
+onMounted(() => { timer = setInterval(() => { if (document.visibilityState === 'visible') void load() }, 4000) })
 onBeforeUnmount(() => { if (timer) clearInterval(timer) })
 </script>
 

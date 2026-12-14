@@ -144,6 +144,8 @@ export default defineEventHandler(async (event): Promise<PostsResponse> => {
       content: row.content ?? '',
       created_at: row.created_at,
       pinned_at: row.pinned_at ?? null,
+      comments_locked: row.comments_locked === true,
+      post_style: row.post_style ?? null,
       views_count: row.views_count ?? 0,
       media: row.media_urls ?? [],
       hashtags: row.hashtags ?? [],

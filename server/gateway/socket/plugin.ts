@@ -17,6 +17,7 @@ import { registerCallHandlers } from './calls'
 import { assertAllowed } from '~/server/utils/staff'
 import { pageRoomsById, pageSenderOverride } from '~/server/utils/page-chat'
 import { readReceiptsOn } from '~/server/utils/privacy-visibility'
+import { contactRefusalInRoom } from '~/server/utils/contact-controls'
 
 const EDIT_WINDOW_MS = 10 * 60 * 1000
 
@@ -245,6 +246,8 @@ export default defineNitroPlugin((nitroApp: any) => {
         if (!text && !attachments.length) return fail('Invalid message')
         if (text.length > 2000) return fail('Message too long')
         if (!(await isMember(chatId, socket.userId))) return fail('Not a member of this chat')
+        const refusal = await contactRefusalInRoom(admin, chatId, socket.userId, 'message')
+        if (refusal) return fail(refusal)
 
         // Disappearing messages are a room-level setting, so the expiry is
         // stamped on write and enforced when history is read.

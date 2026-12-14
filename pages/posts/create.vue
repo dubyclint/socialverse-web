@@ -32,6 +32,23 @@
             <span :class="{ 'char-warning': postContent.length > 1800 }">{{ postContent.length }}/2000</span>
           </div>
 
+          <div v-if="!mediaItems.length && postContent.trim().length <= QUOTE_MAX_CHARS" class="quote-picker" role="radiogroup" aria-label="Post background">
+            <button type="button" class="quote-swatch plain" :class="{ on: !quoteBg }" aria-label="No background" @click="quoteBg = ''">Aa</button>
+            <button
+              v-for="(css, key) in QUOTE_BACKGROUNDS"
+              :key="key"
+              type="button"
+              class="quote-swatch"
+              :class="{ on: quoteBg === key }"
+              :style="{ background: css }"
+              :aria-label="`${key} background`"
+              @click="quoteBg = String(key)"
+            />
+          </div>
+          <div v-if="quoteActive && postContent.trim()" class="quote-preview" :style="{ background: QUOTE_BACKGROUNDS[quoteBg] }">
+            <p>{{ postContent }}</p>
+          </div>
+
           <div v-if="mediaItems.length" class="media-preview-grid">
             <div v-for="(item, index) in mediaItems" :key="item.previewUrl" class="media-preview">
               <video v-if="item.isVideo" :src="item.previewUrl" controls playsinline preload="metadata" />
@@ -169,6 +186,7 @@
 </template>
 
 <script setup lang="ts">
+import { QUOTE_BACKGROUNDS, QUOTE_MAX_CHARS } from '~/shared/post-style'
 import { normalizeMediaFile, refreshDeviceMedia } from '~/utils/media-normalize'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { formatScheduleWhen, localPartsToIso, minScheduleAt, scheduleTimeZoneLabel, toLocalParts } from '~/utils/schedule'
@@ -241,6 +259,8 @@ const allowSharing = computed({
 })
 
 const mediaItems = ref<ComposerMedia[]>([])
+const quoteBg = ref('')
+const quoteActive = computed(() => !!quoteBg.value && !mediaItems.value.length && postContent.value.trim().length <= QUOTE_MAX_CHARS)
 const publishing = ref(false)
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const successMessage = ref('')
@@ -386,6 +406,7 @@ const publishPost = async () => {
         privacy: selectedPrivacy.value,
         tags: hashtags,
         media,
+        style: quoteActive.value ? { type: 'quote', bg: quoteBg.value } : undefined,
         scheduledAt: scheduleAt.value || undefined,
         languageTag: languageTag.value || undefined
       }
@@ -396,6 +417,7 @@ const publishPost = async () => {
     postsStore.clearDraft()
     clearMedia()
     postContent.value = ''
+    quoteBg.value = ''
     publishing.value = false
     if (scheduleAt.value) {
       successMessage.value = `Scheduled — it will publish ${formatScheduleWhen(scheduleAt.value)}.`
@@ -678,4 +700,10 @@ onBeforeUnmount(clearMedia)
 .schedule-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .schedule-chip { font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid #475569; color: #e2e8f0; }
 .schedule-dt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.quote-picker { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.5rem 0; }
+.quote-swatch { width: 32px; height: 32px; border-radius: 8px; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.quote-swatch.plain { background: #f1f5f9; color: #334155; font-weight: 700; font-size: 0.8rem; }
+.quote-swatch.on { border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35); }
+.quote-preview { display: flex; align-items: center; justify-content: center; min-height: 200px; padding: 1.25rem; border-radius: 14px; text-align: center; margin-bottom: 0.5rem; }
+.quote-preview p { margin: 0; color: #fff; font-size: 1.35rem; font-weight: 800; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
 </style>

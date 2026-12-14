@@ -4,6 +4,8 @@ import { requireUser } from '~/server/utils/auth'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { enforceRateLimit } from '~/server/utils/rate-limit'
 import { loadBlockedIds } from '~/server/utils/pals'
+import { resolveActor } from '~/server/utils/actor'
+import { setPageFollow } from '~/server/utils/page-follow-edges'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -25,6 +27,17 @@ export default defineEventHandler(async (event) => {
 
   const body = await readBody<FollowBody>(event).catch(() => null)
   const service = getServiceClient()
+
+  // Acting as a Page: the Page follows on its own, separate from the owner's personal follows.
+  const actor = await resolveActor(event)
+  if (actor.type === 'PAGE') {
+    const desiredByBody = typeof body?.follow === 'boolean' ? body.follow : body?.action === 'follow' ? true : body?.action === 'unfollow' ? false : undefined
+    // A block between the operator and the person also stops the operator's Pages from following them.
+    const blockedForPage = (await loadBlockedIds(service, user.id)).has(targetId)
+    if (blockedForPage && desiredByBody === true) throw createError({ statusCode: 403, statusMessage: 'You cannot follow this user' })
+    const following = await setPageFollow(actor.id, user.id, { userId: targetId }, blockedForPage ? false : desiredByBody)
+    return { success: true, following, action: following ? 'followed' : 'unfollowed', followers_count: null }
+  }
 
   const [{ data: target }, { data: existing }, blocked] = await Promise.all([
     service.from('user').select('user_id').eq('user_id', targetId).maybeSingle(),

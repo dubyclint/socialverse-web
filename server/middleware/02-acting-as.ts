@@ -5,11 +5,9 @@ import { isActingAsPage, resolveActor } from '~/server/utils/actor'
 // a Page identity is refused so it can never surface as the person instead.
 const PERSONAL_ONLY = [
   /^\/api\/posts\/[^/]+\/(pewgift|share|repost|report)(\/|$)/,
-  /^\/api\/follows(\/|$)/,
   /^\/api\/status\/[^/]+\/(like|gift)$/,
   /^\/api\/pals(\/|$)/,
-  /^\/api\/pewgift(\/(?!send-to-posts$)|$)/,
-  /^\/api\/pages\/[^/]+\/follow$/
+  /^\/api\/pewgift(\/(?!send-to-posts$)|$)/
 ]
 
 export default defineEventHandler(async (event) => {

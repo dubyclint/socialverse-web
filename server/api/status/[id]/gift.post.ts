@@ -52,5 +52,13 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: insufficient ? 402 : 500, statusMessage: insufficient ? 'Not enough PEW in your wallet' : 'Gift failed' })
   }
   await db.from('status_gifts').insert({ status_id: status.id, sender_id: user.id, recipient_id: status.user_id, amount })
+  await db.from('notifications').insert({
+    recipient_id: status.user_id,
+    notifier_id: user.id,
+    event_type: 'GIFT_RECEIVED',
+    source_id: status.id,
+    message_text: `sent you ${amount} PEW on your status`,
+    is_read: false
+  })
   return { success: true, data: { amount } }
 })

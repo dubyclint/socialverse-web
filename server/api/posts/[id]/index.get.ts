@@ -8,6 +8,8 @@ export interface PostDetailView {
   id: string
   title: string | null
   repostOf: string | null
+  commentsLocked: boolean
+  postStyle: unknown
   content: string
   media: string[]
   tags: string[]
@@ -63,6 +65,8 @@ export default defineEventHandler(async (event): Promise<{ success: boolean, dat
       title: parseRepostRef(post.title) ? null : post.title,
       repostOf: parseRepostRef(post.title),
       content: post.content,
+      commentsLocked: (post as { comments_locked?: boolean }).comments_locked === true,
+      postStyle: (post as { post_style?: unknown }).post_style ?? null,
       media: post.media_urls ?? [],
       tags: post.hashtags ?? [],
       privacy: post.privacy,

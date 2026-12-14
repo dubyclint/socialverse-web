@@ -1,4 +1,5 @@
 // services/authService.ts
+import type { Profile } from '~/types/profile'
 export const authService = {
   async getSession() {
     const client = useSupabaseClient()
@@ -9,8 +10,8 @@ export const authService = {
   async signIn(email: string, password: string) {
     const client = useSupabaseClient()
     try {
-      const tokens = await $fetch<{ access_token: string, refresh_token: string }>('/api/auth/login', { method: 'POST', body: { email, password } })
-      return await client.auth.setSession(tokens)
+      const { profile, ...tokens } = await $fetch<{ access_token: string, refresh_token: string, profile?: Profile | null }>('/api/auth/login', { method: 'POST', body: { email, password } })
+      return { ...(await client.auth.setSession(tokens)), profile: profile ?? null }
     } catch (err) {
       const message = (err as { data?: { statusMessage?: string }, statusMessage?: string })?.data?.statusMessage
         || (err as { statusMessage?: string })?.statusMessage || 'Sign in failed'

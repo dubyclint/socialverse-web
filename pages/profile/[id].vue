@@ -84,7 +84,7 @@
                 </NuxtLink>
               </template>
               <template v-else>
-                <button type="button" class="btn" @click="openChat">
+                <button v-if="profile.can_message !== false" type="button" class="btn" @click="openChat">
                   <Icon name="message-circle" size="16" /> Message
                 </button>
                 <SocialPalButton
@@ -188,6 +188,7 @@ type PalStatus = 'none' | 'friends' | 'outgoing' | 'incoming'
 
 interface PublicProfile {
   user_id: string
+  can_message?: boolean
   username: string | null
   display_name: string | null
   full_name: string | null

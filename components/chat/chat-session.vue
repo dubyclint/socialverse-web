@@ -3,18 +3,39 @@
 
 <template>
   <div class="chat-session" :style="themeStyle">
+    <Teleport to="body">
+      <div v-if="restrictOpen" class="restrict-backdrop" @click.self="restrictOpen = false">
+        <form class="restrict-sheet" @submit.prevent="saveRestrict()">
+          <h3>Restrict {{ chat.name }}</h3>
+          <p class="restrict-hint">They won't know. Blocked messages and calls fail on their side until the time ends.</p>
+          <label class="restrict-row"><input v-model="restrictForm.messages" type="checkbox"> Messages</label>
+          <label class="restrict-row"><input v-model="restrictForm.voice" type="checkbox"> Voice calls</label>
+          <label class="restrict-row"><input v-model="restrictForm.video" type="checkbox"> Video calls</label>
+          <select v-model.number="restrictForm.minutes" class="restrict-select" aria-label="For how long">
+            <option v-for="d in RESTRICT_DURATIONS" :key="d.minutes" :value="d.minutes">{{ d.label }}</option>
+          </select>
+          <p v-if="activeRestriction" class="restrict-hint">Active until {{ new Date(activeRestriction.until).toLocaleString() }}</p>
+          <p v-if="restrictError" class="restrict-error">{{ restrictError }}</p>
+          <div class="restrict-actions">
+            <button v-if="activeRestriction" type="button" class="restrict-btn ghost" :disabled="restrictBusy" @click="liftRestrict">Lift restriction</button>
+            <button type="submit" class="restrict-btn" :disabled="restrictBusy || !(restrictForm.messages || restrictForm.voice || restrictForm.video)">Save</button>
+          </div>
+        </form>
+      </div>
+    </Teleport>
+
     <!-- Chat Header -->
     <div class="session-header">
       <div v-if="selectionMode" class="selection-bar">
         <button class="header-btn" title="Cancel selection" @click="clearSelection"><icon name="x" /></button>
         <span class="selection-count">{{ selectedMessages.length }} selected</span>
         <div class="selection-actions">
-          <button v-if="singleSelected && !isGone(singleSelected)" class="sel-btn" @click="replySelected">Reply <icon name="corner-up-left" size="14" /></button>
-          <button v-if="copyableSelected.length" class="sel-btn" @click="copySelected">{{ selectionCopied ? 'Copied' : 'Copy' }} <icon name="copy" size="14" /></button>
-          <button v-if="forwardableSelected.length" class="sel-btn" @click="forwardSelected">Forward <icon name="forward" size="14" /></button>
-          <button class="sel-btn danger" @click="askDelete([...selectedIds])">Delete <icon name="trash-2" size="14" /></button>
-          <button v-if="singleSelected && !isGone(singleSelected) && singleSelected.content" class="sel-btn" @click="translateSelected">Translate <icon name="globe" size="14" /></button>
-          <button v-if="canEditSelected" class="sel-btn" @click="editSelected">Edit <icon name="edit-2" size="14" /></button>
+          <button v-if="singleSelected && !isGone(singleSelected)" class="sel-btn" title="Reply" aria-label="Reply" @click="replySelected"><icon name="corner-up-left" size="18" /></button>
+          <button v-if="copyableSelected.length" class="sel-btn" :title="selectionCopied ? 'Copied' : 'Copy'" aria-label="Copy" @click="copySelected"><icon :name="selectionCopied ? 'check' : 'copy'" size="18" /></button>
+          <button v-if="forwardableSelected.length" class="sel-btn" title="Forward" aria-label="Forward" @click="forwardSelected"><icon name="forward" size="18" /></button>
+          <button v-if="singleSelected && !isGone(singleSelected) && singleSelected.content" class="sel-btn" title="Translate" aria-label="Translate" @click="translateSelected"><icon name="globe" size="18" /></button>
+          <button v-if="canEditSelected" class="sel-btn" title="Edit" aria-label="Edit" @click="editSelected"><icon name="edit-2" size="18" /></button>
+          <button class="sel-btn danger" title="Delete" aria-label="Delete" @click="askDelete([...selectedIds])"><icon name="trash-2" size="18" /></button>
         </div>
       </div>
       <div class="header-left">
@@ -103,6 +124,10 @@
             <button v-if="chat.type === 'direct'" @click="blockUser" class="menu-item danger">
               <icon name="user-x" />
               Block User
+            </button>
+            <button v-if="chat.type === 'direct' && chat.userId" @click="openRestrict" class="menu-item">
+              <icon name="clock" />
+              {{ activeRestriction ? 'Edit restriction' : 'Restrict messages & calls' }}
             </button>
             <button @click="clearChat" class="menu-item danger">
               <icon name="trash-2" />
@@ -368,7 +393,7 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
+import { ref, reactive, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useNuxtApp } from '#app'
 import { useSocket } from '@/composables/use-socket'
@@ -1072,6 +1097,46 @@ const blockUser = async () => {
   }
 }
 
+// Time-limited restriction of one person's messages/calls; enforced by the server.
+const RESTRICT_DURATIONS = [
+  { minutes: 60, label: '1 hour' }, { minutes: 8 * 60, label: '8 hours' }, { minutes: 24 * 60, label: '24 hours' },
+  { minutes: 7 * 24 * 60, label: '7 days' }, { minutes: 30 * 24 * 60, label: '30 days' }, { minutes: 365 * 24 * 60, label: '1 year' }
+]
+const restrictOpen = ref(false)
+const restrictBusy = ref(false)
+const restrictError = ref('')
+const activeRestriction = ref(null)
+const restrictForm = reactive({ messages: true, voice: true, video: true, minutes: 24 * 60 })
+const loadRestriction = async () => {
+  activeRestriction.value = null
+  if (props.chat?.type !== 'direct' || !props.chat.userId) return
+  try {
+    const res = await $fetch('/api/chat/restrictions', { query: { userId: props.chat.userId } })
+    const r = res.restrictions?.[0] ?? null
+    activeRestriction.value = r
+    if (r) Object.assign(restrictForm, { messages: r.block_messages, voice: r.block_voice, video: r.block_video })
+  } catch { /* optional */ }
+}
+const openRestrict = async () => {
+  showMoreMenu.value = false
+  restrictError.value = ''
+  restrictOpen.value = true
+  await loadRestriction()
+}
+const saveRestrict = async (minutes = restrictForm.minutes) => {
+  restrictBusy.value = true
+  restrictError.value = ''
+  try {
+    const res = await $fetch('/api/chat/restrictions', { method: 'POST', body: { userId: props.chat.userId, minutes, messages: restrictForm.messages, voice: restrictForm.voice, video: restrictForm.video } })
+    activeRestriction.value = res.restriction
+    restrictOpen.value = false
+  } catch (e) {
+    restrictError.value = e?.data?.statusMessage || 'Could not save'
+  } finally { restrictBusy.value = false }
+}
+const liftRestrict = () => saveRestrict(0)
+watch(() => props.chat?.id, () => { activeRestriction.value = null })
+
 const clearChat = async () => {
   showMoreMenu.value = false
   try {
@@ -1119,9 +1184,22 @@ watch(() => props.messages, () => {
 .session-header { position: relative; }
 .selection-bar { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: var(--bg-secondary, #111827); color: var(--text-primary, #f9fafb); }
 .selection-count { font-weight: 600; white-space: nowrap; }
-.selection-actions { display: flex; gap: 6px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
-.sel-btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; font-size: 13px; color: inherit; white-space: nowrap; background: rgba(255, 255, 255, 0.08); border: 0; border-radius: 999px; cursor: pointer; }
+.selection-actions { display: flex; gap: 4px; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.sel-btn { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; color: inherit; background: transparent; border: 0; border-radius: 50%; cursor: pointer; }
+.sel-btn:hover, .sel-btn:focus-visible { background: rgba(255, 255, 255, 0.1); }
 .sel-btn.danger { color: #f87171; }
+.restrict-backdrop { position: fixed; inset: 0; z-index: 1300; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.55); }
+.restrict-sheet { width: 100%; max-width: 420px; padding: 18px; display: flex; flex-direction: column; gap: 10px; background: #111827; color: #f9fafb; border-radius: 18px 18px 0 0; }
+.restrict-sheet h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.restrict-hint { margin: 0; font-size: 12px; color: #9ca3af; }
+.restrict-error { margin: 0; font-size: 12px; color: #f87171; }
+.restrict-row { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.restrict-select { padding: 10px; color: inherit; background: #0b1220; border: 1px solid #374151; border-radius: 10px; }
+.restrict-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.restrict-btn { padding: 9px 16px; font-weight: 600; color: #fff; background: #4f46e5; border: 0; border-radius: 999px; }
+.restrict-btn.ghost { color: #f87171; background: transparent; }
+.restrict-btn:disabled { opacity: 0.5; }
+@media (min-width: 640px) { .restrict-backdrop { align-items: center; } .restrict-sheet { border-radius: 18px; } }
 .message-wrapper.selecting { position: relative; padding-left: 34px; cursor: pointer; user-select: none; }
 .message-wrapper.is-selected { background: rgba(34, 197, 94, 0.16); }
 .select-check { position: absolute; top: 50%; left: 8px; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; font-size: 12px; color: transparent; border: 2px solid #9ca3af; border-radius: 50%; transform: translateY(-50%); }
@@ -1362,7 +1440,7 @@ watch(() => props.messages, () => {
 }
 
 .message-wrapper {
-  margin-bottom: 2px;
+  margin-bottom: 6px;
 }
 
 .message-wrapper.own-message {

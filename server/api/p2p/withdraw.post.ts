@@ -1,3 +1,4 @@
+import { requireRecentAuth } from '~/server/utils/wallet-lock'
 import { assertFeatureEnabled } from '~/server/utils/mobile-app-config'
 import { requireAuth } from '~/server/gateway/auth/auth-bouncer'
 import { getServiceClient } from '~/server/utils/supabase-admin'
@@ -8,6 +9,7 @@ import { resolvePayoutName } from '~/server/utils/kyc'
 /** P2P withdrawal of `amount` USD from the withdrawable balance (already net of the fee); held in escrow until the seller pays. */
 export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)
+  await requireRecentAuth(event, user.id)
   await assertFeatureEnabled('p2p')
   const body = await readBody<{ listingId?: string, amount?: number, payout?: { name?: string, account?: string, bank?: string, note?: string } }>(event)
   const listingId = requireUuid(body.listingId, 'listingId')

@@ -7,7 +7,10 @@
       class="tab"
       :class="{ active: isActive(tab.to) }"
     >
-      <Icon :name="tab.icon" size="22" />
+      <span class="tab-icon">
+        <Icon :name="tab.icon" size="22" />
+        <span v-if="tab.to === '/wallet' && gifts > 0" class="gift-dot" aria-label="Unopened gifts" />
+      </span>
       <span>{{ $t(tab.labelKey, tab.label) }}</span>
     </NuxtLink>
   </nav>
@@ -18,6 +21,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
+const { gifts } = useUnreadCounts()
 
 const tabs = [
   { to: '/feed', label: 'Feed', labelKey: 'navigation.feed', icon: 'home' },
@@ -55,6 +59,9 @@ const isActive = (to: string) => path.value.startsWith(to)
   color: #94a3b8;
   text-decoration: none;
 }
+
+.tab-icon { position: relative; display: inline-flex; }
+.gift-dot { position: absolute; top: -2px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 0 2px #0f172a; }
 
 .tab.active {
   color: #818cf8;

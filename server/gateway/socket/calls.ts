@@ -1,6 +1,7 @@
 import type { Server as SocketIOServer, Socket } from 'socket.io'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { sendPushAlert } from '../../utils/send-push-alert'
+import { contactRefusal, contactRefusalInRoom } from '../../utils/contact-controls'
 
 /** Everyone on a call, caller included. */
 export const MAX_CALL_PARTICIPANTS = 8
@@ -226,6 +227,8 @@ export const registerCallHandlers = (ctx: CallContext) => {
     const chatId = data?.chatId
     if (!userId || !chatId) return ack?.({ success: false, error: 'Invalid call request' })
     if (!(await isMember(chatId, userId))) return ack?.({ success: false, error: 'Not a member of this chat' })
+    const refusal = await contactRefusalInRoom(admin, chatId, userId, data.callType === 'video' ? 'video' : 'voice')
+    if (refusal) return ack?.({ success: false, error: refusal })
 
     const { data: memberRows } = await admin.from('chat_room_members').select('user_id').eq('room_id', chatId)
     const members = ((memberRows ?? []) as { user_id: string }[]).map(row => row.user_id).filter(id => id !== userId)
@@ -278,7 +281,14 @@ export const registerCallHandlers = (ctx: CallContext) => {
 
     const allowed: string[] = []
     for (const id of candidates) {
-      if ((await isMember(call.chatId, id)) || (await sharesChat(admin, userId, id))) allowed.push(id)
+      const kind = call.mode === 'VIDEO' ? 'video' : 'voice'
+      // Members of this call's room follow the same rule as the first ring (groups open, 1:1 checked); others are direct contacts.
+      if (await isMember(call.chatId, id)) {
+        // Groups and Page inboxes stay open; in a 1:1 room the adder (possibly a guest) needs direct contact permission.
+        const { data: room } = await admin.from('chat_rooms').select('is_group_chat, page_id').eq('id', call.chatId).maybeSingle()
+        if (!(room?.is_group_chat || room?.page_id) && (await contactRefusal(admin, userId, id, kind))) continue
+      } else if (!(await sharesChat(admin, userId, id)) || (await contactRefusal(admin, userId, id, kind))) continue
+      allowed.push(id)
     }
     if (!allowed.length) return ack?.({ success: false, error: 'Nobody to add' })
 

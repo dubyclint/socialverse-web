@@ -1,3 +1,4 @@
+import { requireRecentAuth } from '~/server/utils/wallet-lock'
 // server/api/wallet/transfer.post.ts
 import { serverSupabaseClient } from '#supabase/server'
 import { requireAuth } from '~/server/gateway/auth/auth-bouncer'
@@ -6,6 +7,7 @@ import { assertAllowed } from '~/server/utils/staff'
 
 export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)
+  await requireRecentAuth(event, user.id)
   await assertAllowed(user.id, 'wallet')
   const body = await readBody(event) // { counterpartId, amount, type }
   

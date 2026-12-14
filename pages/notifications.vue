@@ -14,18 +14,37 @@
     <!-- ✅ FIXED: Wrap entire notifications content in ClientOnly -->
     <ClientOnly>
       <div class="notifications-container">
-        <ul v-if="notifications.length" class="notifications-list">
-          <li v-for="note in notifications" :key="note.id" class="notification-item" :class="{ unread: !note.is_read }">
-            <NuxtLink :to="linkFor(note)" class="notification-link">
-              <span class="notification-icon"><Icon :name="metaFor(note).icon" size="18" /></span>
-              <div class="notification-content">
-                <strong class="notification-type">{{ metaFor(note).label }}</strong>
-                <span class="notification-message">{{ note.message_text }}</span>
-              </div>
-            </NuxtLink>
-            <small class="notification-time">{{ formatTime(note.created_at) }}</small>
-          </li>
-        </ul>
+        <template v-if="notifications.length">
+          <section v-for="group in grouped" :key="group.title">
+            <h4 class="notification-group">{{ group.title }}</h4>
+            <ul class="notifications-list">
+              <li v-for="note in group.items" :key="note.id" class="notification-item" :class="{ unread: !note.is_read }">
+                <NuxtLink :to="linkFor(note)" class="notification-link">
+                  <span class="notification-avatar">
+                    <img v-if="note.notifier?.avatar_url" :src="note.notifier.avatar_url" alt="" loading="lazy">
+                    <span v-else class="notification-icon"><Icon :name="metaFor(note).icon" size="18" /></span>
+                    <span v-if="note.notifier" class="notification-badge"><Icon :name="metaFor(note).icon" size="11" /></span>
+                  </span>
+                  <div class="notification-content">
+                    <p class="notification-message">
+                      <strong v-if="note.notifier" class="notification-name">{{ nameOf(note) }}</strong>
+                      <strong v-else class="notification-type">{{ metaFor(note).label }}</strong>
+                      {{ note.message_text }}
+                    </p>
+                    <small class="notification-time">{{ formatTime(note.created_at) }}</small>
+                  </div>
+                </NuxtLink>
+                <div v-if="note.event_type === 'PAL_REQUEST' && note.notifier_id && palState[note.notifier_id]" class="notification-actions">
+                  <template v-if="palState[note.notifier_id] === 'pending'">
+                    <button type="button" class="n-btn primary" @click="respondPal(note.notifier_id, 'accept')">Accept</button>
+                    <button type="button" class="n-btn" @click="respondPal(note.notifier_id, 'decline')">Decline</button>
+                  </template>
+                  <span v-else class="n-done">{{ palState[note.notifier_id] === 'accept' ? 'You are now PALs' : 'Request declined' }}</span>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </template>
         <div v-else class="empty-state">
           <Icon name="bell-off" size="48" />
           <p>No notifications yet.</p>
@@ -44,7 +63,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 
 definePageMeta({
   middleware: ['auth', 'profile-completion', 'language-check'],
@@ -67,12 +86,58 @@ interface NotificationItem {
   message_text: string | null
   is_read: boolean | null
   created_at: string
+  notifier?: { user_id: string, username: string | null, display_name: string | null, avatar_url: string | null } | null
 }
 
 const notifications = ref<NotificationItem[]>([])
-const { markNotificationsRead } = useUnreadCounts()
+const { markNotificationsRead, refresh: refreshCounts } = useUnreadCounts()
+
+const nameOf = (note: NotificationItem) => note.notifier?.display_name || note.notifier?.username || 'Someone'
+
+// Facebook-style sections.
+const grouped = computed(() => {
+  const startOfToday = new Date().setHours(0, 0, 0, 0)
+  const weekAgo = startOfToday - 6 * 86_400_000
+  const groups = [
+    { title: 'Today', items: [] as NotificationItem[] },
+    { title: 'This week', items: [] as NotificationItem[] },
+    { title: 'Earlier', items: [] as NotificationItem[] }
+  ]
+  for (const note of notifications.value) {
+    const at = new Date(note.created_at).getTime()
+    groups[at >= startOfToday ? 0 : at >= weekAgo ? 1 : 2]!.items.push(note)
+  }
+  return groups.filter(g => g.items.length)
+})
+
+// Accept/decline PAL requests right from the notification.
+const palRequestIds = ref<Record<string, string>>({})
+const palState = ref<Record<string, 'pending' | 'accept' | 'decline'>>({})
+const loadPalRequests = async () => {
+  try {
+    const res = await $fetch<{ incoming?: { requestId: string, user: { user_id?: string, id?: string } | null }[] }>('/api/pals/requests')
+    for (const r of res.incoming ?? []) {
+      const uid = r.user?.user_id ?? r.user?.id
+      if (!uid) continue
+      palRequestIds.value[uid] = r.requestId
+      palState.value[uid] = 'pending'
+    }
+  } catch { /* actions are optional */ }
+}
+const respondPal = async (userId: string, action: 'accept' | 'decline') => {
+  const requestId = palRequestIds.value[userId]
+  if (!requestId) return
+  palState.value[userId] = action
+  try {
+    await $fetch('/api/pals/respond', { method: 'POST', body: { requestId, action } })
+    void refreshCounts()
+  } catch {
+    palState.value[userId] = 'pending'
+  }
+}
 
 onMounted(async () => {
+  void loadPalRequests()
   try {
     const res = await $fetch<{ data: NotificationItem[] }>('/api/user/notifications', { query: { limit: 50 } })
     notifications.value = res.data ?? []
@@ -102,10 +167,12 @@ const EVENT_META: Record<string, { label: string, icon: string }> = {
 
 const metaFor = (note: NotificationItem) => EVENT_META[note.event_type] ?? { label: 'Update', icon: 'bell' }
 
-const POST_EVENTS = new Set(['COMMENT_ADDED', 'COMMENT_REPLY', 'MENTION', 'TAG', 'POST_LIKE', 'GIFT_RECEIVED', 'POST_SHARED'])
+const POST_EVENTS = new Set(['COMMENT_ADDED', 'COMMENT_REPLY', 'MENTION', 'TAG', 'POST_LIKE', 'POST_SHARED'])
 
 const linkFor = (note: NotificationItem): string => {
   const lower = (note.message_text || '').toLowerCase()
+  // Gift source ids can be a post, chat, stream or status; the wallet is where gifts are opened.
+  if (note.event_type === 'GIFT_RECEIVED') return '/wallet'
   if (lower.includes('your status')) return '/my-status'
   if (lower.includes('their status') && note.notifier_id) return `/status?u=${note.notifier_id}`
   if (POST_EVENTS.has(note.event_type) && note.source_id) return `/posts/${note.source_id}`
@@ -131,6 +198,15 @@ function formatTime(ts: string) {
 .notification-link { display: flex; align-items: flex-start; gap: 0.75rem; color: inherit; text-decoration: none; flex: 1; min-width: 0; }
 .notification-icon { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 999px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
 .notification-content { min-width: 0; overflow-wrap: anywhere; }
+.notification-group { margin: 1rem 0 0.5rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #94a3b8; }
+.notification-avatar { position: relative; flex-shrink: 0; width: 2.75rem; height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; }
+.notification-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 999px; }
+.notification-badge { position: absolute; right: -2px; bottom: -2px; display: inline-flex; align-items: center; justify-content: center; width: 1.15rem; height: 1.15rem; border-radius: 999px; background: #3b82f6; color: #fff; box-shadow: 0 0 0 2px #1e293b; }
+.notification-name { color: #fff; font-weight: 700; margin-right: 0.25rem; }
+.notification-actions { display: flex; gap: 0.5rem; margin: 0.6rem 0 0 3.5rem; }
+.n-btn { padding: 0.4rem 1rem; font-size: 0.85rem; font-weight: 600; color: #e2e8f0; background: #334155; border: 0; border-radius: 0.5rem; cursor: pointer; }
+.n-btn.primary { color: #fff; background: #4f46e5; }
+.n-done { font-size: 0.85rem; color: #94a3b8; }
 .notification-type { margin-right: 0.35rem; color: #93c5fd; }
 .notification-item.unread {
   border-left: 3px solid #ef4444;
