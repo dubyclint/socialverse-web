@@ -1,4 +1,5 @@
-import { ref, shallowRef, computed, markRaw } from 'vue'
+import { Capacitor, registerPlugin } from '@capacitor/core'
+import { ref, shallowRef, computed, markRaw, watch } from 'vue'
 import { useSocket } from '~/composables/use-socket'
 import { useRingtone } from '~/composables/use-ringtone'
 
@@ -34,6 +35,27 @@ interface Peer {
   /** We sent the offer, so we drive ICE restarts. */
   offerer: boolean
   restarted: boolean
+  /** Our offer lost a glare race; send it again once the remote one is answered. */
+  reoffer?: boolean
+}
+
+// Native: keeps the screen on and runs a foreground "ongoing call" service so the call survives
+// leaving the call screen or the app. Web: Screen Wake Lock. Older app builds without the plugin just skip it.
+const CallSession = registerPlugin<{ start: (o: { title: string }) => Promise<void>, stop: () => Promise<void> }>('CallSession')
+let wakeLock: { release: () => Promise<void> } | null = null
+const keepAwake = async (on: boolean, title = 'Viorp call') => {
+  if (Capacitor.isNativePlatform()) {
+    try { await (on ? CallSession.start({ title }) : CallSession.stop()) } catch { /* plugin missing on older builds */ }
+    return
+  }
+  try {
+    if (on && !wakeLock && document.visibilityState === 'visible') {
+      wakeLock = (await (navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } }).wakeLock?.request('screen')) ?? null
+    } else if (!on && wakeLock) {
+      await wakeLock.release()
+      wakeLock = null
+    }
+  } catch { wakeLock = null }
 }
 
 const AUDIO_CONSTRAINTS: MediaTrackConstraints = {
@@ -386,6 +408,10 @@ export const useWebrtcCall = () => {
   }
 
   const toggleVideo = () => {
+    if (!localStream.value?.getVideoTracks().length) {
+      void upgradeToVideo()
+      return
+    }
     isVideoOff.value = !isVideoOff.value
     localStream.value?.getVideoTracks().forEach(track => (track.enabled = !isVideoOff.value))
   }
@@ -418,6 +444,40 @@ export const useWebrtcCall = () => {
     } catch (err) {
       console.warn('[call] camera switch failed', err)
       error.value = 'Could not switch camera on this device'
+    }
+  }
+
+  // WhatsApp-style voice → video: add a camera track to the live connection and renegotiate; the call never drops.
+  const upgradeToVideo = async () => {
+    if (!call.value || !navigator.mediaDevices?.getUserMedia) return
+    const stream = localStream.value
+    if (stream?.getVideoTracks().length) {
+      if (isVideoOff.value) toggleVideo()
+      return
+    }
+    try {
+      const fresh = await navigator.mediaDevices.getUserMedia({ video: videoConstraints(facingMode.value) })
+      const track = fresh.getVideoTracks()[0]
+      if (!track || !call.value) return
+      const next = markRaw(new MediaStream([...(stream?.getTracks() ?? []), track]))
+      localStream.value = next
+      isVideoOff.value = false
+      call.value = { ...call.value, callType: 'video' }
+      for (const [userId, peer] of peers) {
+        const idle = peer.pc.getTransceivers().find(t => t.receiver.track?.kind === 'video' && !t.sender.track)
+        if (idle) {
+          await idle.sender.replaceTrack(track)
+          idle.direction = 'sendrecv'
+          idle.sender.setStreams?.(next)
+        } else {
+          peer.pc.addTrack(track, next)
+        }
+        capVideoSender(peer.pc)
+        signal(userId, 'video-upgrade', { on: true })
+        await sendOffer(userId)
+      }
+    } catch (err) {
+      error.value = mediaErrorMessage(err, 'video').replace(' You can still hear the other side.', ' The voice call continues.')
     }
   }
 
@@ -506,18 +566,35 @@ export const useWebrtcCall = () => {
 
   const applySignal = async (data: { callId: string, senderId: string, payloadType: string, payload: any }) => {
     if (!call.value || data.callId !== call.value.id || !call.value.isActive || !data.senderId) return
+    if (data.payloadType === 'video-upgrade') {
+      // The other side turned on video: show the video layout; our camera stays off until we tap it.
+      if (call.value.callType !== 'video') call.value = { ...call.value, callType: 'video' }
+      if (!localStream.value?.getVideoTracks().length) isVideoOff.value = true
+      return
+    }
     const peer = await peerFor(data.senderId)
 
     if (data.payloadType === 'offer') {
+      if (peer.pc.signalingState !== 'stable') {
+        // Both sides renegotiated at once: the caller's offer wins; the callee rolls back and re-offers.
+        if (!call.value.isIncoming) return
+        await peer.pc.setLocalDescription({ type: 'rollback' })
+        peer.reoffer = true
+      }
       await peer.pc.setRemoteDescription(new RTCSessionDescription(data.payload))
       await drainCandidates(peer)
       const answer = await peer.pc.createAnswer()
       await peer.pc.setLocalDescription(answer)
       signal(data.senderId, 'answer', answer)
+      if (peer.reoffer) {
+        peer.reoffer = false
+        await sendOffer(data.senderId)
+      }
       return
     }
 
     if (data.payloadType === 'answer') {
+      if (peer.pc.signalingState !== 'have-local-offer') return
       await peer.pc.setRemoteDescription(new RTCSessionDescription(data.payload))
       await drainCandidates(peer)
       return
@@ -543,7 +620,17 @@ export const useWebrtcCall = () => {
     socket.on('call:participants-invited', onParticipantsInvited)
     socket.on('call:participant-left', onParticipantLeft)
     socket.on('call:ended', onEnded)
-    if (typeof window !== 'undefined') window.addEventListener('viorp:answer-call', onAnswerFromNotification)
+    if (typeof window !== 'undefined') {
+      window.addEventListener('viorp:answer-call', onAnswerFromNotification)
+      watch(isInCall, on => void keepAwake(on, call.value?.peerName ? `Call with ${call.value.peerName}` : 'Viorp call'))
+      // The browser drops the wake lock whenever the tab is hidden; take it again on return.
+      document.addEventListener('visibilitychange', () => {
+        if (isInCall.value && document.visibilityState === 'visible') {
+          wakeLock = null
+          void keepAwake(true)
+        }
+      })
+    }
     // Not yet connected: the server's connect-time replay will arrive after these listeners.
     if (socket.connected) socket.emit('call:sync')
   }
@@ -567,6 +654,7 @@ export const useWebrtcCall = () => {
     toggleMute,
     toggleVideo,
     toggleSpeaker,
-    switchCamera
+    switchCamera,
+    upgradeToVideo
   }
 }

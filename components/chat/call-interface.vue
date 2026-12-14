@@ -1,7 +1,21 @@
 <template>
-  <div v-if="call" ref="root" class="call-interface" @click="resumePlayback">
-    <div class="call-overlay">
+  <div v-if="call" ref="root" class="call-interface" :class="{ minimized }" @click="resumePlayback">
+    <button v-if="minimized" type="button" class="call-pill" title="Return to call" @click.stop="minimized = false">
+      <Icon name="phone" size="16" />
+      <span>{{ headline }} · {{ connectedAt ? formatCallDuration(callDuration) : getCallStatus() }}</span>
+    </button>
+    <div v-show="!minimized" class="call-overlay">
       <div class="call-content">
+        <button
+          v-if="call.isActive || !call.isIncoming"
+          type="button"
+          class="call-minimize"
+          title="Use Viorp during the call"
+          aria-label="Minimize call"
+          @click.stop="minimized = true"
+        >
+          <Icon name="chevron-down" />
+        </button>
         <div class="call-header">
           <div class="call-info">
             <div v-if="!isGroupCall" class="caller-avatar">
@@ -104,6 +118,15 @@
           </button>
 
           <button
+            v-if="call.callType !== 'video' && call.isActive"
+            class="control-btn video-btn"
+            title="Switch to video call"
+            @click="$emit('upgradeVideo')"
+          >
+            <Icon name="video" />
+          </button>
+
+          <button
             v-if="call.callType === 'video'"
             class="control-btn video-btn"
             :class="{ active: isVideoOff }"
@@ -198,6 +221,7 @@ const emit = defineEmits<{
   toggleVideo: []
   toggleSpeaker: []
   switchCamera: []
+  upgradeVideo: []
   addParticipants: [userIds: string[]]
 }>()
 
@@ -208,6 +232,8 @@ const callTimer = ref<ReturnType<typeof setInterval> | null>(null)
 const audioTimer = ref<ReturnType<typeof setInterval> | null>(null)
 const showPicker = ref(false)
 const picked = ref<string[]>([])
+const minimized = ref(false)
+watch(() => props.call?.id, () => { minimized.value = false })
 
 const isGroupCall = computed(() => props.participants.length > 1)
 const headline = computed(() => {
@@ -408,6 +434,46 @@ onUnmounted(() => {
   right: 0;
   bottom: 0;
   z-index: 9999;
+}
+
+.call-interface.minimized {
+  top: calc(env(safe-area-inset-top) + 8px);
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+
+.call-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.call-minimize {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 12px);
+  left: 12px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
 }
 
 .call-overlay {

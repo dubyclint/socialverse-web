@@ -128,6 +128,7 @@
 import { reactive, ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useUserStore } from '~/stores/user'
 import { acquireMediaBlob, releaseMediaBlob } from '~/composables/useMediaBlob'
+import { useFileUpload } from '~/composables/use-file-upload'
 import type { StatusGroup } from '~/server/api/status/index.get'
 
 definePageMeta({ middleware: ['auth', 'profile-completion', 'language-check'], layout: 'default' })
@@ -178,22 +179,41 @@ const timeAgo = (iso: string) => {
 
 const goBack = () => (window.history.length > 1 ? router.back() : navigateTo('/feed'))
 
+const MAX_STATUS_VIDEO_SECONDS = 90
+const uploader = useFileUpload()
+const videoSeconds = (file: File) => new Promise<number>((resolve) => {
+  const url = URL.createObjectURL(file)
+  const v = document.createElement('video')
+  v.preload = 'metadata'
+  const done = (s: number) => { URL.revokeObjectURL(url); resolve(s) }
+  v.onloadedmetadata = () => done(Number.isFinite(v.duration) ? v.duration : 0)
+  v.onerror = () => done(0)
+  v.src = url
+})
+
 const onMediaPicked = async (e: Event) => {
   const file = (e.target as HTMLInputElement).files?.[0]
   ;(e.target as HTMLInputElement).value = ''
   if (!file) return
   const isVideo = file.type.startsWith('video/')
-  if (file.size > (isVideo ? 50 : 10) * 1024 * 1024) {
-    error.value = isVideo ? 'Videos can be up to 50 MB' : 'Photos can be up to 10 MB'
+  if (file.size > (isVideo ? 200 : 10) * 1024 * 1024) {
+    error.value = isVideo ? 'Videos can be up to 200 MB' : 'Photos can be up to 10 MB'
     return
+  }
+  if (isVideo) {
+    const seconds = await videoSeconds(file)
+    if (seconds > MAX_STATUS_VIDEO_SECONDS + 0.5) {
+      error.value = `Status videos can be up to 1 min 30 s (this one is ${Math.floor(seconds / 60)} min ${Math.round(seconds % 60)} s). Trim it and try again.`
+      return
+    }
   }
   uploading.value = true
   error.value = ''
   try {
-    const form = new FormData()
-    form.append('file', file)
-    const res = await $fetch<{ url: string }>('/api/upload', { method: 'POST', body: form })
-    draft.value.media_url = res.url
+    // Straight to storage (web and app), so large videos never pass through the web servers.
+    const uploaded = await uploader.uploadFile(file, 'posts')
+    if (!uploaded) throw new Error(uploader.error.value || 'Upload failed')
+    draft.value.media_url = uploaded.url
     draftIsVideo.value = isVideo
     composerOpen.value = true
   } catch (err) {
