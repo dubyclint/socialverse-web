@@ -69,7 +69,16 @@ create policy post_comments_read on public.post_comments
 
 drop policy if exists post_comments_write_own on public.post_comments;
 create policy post_comments_write_own on public.post_comments
-  for insert to authenticated with check (user_id = auth.uid());
+  for insert to authenticated with check (
+    user_id = auth.uid()
+    and not exists (
+      select 1 from public.posts p
+      where p.id = post_id and p.comments_locked
+        and p.user_id <> auth.uid()
+        and not (p.page_id is not null and exists (
+          select 1 from public.page_admins pa where pa.page_id = p.page_id and pa.user_id = auth.uid()))
+    )
+  );
 
 drop policy if exists post_comments_update_own on public.post_comments;
 create policy post_comments_update_own on public.post_comments
