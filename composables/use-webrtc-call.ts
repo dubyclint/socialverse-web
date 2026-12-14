@@ -639,7 +639,7 @@ export const useWebrtcCall = () => {
       })
     }
     // Not yet connected: the server's connect-time replay will arrive after these listeners.
-    if (socket.connected) socket.emit('call:sync')
+    if (socket.getInstance()?.connected) socket.emit('call:sync')
   }
 
   return {
