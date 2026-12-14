@@ -456,10 +456,15 @@ export const useWebrtcCall = () => {
       if (isVideoOff.value) toggleVideo()
       return
     }
+    const callId = call.value.id
     try {
       const fresh = await navigator.mediaDevices.getUserMedia({ video: videoConstraints(facingMode.value) })
       const track = fresh.getVideoTracks()[0]
-      if (!track || !call.value) return
+      // The call ended (or changed) while the camera prompt was open: release the camera.
+      if (!track || call.value?.id !== callId || localStream.value !== stream) {
+        fresh.getTracks().forEach(t => t.stop())
+        return
+      }
       const next = markRaw(new MediaStream([...stream.getTracks(), track]))
       localStream.value = next
       isVideoOff.value = false
