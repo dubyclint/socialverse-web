@@ -5,8 +5,8 @@
   <div class="min-h-screen bg-slate-950 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
       <div class="text-center mb-8">
-        <h1 class="text-2xl font-black text-white mb-2">Welcome Back</h1>
-        <p class="text-slate-400 text-sm">Log in to continue</p>
+        <h1 class="text-2xl font-black text-white mb-2">{{ $t('auth.welcomeBack') }}</h1>
+        <p class="text-slate-400 text-sm">{{ $t('auth.logInToContinue') }}</p>
       </div>
 
       <div v-if="localError" class="mb-6 p-3 bg-rose-900/20 border border-rose-900/50 rounded-xl">
@@ -15,32 +15,32 @@
 
       <form v-if="mfaStep" @submit.prevent="handleMfa" class="space-y-4">
         <p class="text-slate-300 text-sm">
-          {{ useRecovery ? 'Enter one of your recovery codes.' : 'Enter the 6-digit code from your authenticator app.' }}
+          {{ useRecovery ? $t('auth.recoveryPrompt') : $t('auth.mfaPrompt') }}
         </p>
         <input v-model="mfaCode" :inputmode="useRecovery ? 'text' : 'numeric'" autocomplete="one-time-code"
           :maxlength="useRecovery ? 11 : 6" :placeholder="useRecovery ? 'XXXXX-XXXXX' : '123456'" required
           class="w-full bg-slate-950 text-lg tracking-widest text-white border border-slate-800 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none" />
         <button type="submit" :disabled="mfaBusy"
           class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 text-white font-bold text-xs py-3.5 rounded-xl">
-          {{ mfaBusy ? 'Checking...' : 'Verify' }}
+          {{ mfaBusy ? $t('auth.checking') : $t('auth.verify') }}
         </button>
         <div class="flex justify-between text-xs">
           <button type="button" class="text-indigo-400" @click="useRecovery = !useRecovery; mfaCode = ''">
-            {{ useRecovery ? 'Use authenticator code' : 'Lost your phone? Use a recovery code' }}
+            {{ useRecovery ? $t('auth.useAuthenticator') : $t('auth.useRecovery') }}
           </button>
-          <button type="button" class="text-slate-500" @click="cancelMfa">Cancel</button>
+          <button type="button" class="text-slate-500" @click="cancelMfa">{{ $t('auth.cancel') }}</button>
         </div>
       </form>
 
       <form v-else @submit.prevent="handleSignin" class="space-y-4">
         <div>
-          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">Email</label>
+          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">{{ $t('auth.email') }}</label>
           <input v-model="email" type="email" required :disabled="userStore.isLoading"
             class="w-full bg-slate-950 text-xs text-white border border-slate-800 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none transition" />
         </div>
 
         <div>
-          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">Password</label>
+          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">{{ $t('auth.password') }}</label>
           <div class="relative">
             <input 
               v-model="password" 
@@ -54,7 +54,7 @@
               @click="showPassword = !showPassword" 
               class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-white transition-colors"
               tabindex="-1"
-              aria-label="Toggle password visibility"
+              :aria-label="$t('auth.togglePassword')"
             >
               <Icon :name="showPassword ? 'eye-off' : 'eye'" size="16" />
             </button>
@@ -63,15 +63,15 @@
 
         <button type="submit" :disabled="userStore.isLoading"
           class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold text-xs py-3.5 rounded-xl transition-all">
-          {{ userStore.isLoading ? 'Logging in...' : 'Log In' }}
+          {{ userStore.isLoading ? $t('auth.loggingIn') : $t('auth.logIn') }}
         </button>
       </form>
 
       <div class="mt-6 text-center space-y-2">
-        <NuxtLink to="/auth/forgot-password" class="block text-slate-500 hover:text-slate-300 text-xs">Forgot password?</NuxtLink>
+        <NuxtLink to="/auth/forgot-password" class="block text-slate-500 hover:text-slate-300 text-xs">{{ $t('auth.forgotPassword') }}</NuxtLink>
         <p class="text-slate-500 text-xs">
-          No account yet?
-          <NuxtLink to="/signup" class="text-indigo-400 hover:text-indigo-300 font-bold">Sign up</NuxtLink>
+          {{ $t('auth.noAccount') }}
+          <NuxtLink to="/signup" class="text-indigo-400 hover:text-indigo-300 font-bold">{{ $t('auth.signUp') }}</NuxtLink>
         </p>
       </div>
     </div>

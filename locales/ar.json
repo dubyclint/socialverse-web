@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "فيورب",
+    "tagline": "اجتماعية ومباشرة ومحفظة في تطبيق واحد",
+    "welcome": "مرحبا بكم في فيورب",
+    "description": "تواصل ودفق وشارك مع Viorp"
+  },
+  "navigation": {
+    "home": "بيت",
+    "feed": "الموجز",
+    "explore": "يستكشف",
+    "profile": "حساب تعريفي",
+    "chat": "محادثة",
+    "inbox": "البريد الوارد",
+    "trade": "تجارة",
+    "settings": "إعدادات",
+    "logout": "تسجيل الخروج",
+    "login": "تسجيل الدخول",
+    "signup": "اشتراك",
+    "wallet": "محفظة",
+    "match": "مباراة",
+    "notifications": "إشعارات",
+    "messages": "رسائل",
+    "primary": "أساسي"
+  },
+  "roles": {
+    "user": "مستخدم",
+    "manager": "مدير",
+    "admin": "المسؤول"
+  },
+  "permissions": {
+    "readPosts": "قراءة المشاركات",
+    "createPosts": "إنشاء المشاركات",
+    "updatePosts": "تحديث المشاركات",
+    "deletePosts": "حذف المشاركات",
+    "readUsers": "قراءة المستخدمين",
+    "updateUsers": "تحديث المستخدمين",
+    "readAnalytics": "قراءة التحليلات"
+  },
+  "messages": {
+    "welcome": "مرحبًا بعودتك!",
+    "loading": "تحميل...",
+    "error": "حدث خطأ",
+    "success": "نجاح!",
+    "noData": "لا توجد بيانات متاحة"
+  },
+  "buttons": {
+    "submit": "يُقدِّم",
+    "cancel": "يلغي",
+    "save": "يحفظ",
+    "delete": "يمسح",
+    "edit": "يحرر",
+    "close": "يغلق",
+    "next": "التالي",
+    "previous": "سابق"
+  },
+  "auth": {
+    "welcomeBack": "مرحبًا بعودتك",
+    "logInToContinue": "تسجيل الدخول للمتابعة",
+    "email": "بريد إلكتروني",
+    "password": "كلمة المرور",
+    "logIn": "تسجيل الدخول",
+    "loggingIn": "تسجيل الدخول...",
+    "forgotPassword": "هل نسيت كلمة السر؟",
+    "noAccount": "ليس لديك حساب بعد؟",
+    "signUp": "اشتراك",
+    "verify": "يؤكد",
+    "checking": "جارٍ التحقق...",
+    "cancel": "يلغي",
+    "mfaPrompt": "أدخل الرمز المكون من 6 أرقام من تطبيق المصادقة الخاص بك.",
+    "recoveryPrompt": "أدخل أحد رموز الاسترداد الخاصة بك.",
+    "useRecovery": "فقدت هاتفك؟ استخدم رمز الاسترداد",
+    "useAuthenticator": "استخدم رمز المصادقة",
+    "togglePassword": "تبديل رؤية كلمة المرور"
+  },
+  "settings": {
+    "title": "إعدادات",
+    "appLanguage": "لغة التطبيق",
+    "appLanguageHint": "القوائم والأزرار. تظل المشاركات والرسائل باللغة التي كتبت بها.",
+    "searchLanguages": "لغات البحث",
+    "noLanguageMatch": "لا توجد لغة تطابق بحثك"
+  },
+  "wallet": {
+    "title": "محفظة",
+    "subtitle": "الرصيد وتاريخ الوارد والصادر والهدايا والسحوبات",
+    "addFunds": "+ إضافة الأموال",
+    "totalBalance": "الرصيد الإجمالي",
+    "withdrawableBalance": "رصيد قابل للسحب",
+    "loading": "جارٍ تحميل المحفظة…",
+    "requestWithdrawal": "طلب الانسحاب",
+    "locked": "محفظتك مقفلة من قبل المسؤول. يتم إيقاف الإرسال والسحب مؤقتًا."
+  },
+  "chat": {
+    "messages": "رسائل",
+    "searchChats": "بحث في المحادثات...",
+    "selectChat": "حدد محادثة لبدء المراسلة",
+    "messageTo": "رسالة إلى {name}",
+    "editMessage": "تعديل الرسالة...",
+    "searchConversations": "بحث في المحادثات"
+  },
+  "feed": {
+    "searchPlaceholder": "البحث في المشاركات والناس..."
+  }
+}

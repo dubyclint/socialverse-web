@@ -245,11 +245,11 @@ onMounted(() => {
       </nav>
       <header class="flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <h1 class="text-xl font-bold">Wallet</h1>
-          <p class="text-xs text-slate-400 mt-1">Balance, incoming and outgoing history, gifts and withdrawals</p>
+          <h1 class="text-xl font-bold">{{ $t('wallet.title') }}</h1>
+          <p class="text-xs text-slate-400 mt-1">{{ $t('wallet.subtitle') }}</p>
         </div>
         <NuxtLink to="/add-funds" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2.5 rounded-lg">
-          + Add funds
+          {{ $t('wallet.addFunds') }}
         </NuxtLink>
       </header>
 
@@ -264,15 +264,15 @@ onMounted(() => {
         {{ loadError }}
       </p>
       <p v-if="summary?.is_locked" class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
-        Your wallet is locked by an administrator. Sending and withdrawing are paused.
+        {{ $t('wallet.locked') }}
       </p>
 
-      <div v-if="isLoading" class="text-sm text-slate-400 py-10 text-center">Loading wallet…</div>
+      <div v-if="isLoading" class="text-sm text-slate-400 py-10 text-center">{{ $t('wallet.loading') }}</div>
 
       <template v-else-if="summary">
         <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="bg-gradient-to-br from-indigo-600/30 to-slate-900 border border-indigo-500/30 rounded-xl p-4">
-            <span class="text-[11px] text-slate-300 font-semibold uppercase tracking-wide">Total balance <button type="button" class="ml-1 align-middle opacity-75 hover:opacity-100" :aria-label="hideBalance ? 'Show balance' : 'Hide balance'" :aria-pressed="hideBalance" @click="toggleHideBalance"><Icon :name="hideBalance ? 'eye-off' : 'eye'" size="14" /></button></span>
+            <span class="text-[11px] text-slate-300 font-semibold uppercase tracking-wide">{{ $t('wallet.totalBalance') }} <button type="button" class="ml-1 align-middle opacity-75 hover:opacity-100" :aria-label="hideBalance ? 'Show balance' : 'Hide balance'" :aria-pressed="hideBalance" @click="toggleHideBalance"><Icon :name="hideBalance ? 'eye-off' : 'eye'" size="14" /></button></span>
             <button v-if="summary.direct && directLimitAlert && showDirectWarning" type="button" class="pew-warn open" aria-expanded="true" aria-label="Dismiss PEW withdrawal limit warning" @click="hideDirectWarning">
               <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z" /></svg>
               <span>Limit</span>
@@ -287,7 +287,7 @@ onMounted(() => {
             <p class="text-2xl font-bold mt-1 font-mono">{{ hideBalance ? '••••' : fmt(summary.balance) }} <span class="text-sm text-slate-300">PEW</span></p>
           </div>
           <div class="bg-gradient-to-br from-emerald-600/25 to-slate-900 border border-emerald-500/30 rounded-xl p-4">
-            <span class="text-[11px] text-slate-300 font-semibold uppercase tracking-wide">Withdrawable balance <button type="button" class="ml-1 align-middle opacity-75 hover:opacity-100" :aria-label="hideBalance ? 'Show balance' : 'Hide balance'" :aria-pressed="hideBalance" @click="toggleHideBalance"><Icon :name="hideBalance ? 'eye-off' : 'eye'" size="14" /></button></span>
+            <span class="text-[11px] text-slate-300 font-semibold uppercase tracking-wide">{{ $t('wallet.withdrawableBalance') }} <button type="button" class="ml-1 align-middle opacity-75 hover:opacity-100" :aria-label="hideBalance ? 'Show balance' : 'Hide balance'" :aria-pressed="hideBalance" @click="toggleHideBalance"><Icon :name="hideBalance ? 'eye-off' : 'eye'" size="14" /></button></span>
             <p class="text-2xl font-bold mt-1 font-mono">${{ hideBalance ? '••••' : fmt(summary.withdrawable_usd) }}</p>
             <p class="text-[11px] text-slate-400 mt-1">
               From {{ hideBalance ? '••••' : fmt(summary.withdrawable_pew) }} PEW earned, after the {{ summary.fees.withdrawal_fee_pct }}% withdrawal fee. No further fee when you withdraw<span v-if="summary.fees.withdrawal_tax_pct">; bank and crypto pay {{ summary.fees.withdrawal_tax_pct }}% local tax</span>.
@@ -375,7 +375,7 @@ onMounted(() => {
             <span class="text-indigo-300 text-sm flex-shrink-0">→</span>
           </NuxtLink>
           <div>
-            <h2 class="text-sm font-bold">Request a withdrawal</h2>
+            <h2 class="text-sm font-bold">{{ $t('wallet.requestWithdrawal') }}</h2>
             <p class="text-[11px] text-slate-400 mt-1">
               Available: ${{ fmt(summary.withdrawable_usd) }} (withdrawal fee already taken). Minimum ${{ summary.fees.min_withdrawal_pew }}. An admin reviews every request.
             </p>

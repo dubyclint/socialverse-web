@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "วิออร์ป",
+    "tagline": "โซเชียล ไลฟ์ และวอลเล็ตในแอปเดียว",
+    "welcome": "ยินดีต้อนรับสู่ Viorp",
+    "description": "เชื่อมต่อ สตรีม และแชร์กับ Viorp"
+  },
+  "navigation": {
+    "home": "บ้าน",
+    "feed": "ฟีด",
+    "explore": "สำรวจ",
+    "profile": "ประวัติโดยย่อ",
+    "chat": "แชท",
+    "inbox": "กล่องจดหมาย",
+    "trade": "ซื้อขาย",
+    "settings": "การตั้งค่า",
+    "logout": "ออกจากระบบ",
+    "login": "เข้าสู่ระบบ",
+    "signup": "ลงทะเบียน",
+    "wallet": "กระเป๋าสตางค์",
+    "match": "จับคู่",
+    "notifications": "การแจ้งเตือน",
+    "messages": "ข้อความ",
+    "primary": "หลัก"
+  },
+  "roles": {
+    "user": "ผู้ใช้",
+    "manager": "ผู้จัดการ",
+    "admin": "ผู้ดูแลระบบ"
+  },
+  "permissions": {
+    "readPosts": "อ่านโพสต์",
+    "createPosts": "สร้างโพสต์",
+    "updatePosts": "อัพเดทกระทู้",
+    "deletePosts": "ลบโพสต์",
+    "readUsers": "อ่านผู้ใช้",
+    "updateUsers": "อัปเดตผู้ใช้",
+    "readAnalytics": "อ่านการวิเคราะห์"
+  },
+  "messages": {
+    "welcome": "ยินดีต้อนรับกลับมา!",
+    "loading": "กำลังโหลด...",
+    "error": "เกิดข้อผิดพลาด",
+    "success": "ความสำเร็จ!",
+    "noData": "ไม่มีข้อมูล"
+  },
+  "buttons": {
+    "submit": "ส่ง",
+    "cancel": "ยกเลิก",
+    "save": "บันทึก",
+    "delete": "ลบ",
+    "edit": "แก้ไข",
+    "close": "ปิด",
+    "next": "ต่อไป",
+    "previous": "ก่อนหน้า"
+  },
+  "auth": {
+    "welcomeBack": "ยินดีต้อนรับกลับ",
+    "logInToContinue": "เข้าสู่ระบบเพื่อดำเนินการต่อ",
+    "email": "อีเมล",
+    "password": "รหัสผ่าน",
+    "logIn": "เข้าสู่ระบบ",
+    "loggingIn": "กำลังเข้าสู่ระบบ...",
+    "forgotPassword": "ลืมรหัสผ่าน?",
+    "noAccount": "ยังไม่มีบัญชี?",
+    "signUp": "ลงทะเบียน",
+    "verify": "ตรวจสอบ",
+    "checking": "กำลังตรวจสอบ...",
+    "cancel": "ยกเลิก",
+    "mfaPrompt": "ป้อนรหัส 6 หลักจากแอปยืนยันตัวตนของคุณ",
+    "recoveryPrompt": "ป้อนรหัสกู้คืนรหัสใดรหัสหนึ่งของคุณ",
+    "useRecovery": "ทำโทรศัพท์ของคุณหาย? ใช้รหัสกู้คืน",
+    "useAuthenticator": "ใช้รหัสยืนยันตัวตน",
+    "togglePassword": "สลับการมองเห็นรหัสผ่าน"
+  },
+  "settings": {
+    "title": "การตั้งค่า",
+    "appLanguage": "ภาษาของแอป",
+    "appLanguageHint": "เมนูและปุ่มต่างๆ โพสต์และข้อความจะคงอยู่ในภาษาที่ใช้เขียน",
+    "searchLanguages": "ค้นหาภาษา",
+    "noLanguageMatch": "ไม่มีภาษาที่ตรงกับการค้นหาของคุณ"
+  },
+  "wallet": {
+    "title": "กระเป๋าสตางค์",
+    "subtitle": "ยอดคงเหลือ ประวัติเข้าและออก ของขวัญและการถอนเงิน",
+    "addFunds": "+ เพิ่มเงินทุน",
+    "totalBalance": "ยอดรวม",
+    "withdrawableBalance": "ยอดคงเหลือที่สามารถถอนได้",
+    "loading": "กำลังโหลดกระเป๋าสตางค์...",
+    "requestWithdrawal": "ขอถอนเงิน",
+    "locked": "กระเป๋าเงินของคุณถูกล็อคโดยผู้ดูแลระบบ การส่งและการถอนถูกหยุดชั่วคราว"
+  },
+  "chat": {
+    "messages": "ข้อความ",
+    "searchChats": "ค้นหาแชท...",
+    "selectChat": "เลือกการแชทเพื่อเริ่มส่งข้อความ",
+    "messageTo": "ส่งข้อความถึง {name}",
+    "editMessage": "แก้ไขข้อความ...",
+    "searchConversations": "ค้นหาการสนทนา"
+  },
+  "feed": {
+    "searchPlaceholder": "ค้นหาโพสต์ ผู้คน..."
+  }
+}

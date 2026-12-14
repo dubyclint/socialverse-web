@@ -1,39 +1,44 @@
 {
   "common": {
-    "appName": "SocialVerse",
-    "tagline": "Plateforme de Streaming en Direct",
-    "welcome": "Bienvenue sur SocialVerse",
-    "description": "Connectez-vous, diffusez et partagez avec SocialVerse"
+    "appName": "Viorp",
+    "tagline": "Réseaux sociaux, live et portefeuille dans une seule application",
+    "welcome": "Bienvenue à Viorp",
+    "description": "Connectez-vous, diffusez et partagez avec Viorp"
   },
   "navigation": {
-    "home": "Accueil",
-    "feed": "Flux",
+    "home": "Maison",
     "explore": "Explorer",
     "profile": "Profil",
     "chat": "Chat",
     "inbox": "Boîte de réception",
-    "trade": "Échange",
+    "trade": "Commerce",
     "settings": "Paramètres",
     "logout": "Déconnexion",
-    "login": "Connexion",
-    "signup": "S'inscrire"
+    "login": "Se connecter",
+    "signup": "S'inscrire",
+    "wallet": "Portefeuille",
+    "match": "Correspondre",
+    "notifications": "Notifications",
+    "messages": "Messages",
+    "primary": "Primaire",
+    "feed": "Fil"
   },
   "roles": {
     "user": "Utilisateur",
-    "manager": "Gestionnaire",
+    "manager": "Directeur",
     "admin": "Administrateur"
   },
   "permissions": {
-    "readPosts": "Lire les publications",
-    "createPosts": "Créer des publications",
-    "updatePosts": "Modifier les publications",
-    "deletePosts": "Supprimer les publications",
+    "readPosts": "Lire les messages",
+    "createPosts": "Créer des messages",
+    "updatePosts": "Mettre à jour les messages",
+    "deletePosts": "Supprimer les messages",
     "readUsers": "Lire les utilisateurs",
-    "updateUsers": "Modifier les utilisateurs",
+    "updateUsers": "Mettre à jour les utilisateurs",
     "readAnalytics": "Lire les analyses"
   },
   "messages": {
-    "welcome": "Bienvenue!",
+    "welcome": "Content de te revoir!",
     "loading": "Chargement...",
     "error": "Une erreur s'est produite",
     "success": "Succès!",
@@ -42,11 +47,58 @@
   "buttons": {
     "submit": "Soumettre",
     "cancel": "Annuler",
-    "save": "Enregistrer",
+    "save": "Sauvegarder",
     "delete": "Supprimer",
     "edit": "Modifier",
     "close": "Fermer",
     "next": "Suivant",
     "previous": "Précédent"
+  },
+  "auth": {
+    "welcomeBack": "Content de te revoir",
+    "logInToContinue": "Connectez-vous pour continuer",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "logIn": "Se connecter",
+    "loggingIn": "Connexion...",
+    "forgotPassword": "Mot de passe oublié ?",
+    "noAccount": "Pas encore de compte ?",
+    "signUp": "S'inscrire",
+    "verify": "Vérifier",
+    "checking": "Vérification...",
+    "cancel": "Annuler",
+    "mfaPrompt": "Saisissez le code à 6 chiffres de votre application d'authentification.",
+    "recoveryPrompt": "Entrez l'un de vos codes de récupération.",
+    "useRecovery": "Vous avez perdu votre téléphone ? Utiliser un code de récupération",
+    "useAuthenticator": "Utiliser le code d'authentification",
+    "togglePassword": "Basculer la visibilité du mot de passe"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "appLanguage": "Langue de l'application",
+    "appLanguageHint": "Menus et boutons. Les publications et les messages restent dans la langue dans laquelle ils ont été rédigés.",
+    "searchLanguages": "Langues de recherche",
+    "noLanguageMatch": "Aucune langue ne correspond à votre recherche"
+  },
+  "wallet": {
+    "title": "Portefeuille",
+    "subtitle": "Solde, historique des entrées et sorties, cadeaux et retraits",
+    "addFunds": "+ Ajouter des fonds",
+    "totalBalance": "Solde total",
+    "withdrawableBalance": "Solde retirable",
+    "loading": "Chargement du portefeuille…",
+    "requestWithdrawal": "Demander un retrait",
+    "locked": "Votre portefeuille est verrouillé par un administrateur. L'envoi et le retrait sont suspendus."
+  },
+  "chat": {
+    "messages": "Messages",
+    "searchChats": "Rechercher des discussions...",
+    "selectChat": "Sélectionnez une discussion pour démarrer la messagerie",
+    "messageTo": "Message à {name}",
+    "editMessage": "Modifier le message...",
+    "searchConversations": "Rechercher des conversations"
+  },
+  "feed": {
+    "searchPlaceholder": "Rechercher des articles, des personnes..."
   }
 }

@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "ヴィオルプ",
+    "tagline": "ソーシャル、ライブ、ウォレットが 1 つのアプリに",
+    "welcome": "ヴィオルプへようこそ",
+    "description": "Viorp に接続、ストリーミング、共有する"
+  },
+  "navigation": {
+    "home": "家",
+    "feed": "フィード",
+    "explore": "探検する",
+    "profile": "プロフィール",
+    "chat": "チャット",
+    "inbox": "受信箱",
+    "trade": "貿易",
+    "settings": "設定",
+    "logout": "ログアウト",
+    "login": "ログイン",
+    "signup": "サインアップ",
+    "wallet": "財布",
+    "match": "マッチ",
+    "notifications": "通知",
+    "messages": "メッセージ",
+    "primary": "主要な"
+  },
+  "roles": {
+    "user": "ユーザー",
+    "manager": "マネージャー",
+    "admin": "管理者"
+  },
+  "permissions": {
+    "readPosts": "投稿を読む",
+    "createPosts": "投稿の作成",
+    "updatePosts": "投稿を更新する",
+    "deletePosts": "投稿の削除",
+    "readUsers": "ユーザーの読み取り",
+    "updateUsers": "ユーザーを更新する",
+    "readAnalytics": "分析を読む"
+  },
+  "messages": {
+    "welcome": "おかえり！",
+    "loading": "読み込み中...",
+    "error": "エラーが発生しました",
+    "success": "成功！",
+    "noData": "利用可能なデータがありません"
+  },
+  "buttons": {
+    "submit": "提出する",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "delete": "消去",
+    "edit": "編集",
+    "close": "近い",
+    "next": "次",
+    "previous": "前の"
+  },
+  "auth": {
+    "welcomeBack": "おかえり",
+    "logInToContinue": "続行するにはログインしてください",
+    "email": "電子メール",
+    "password": "パスワード",
+    "logIn": "ログイン",
+    "loggingIn": "ログイン中...",
+    "forgotPassword": "パスワードをお忘れですか？",
+    "noAccount": "まだアカウントをお持ちですか?",
+    "signUp": "サインアップ",
+    "verify": "確認する",
+    "checking": "チェック中...",
+    "cancel": "キャンセル",
+    "mfaPrompt": "認証アプリから 6 桁のコードを入力します。",
+    "recoveryPrompt": "リカバリ コードのいずれかを入力します。",
+    "useRecovery": "携帯電話を紛失しましたか?リカバリーコードを使用する",
+    "useAuthenticator": "認証コードを使用する",
+    "togglePassword": "パスワードの表示を切り替えます"
+  },
+  "settings": {
+    "title": "設定",
+    "appLanguage": "アプリ言語",
+    "appLanguageHint": "メニューとボタン。投稿とメッセージは書かれた言語のままです。",
+    "searchLanguages": "検索言語",
+    "noLanguageMatch": "検索に一致する言語はありません"
+  },
+  "wallet": {
+    "title": "財布",
+    "subtitle": "残高、入出金履歴、贈与と出金",
+    "addFunds": "+ 資金を追加する",
+    "totalBalance": "合計残高",
+    "withdrawableBalance": "引き出し可能な残高",
+    "loading": "ウォレットを読み込み中…",
+    "requestWithdrawal": "引き出しをリクエストする",
+    "locked": "あなたのウォレットは管理者によってロックされています。送信と引き出しは一時停止されます。"
+  },
+  "chat": {
+    "messages": "メッセージ",
+    "searchChats": "チャットを検索...",
+    "selectChat": "チャットを選択してメッセージングを開始します",
+    "messageTo": "{name} にメッセージ",
+    "editMessage": "メッセージを編集...",
+    "searchConversations": "会話を検索する"
+  },
+  "feed": {
+    "searchPlaceholder": "投稿や人を検索..."
+  }
+}

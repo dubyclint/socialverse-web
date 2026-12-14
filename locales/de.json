@@ -1,22 +1,27 @@
 {
   "common": {
-    "appName": "SocialVerse",
-    "tagline": "Live-Streaming-Plattform",
-    "welcome": "Willkommen bei SocialVerse",
-    "description": "Verbinden, streamen und teilen Sie mit SocialVerse"
+    "appName": "Viorp",
+    "tagline": "Social, Live und Wallet in einer App",
+    "welcome": "Willkommen bei Viorp",
+    "description": "Verbinden, streamen und teilen Sie mit Viorp"
   },
   "navigation": {
-    "home": "Startseite",
-    "feed": "Feed",
+    "home": "Heim",
     "explore": "Erkunden",
     "profile": "Profil",
-    "chat": "Chat",
+    "chat": "Chatten",
     "inbox": "Posteingang",
     "trade": "Handel",
     "settings": "Einstellungen",
     "logout": "Abmelden",
-    "login": "Anmelden",
-    "signup": "Registrieren"
+    "login": "Login",
+    "signup": "Melden Sie sich an",
+    "wallet": "Geldbörse",
+    "match": "Übereinstimmen",
+    "notifications": "Benachrichtigungen",
+    "messages": "Nachrichten",
+    "primary": "Primär",
+    "feed": "Feed"
   },
   "roles": {
     "user": "Benutzer",
@@ -30,23 +35,70 @@
     "deletePosts": "Beiträge löschen",
     "readUsers": "Benutzer lesen",
     "updateUsers": "Benutzer aktualisieren",
-    "readAnalytics": "Analysen lesen"
+    "readAnalytics": "Lesen Sie Analytics"
   },
   "messages": {
-    "welcome": "Willkommen!",
-    "loading": "Wird geladen...",
-    "error": "Ein Fehler ist aufgetreten",
+    "welcome": "Willkommen zurück!",
+    "loading": "Laden...",
+    "error": "Es ist ein Fehler aufgetreten",
     "success": "Erfolg!",
     "noData": "Keine Daten verfügbar"
   },
   "buttons": {
-    "submit": "Absenden",
-    "cancel": "Abbrechen",
+    "submit": "Einreichen",
+    "cancel": "Stornieren",
     "save": "Speichern",
     "delete": "Löschen",
     "edit": "Bearbeiten",
     "close": "Schließen",
-    "next": "Weiter",
-    "previous": "Zurück"
+    "next": "Nächste",
+    "previous": "Vorherige"
+  },
+  "auth": {
+    "welcomeBack": "Willkommen zurück",
+    "logInToContinue": "Melden Sie sich an, um fortzufahren",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "logIn": "Einloggen",
+    "loggingIn": "Einloggen...",
+    "forgotPassword": "Passwort vergessen?",
+    "noAccount": "Noch kein Konto?",
+    "signUp": "Melden Sie sich an",
+    "verify": "Verifizieren",
+    "checking": "Überprüfung...",
+    "cancel": "Stornieren",
+    "mfaPrompt": "Geben Sie den 6-stelligen Code aus Ihrer Authentifizierungs-App ein.",
+    "recoveryPrompt": "Geben Sie einen Ihrer Wiederherstellungscodes ein.",
+    "useRecovery": "Haben Sie Ihr Telefon verloren? Verwenden Sie einen Wiederherstellungscode",
+    "useAuthenticator": "Verwenden Sie den Authentifizierungscode",
+    "togglePassword": "Passwortsichtbarkeit umschalten"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "appLanguage": "App-Sprache",
+    "appLanguageHint": "Menüs und Schaltflächen. Beiträge und Nachrichten bleiben in der Sprache, in der sie verfasst wurden.",
+    "searchLanguages": "Sprachen suchen",
+    "noLanguageMatch": "Keine Sprache entspricht Ihrer Suche"
+  },
+  "wallet": {
+    "title": "Geldbörse",
+    "subtitle": "Kontostand, Ein- und Ausgangshistorie, Geschenke und Abhebungen",
+    "addFunds": "+ Geld hinzufügen",
+    "totalBalance": "Gesamtbilanz",
+    "withdrawableBalance": "Auszahlbares Guthaben",
+    "loading": "Wallet wird geladen…",
+    "requestWithdrawal": "Beantragen Sie eine Auszahlung",
+    "locked": "Ihr Wallet wurde von einem Administrator gesperrt. Das Senden und Zurückziehen wird pausiert."
+  },
+  "chat": {
+    "messages": "Nachrichten",
+    "searchChats": "Chats durchsuchen...",
+    "selectChat": "Wählen Sie einen Chat aus, um mit dem Versenden von Nachrichten zu beginnen",
+    "messageTo": "Nachricht an {name}",
+    "editMessage": "Nachricht bearbeiten...",
+    "searchConversations": "Gespräche durchsuchen"
+  },
+  "feed": {
+    "searchPlaceholder": "Durchsuchen Sie Beiträge, Personen..."
   }
 }

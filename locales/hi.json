@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Viorp",
+    "tagline": "एक ऐप में सोशल, लाइव और वॉलेट",
+    "welcome": "विओर्प में आपका स्वागत है",
+    "description": "Viorp के साथ जुड़ें, स्ट्रीम करें और साझा करें"
+  },
+  "navigation": {
+    "home": "घर",
+    "feed": "फ़ीड",
+    "explore": "अन्वेषण करना",
+    "profile": "प्रोफ़ाइल",
+    "chat": "बात करना",
+    "inbox": "इनबॉक्स",
+    "trade": "व्यापार",
+    "settings": "सेटिंग्स",
+    "logout": "लॉग आउट",
+    "login": "लॉग इन करें",
+    "signup": "साइन अप करें",
+    "wallet": "बटुआ",
+    "match": "मिलान",
+    "notifications": "सूचनाएं",
+    "messages": "संदेशों",
+    "primary": "प्राथमिक"
+  },
+  "roles": {
+    "user": "उपयोगकर्ता",
+    "manager": "प्रबंधक",
+    "admin": "प्रशासक"
+  },
+  "permissions": {
+    "readPosts": "पोस्ट पढ़ें",
+    "createPosts": "पोस्ट बनाएं",
+    "updatePosts": "पोस्ट अपडेट करें",
+    "deletePosts": "पोस्ट हटाएँ",
+    "readUsers": "उपयोगकर्ता पढ़ें",
+    "updateUsers": "उपयोगकर्ताओं को अद्यतन करें",
+    "readAnalytics": "एनालिटिक्स पढ़ें"
+  },
+  "messages": {
+    "welcome": "वापसी पर स्वागत है!",
+    "loading": "लोड हो रहा है...",
+    "error": "एक त्रुटि पाई गई",
+    "success": "सफलता!",
+    "noData": "कोई डेटा मौजूद नहीं"
+  },
+  "buttons": {
+    "submit": "जमा करना",
+    "cancel": "रद्द करना",
+    "save": "बचाना",
+    "delete": "मिटाना",
+    "edit": "संपादन करना",
+    "close": "बंद करना",
+    "next": "अगला",
+    "previous": "पहले का"
+  },
+  "auth": {
+    "welcomeBack": "वापसी पर स्वागत है",
+    "logInToContinue": "जारी रखने के लिए लॉग इन करें",
+    "email": "ईमेल",
+    "password": "पासवर्ड",
+    "logIn": "लॉग इन करें",
+    "loggingIn": "प्रवेश किया...",
+    "forgotPassword": "पासवर्ड भूल गए?",
+    "noAccount": "अभी तक कोई खाता नहीं?",
+    "signUp": "साइन अप करें",
+    "verify": "सत्यापित करें",
+    "checking": "जाँच हो रही है...",
+    "cancel": "रद्द करना",
+    "mfaPrompt": "अपने प्रमाणक ऐप से 6 अंकों का कोड दर्ज करें।",
+    "recoveryPrompt": "अपना एक पुनर्प्राप्ति कोड दर्ज करें.",
+    "useRecovery": "आपका फ़ोन खो गया? पुनर्प्राप्ति कोड का उपयोग करें",
+    "useAuthenticator": "प्रमाणक कोड का उपयोग करें",
+    "togglePassword": "पासवर्ड दृश्यता टॉगल करें"
+  },
+  "settings": {
+    "title": "सेटिंग्स",
+    "appLanguage": "ऐप भाषा",
+    "appLanguageHint": "मेनू और बटन. पोस्ट और संदेश उसी भाषा में रहते हैं जिसमें वे लिखे गए थे।",
+    "searchLanguages": "भाषाएँ खोजें",
+    "noLanguageMatch": "कोई भी भाषा आपकी खोज से मेल नहीं खाती"
+  },
+  "wallet": {
+    "title": "बटुआ",
+    "subtitle": "शेष राशि, आवक और जावक इतिहास, उपहार और निकासी",
+    "addFunds": "+ धनराशि जोड़ें",
+    "totalBalance": "कुल शेष",
+    "withdrawableBalance": "निकासी योग्य शेष",
+    "loading": "बटुआ लोड हो रहा है...",
+    "requestWithdrawal": "वापसी का अनुरोध करें",
+    "locked": "आपका बटुआ किसी व्यवस्थापक द्वारा लॉक कर दिया गया है. भेजना और निकालना रुका हुआ है."
+  },
+  "chat": {
+    "messages": "संदेशों",
+    "searchChats": "चैट खोजें...",
+    "selectChat": "मैसेजिंग शुरू करने के लिए एक चैट चुनें",
+    "messageTo": "{name} को संदेश",
+    "editMessage": "संदेश संपादित करें...",
+    "searchConversations": "वार्तालाप खोजें"
+  },
+  "feed": {
+    "searchPlaceholder": "पोस्ट खोजें, लोग..."
+  }
+}

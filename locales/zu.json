@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "I-Viorp",
+    "tagline": "Okomphakathi, bukhoma kanye nesikhwama sohlelo lokusebenza olulodwa",
+    "welcome": "Siyakwamukela ku-Viorp",
+    "description": "Xhuma, usakaze, futhi wabelane nge-Viorp"
+  },
+  "navigation": {
+    "home": "Ikhaya",
+    "feed": "Okuphakelayo",
+    "explore": "Hlola",
+    "profile": "Iphrofayela",
+    "chat": "Xoxa",
+    "inbox": "Ibhokisi lokungenayo",
+    "trade": "Uhwebo",
+    "settings": "Izilungiselelo",
+    "logout": "Phuma",
+    "login": "Ngena ngemvume",
+    "signup": "Bhalisela",
+    "wallet": "Isikhwama semali",
+    "match": "Fanisa",
+    "notifications": "Izaziso",
+    "messages": "Imilayezo",
+    "primary": "Okuyinhloko"
+  },
+  "roles": {
+    "user": "Umsebenzisi",
+    "manager": "Umphathi",
+    "admin": "Umlawuli"
+  },
+  "permissions": {
+    "readPosts": "Funda Okuthunyelwe",
+    "createPosts": "Dala Okuthunyelwe",
+    "updatePosts": "Buyekeza Okuthunyelwe",
+    "deletePosts": "Susa Okuthunyelwe",
+    "readUsers": "Funda Abasebenzisi",
+    "updateUsers": "Buyekeza Abasebenzisi",
+    "readAnalytics": "Funda izibalo"
+  },
+  "messages": {
+    "welcome": "Siyakwamukela!",
+    "loading": "Iyalayisha...",
+    "error": "Kwenzeke iphutha",
+    "success": "Impumelelo!",
+    "noData": "Ayikho idatha etholakalayo"
+  },
+  "buttons": {
+    "submit": "Thumela",
+    "cancel": "Khansela",
+    "save": "Londoloza",
+    "delete": "Susa",
+    "edit": "Hlela",
+    "close": "Vala",
+    "next": "Olandelayo",
+    "previous": "Ngaphambilini"
+  },
+  "auth": {
+    "welcomeBack": "Siyakwamukela",
+    "logInToContinue": "Ngena ngemvume ukuze uqhubeke",
+    "email": "I-imeyili",
+    "password": "Iphasiwedi",
+    "logIn": "Ngena ngemvume",
+    "loggingIn": "Ingena...",
+    "forgotPassword": "Ukhohlwe iphasiwedi?",
+    "noAccount": "Ayikho i-akhawunti okwamanje?",
+    "signUp": "bhalisela",
+    "verify": "Qinisekisa",
+    "checking": "Iyahlola...",
+    "cancel": "Khansela",
+    "mfaPrompt": "Faka ikhodi enezinhlamvu ezingu-6 kusukela kuhlelo lwakho lokusebenza lesiqinisekisi.",
+    "recoveryPrompt": "Faka eyodwa yamakhodi akho okuthola kabusha.",
+    "useRecovery": "Ulahlekelwe ucingo lwakho? Sebenzisa ikhodi yokuthola",
+    "useAuthenticator": "Sebenzisa ikhodi yokuqinisekisa",
+    "togglePassword": "Guqula ukubonakala kwephasiwedi"
+  },
+  "settings": {
+    "title": "Izilungiselelo",
+    "appLanguage": "Ulimi lohlelo lokusebenza",
+    "appLanguageHint": "Amamenyu nezinkinobho. Okuthunyelwe nemiyalezo kuhlala ngolimi ebhalwe ngalo.",
+    "searchLanguages": "Sesha izilimi",
+    "noLanguageMatch": "Alukho ulimi olufana nosesho lwakho"
+  },
+  "wallet": {
+    "title": "Isikhwama semali",
+    "subtitle": "Ibhalansi, umlando ongenayo nophumayo, izipho nokuhoxiswa kwemali",
+    "addFunds": "+ Engeza izimali",
+    "totalBalance": "Ibhalansi ephelele",
+    "withdrawableBalance": "Ibhalansi ehoxiswayo",
+    "loading": "Ilayisha isikhwama semali...",
+    "requestWithdrawal": "Cela ukuhoxiswa",
+    "locked": "Isikhwama sakho semali sikhiywe umlawuli. Ukuthumela nokuhoxiswa kumisiwe."
+  },
+  "chat": {
+    "messages": "Imilayezo",
+    "searchChats": "Sesha izingxoxo...",
+    "selectChat": "Khetha ingxoxo ukuze uqale ukuthumela imiyalezo",
+    "messageTo": "Thumela umlayezo ku-{name}",
+    "editMessage": "Hlela umlayezo...",
+    "searchConversations": "Sesha izingxoxo"
+  },
+  "feed": {
+    "searchPlaceholder": "Sesha okuthunyelwe, abantu..."
+  }
+}

@@ -1,49 +1,22 @@
-// ============================================================================
-// server/api/translations.get.ts - TRANSLATIONS GET ENDPOINT (SIMPLIFIED)
-// ============================================================================
-// ✅ FIXED: Simple endpoint that returns empty array as fallback
-// This allows the app to use local translations without errors
-
-import { serverSupabaseClient } from '#supabase/server'
+// Admin overrides (translations table) on top of the bundled locales/*.json; cached so page loads don't hit the database.
 import { getQuery } from 'h3'
+import { getServiceClient } from '~/server/utils/supabase-admin'
+import { resolveLocale } from '~/shared/locales'
+
+const TTL_MS = 10 * 60_000
+const cache = new Map<string, { rows: Array<{ key: string, value: string }>, until: number }>()
 
 export default defineEventHandler(async (event) => {
+  // Only supported codes, so the cache holds at most one entry per app language.
+  const lang = resolveLocale(String(getQuery(event).lang || 'en').slice(0, 20))
+  const hit = cache.get(lang)
+  if (hit && hit.until > Date.now()) return hit.rows
+  let rows: Array<{ key: string, value: string }> = []
   try {
-    const { lang } = getQuery(event)
-    const language = (lang as string) || 'en'
-    
-    console.log('[Translations API] GET request for language:', language)
-    
-    // ✅ Try to get from Supabase, but don't fail if unavailable
-    try {
-      const supabase = await serverSupabaseClient(event)
-      
-      if (supabase) {
-        try {
-          const { data, error } = await supabase
-            .from('translations')
-            .select('key, value')
-            .eq('language', language)
-          
-          if (!error && data && Array.isArray(data) && data.length > 0) {
-            console.log('[Translations API] Loaded', data.length, 'translations from Supabase for language:', language)
-            return data
-          }
-        } catch (queryError) {
-          console.warn('[Translations API] Supabase query error:', queryError)
-        }
-      }
-    } catch (supabaseError) {
-      console.warn('[Translations API] Supabase client error:', supabaseError)
-    }
-    
-    // ✅ Fallback: return empty array to trigger local file loading
-    console.log('[Translations API] Returning empty array - will use local translations')
-    return []
-    
-  } catch (error) {
-    console.error('[Translations API] Unexpected error:', error)
-    // ✅ Always return empty array, never throw
-    return []
-  }
+    const { data, error } = await getServiceClient().from('translations').select('key, value').eq('language', lang)
+    if (!error && Array.isArray(data)) rows = data as typeof rows
+  } catch { /* table missing: bundled strings only */ }
+  cache.set(lang, { rows, until: Date.now() + TTL_MS })
+  setResponseHeader(event, 'cache-control', 'public, max-age=300')
+  return rows
 })

@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Viorp",
+    "tagline": "Sociaal, live en portemonnee in één app",
+    "welcome": "Welkom bij Viorp",
+    "description": "Verbind, stream en deel met Viorp"
+  },
+  "navigation": {
+    "home": "Thuis",
+    "explore": "Ontdekken",
+    "profile": "Profiel",
+    "chat": "Chatten",
+    "inbox": "Postvak IN",
+    "trade": "Handel",
+    "settings": "Instellingen",
+    "logout": "Uitloggen",
+    "login": "Login",
+    "signup": "Aanmelden",
+    "wallet": "Portemonnee",
+    "match": "Overeenkomst",
+    "notifications": "Meldingen",
+    "messages": "Berichten",
+    "primary": "Primair",
+    "feed": "Feed"
+  },
+  "roles": {
+    "user": "Gebruiker",
+    "manager": "Manager",
+    "admin": "Beheerder"
+  },
+  "permissions": {
+    "readPosts": "Berichten lezen",
+    "createPosts": "Berichten maken",
+    "updatePosts": "Berichten bijwerken",
+    "deletePosts": "Berichten verwijderen",
+    "readUsers": "Lees Gebruikers",
+    "updateUsers": "Gebruikers bijwerken",
+    "readAnalytics": "Lees Analytics"
+  },
+  "messages": {
+    "welcome": "Welkom terug!",
+    "loading": "Laden...",
+    "error": "Er is een fout opgetreden",
+    "success": "Succes!",
+    "noData": "Geen gegevens beschikbaar"
+  },
+  "buttons": {
+    "submit": "Indienen",
+    "cancel": "Annuleren",
+    "save": "Redden",
+    "delete": "Verwijderen",
+    "edit": "Bewerking",
+    "close": "Dichtbij",
+    "next": "Volgende",
+    "previous": "Vorig"
+  },
+  "auth": {
+    "welcomeBack": "Welkom terug",
+    "logInToContinue": "Log in om door te gaan",
+    "email": "E-mail",
+    "password": "Wachtwoord",
+    "logIn": "Inloggen",
+    "loggingIn": "Inloggen...",
+    "forgotPassword": "Wachtwoord vergeten?",
+    "noAccount": "Nog geen account?",
+    "signUp": "Schrijf je in",
+    "verify": "Verifiëren",
+    "checking": "Controleren...",
+    "cancel": "Annuleren",
+    "mfaPrompt": "Voer de 6-cijferige code van uw authenticator-app in.",
+    "recoveryPrompt": "Voer een van uw herstelcodes in.",
+    "useRecovery": "Je telefoon kwijt? Gebruik een herstelcode",
+    "useAuthenticator": "Gebruik authenticatiecode",
+    "togglePassword": "Schakel de zichtbaarheid van wachtwoorden in"
+  },
+  "settings": {
+    "title": "Instellingen",
+    "appLanguage": "App-taal",
+    "appLanguageHint": "Menu's en knoppen. Berichten en berichten blijven in de taal waarin ze zijn geschreven.",
+    "searchLanguages": "Zoek talen",
+    "noLanguageMatch": "Er komt geen taal overeen met uw zoekopdracht"
+  },
+  "wallet": {
+    "title": "Portemonnee",
+    "subtitle": "Saldo, inkomende en uitgaande geschiedenis, giften en opnames",
+    "addFunds": "+ Voeg geld toe",
+    "totalBalance": "Totaal saldo",
+    "withdrawableBalance": "Opneembaar saldo",
+    "loading": "Portemonnee laden…",
+    "requestWithdrawal": "Vraag een opname aan",
+    "locked": "Uw portemonnee is vergrendeld door een beheerder. Het verzenden en opnemen wordt gepauzeerd."
+  },
+  "chat": {
+    "messages": "Berichten",
+    "searchChats": "Zoek chats...",
+    "selectChat": "Selecteer een chat om berichten te starten",
+    "messageTo": "Bericht aan {name}",
+    "editMessage": "Bericht bewerken...",
+    "searchConversations": "Zoek gesprekken"
+  },
+  "feed": {
+    "searchPlaceholder": "Zoek berichten, mensen..."
+  }
+}

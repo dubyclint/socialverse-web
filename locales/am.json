@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Viorp",
+    "tagline": "ማህበራዊ፣ ቀጥታ እና የኪስ ቦርሳ በአንድ መተግበሪያ",
+    "welcome": "ወደ Viorp እንኳን በደህና መጡ",
+    "description": "ከViorp ጋር ይገናኙ፣ ይልቀቁ እና ያጋሩ"
+  },
+  "navigation": {
+    "home": "ቤት",
+    "feed": "ዜና",
+    "explore": "ያስሱ",
+    "profile": "መገለጫ",
+    "chat": "ተወያይ",
+    "inbox": "የገቢ መልእክት ሳጥን",
+    "trade": "ንግድ",
+    "settings": "ቅንብሮች",
+    "logout": "ውጣ",
+    "login": "ግባ",
+    "signup": "ይመዝገቡ",
+    "wallet": "የኪስ ቦርሳ",
+    "match": "ግጥሚያ",
+    "notifications": "ማሳወቂያዎች",
+    "messages": "መልዕክቶች",
+    "primary": "ዋና"
+  },
+  "roles": {
+    "user": "ተጠቃሚ",
+    "manager": "አስተዳዳሪ",
+    "admin": "አስተዳዳሪ"
+  },
+  "permissions": {
+    "readPosts": "ልጥፎችን ያንብቡ",
+    "createPosts": "ልጥፎችን ይፍጠሩ",
+    "updatePosts": "ልጥፎችን አዘምን",
+    "deletePosts": "ልጥፎችን ሰርዝ",
+    "readUsers": "ተጠቃሚዎችን ያንብቡ",
+    "updateUsers": "ተጠቃሚዎችን አዘምን",
+    "readAnalytics": "ትንታኔ ያንብቡ"
+  },
+  "messages": {
+    "welcome": "እንኳን ደህና መጣህ!",
+    "loading": "በመጫን ላይ...",
+    "error": "ስህተት ተከስቷል።",
+    "success": "ስኬት!",
+    "noData": "ምንም ውሂብ አይገኝም"
+  },
+  "buttons": {
+    "submit": "አስገባ",
+    "cancel": "ሰርዝ",
+    "save": "አስቀምጥ",
+    "delete": "ሰርዝ",
+    "edit": "አርትዕ",
+    "close": "ገጠመ",
+    "next": "ቀጥሎ",
+    "previous": "ቀዳሚ"
+  },
+  "auth": {
+    "welcomeBack": "እንኳን ደህና መጣህ",
+    "logInToContinue": "ለመቀጠል ይግቡ",
+    "email": "ኢሜይል",
+    "password": "የይለፍ ቃል",
+    "logIn": "ግባ",
+    "loggingIn": "በመግባት ላይ...",
+    "forgotPassword": "የይለፍ ቃል ረሱ?",
+    "noAccount": "እስካሁን መለያ የለም?",
+    "signUp": "ይመዝገቡ",
+    "verify": "አረጋግጥ",
+    "checking": "በማጣራት ላይ...",
+    "cancel": "ሰርዝ",
+    "mfaPrompt": "ባለ 6 አሃዝ ኮድ ከአረጋጋጭ መተግበሪያዎ ያስገቡ።",
+    "recoveryPrompt": "ከመልሶ ማግኛ ኮዶችዎ ውስጥ አንዱን ያስገቡ።",
+    "useRecovery": "ስልክህ ጠፋብህ? የመልሶ ማግኛ ኮድ ይጠቀሙ",
+    "useAuthenticator": "አረጋጋጭ ኮድ ተጠቀም",
+    "togglePassword": "የይለፍ ቃል ታይነትን ቀይር"
+  },
+  "settings": {
+    "title": "ቅንብሮች",
+    "appLanguage": "የመተግበሪያ ቋንቋ",
+    "appLanguageHint": "ምናሌዎች እና አዝራሮች. ልጥፎች እና መልዕክቶች በተፃፉበት ቋንቋ ይቆያሉ።",
+    "searchLanguages": "ቋንቋዎችን ይፈልጉ",
+    "noLanguageMatch": "ከፍለጋህ ጋር የሚዛመድ ቋንቋ የለም።"
+  },
+  "wallet": {
+    "title": "የኪስ ቦርሳ",
+    "subtitle": "ሚዛን፣ የገቢ እና ወጪ ታሪክ፣ ስጦታዎች እና ማውጣት",
+    "addFunds": "+ ገንዘቦችን ይጨምሩ",
+    "totalBalance": "አጠቃላይ ሚዛን",
+    "withdrawableBalance": "ሊወጣ የሚችል ቀሪ ሂሳብ",
+    "loading": "የኪስ ቦርሳ በመጫን ላይ…",
+    "requestWithdrawal": "መውጣትን ይጠይቁ",
+    "locked": "የኪስ ቦርሳዎ በአስተዳዳሪ ተቆልፏል። መላክ እና ማውጣት ባለበት ቆመዋል።"
+  },
+  "chat": {
+    "messages": "መልዕክቶች",
+    "searchChats": "ውይይቶችን ፈልግ...",
+    "selectChat": "መልእክት መላክ ለመጀመር ውይይት ምረጥ",
+    "messageTo": "ለ{name} መልእክት",
+    "editMessage": "መልእክት አርትዕ...",
+    "searchConversations": "ውይይቶችን ፈልግ"
+  },
+  "feed": {
+    "searchPlaceholder": "ልጥፎችን ፈልግ ሰዎች..."
+  }
+}

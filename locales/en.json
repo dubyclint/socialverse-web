@@ -1,9 +1,9 @@
 {
   "common": {
-    "appName": "SocialVerse",
-    "tagline": "Live Streaming Platform",
-    "welcome": "Welcome to SocialVerse",
-    "description": "Connect, stream, and share with SocialVerse"
+    "appName": "Viorp",
+    "tagline": "Social, live and wallet in one app",
+    "welcome": "Welcome to Viorp",
+    "description": "Connect, stream, and share with Viorp"
   },
   "navigation": {
     "home": "Home",
@@ -16,7 +16,12 @@
     "settings": "Settings",
     "logout": "Logout",
     "login": "Login",
-    "signup": "Sign Up"
+    "signup": "Sign Up",
+    "wallet": "Wallet",
+    "match": "Match",
+    "notifications": "Notifications",
+    "messages": "Messages",
+    "primary": "Primary"
   },
   "roles": {
     "user": "User",
@@ -48,5 +53,52 @@
     "close": "Close",
     "next": "Next",
     "previous": "Previous"
+  },
+  "auth": {
+    "welcomeBack": "Welcome Back",
+    "logInToContinue": "Log in to continue",
+    "email": "Email",
+    "password": "Password",
+    "logIn": "Log In",
+    "loggingIn": "Logging in...",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "No account yet?",
+    "signUp": "Sign up",
+    "verify": "Verify",
+    "checking": "Checking...",
+    "cancel": "Cancel",
+    "mfaPrompt": "Enter the 6-digit code from your authenticator app.",
+    "recoveryPrompt": "Enter one of your recovery codes.",
+    "useRecovery": "Lost your phone? Use a recovery code",
+    "useAuthenticator": "Use authenticator code",
+    "togglePassword": "Toggle password visibility"
+  },
+  "settings": {
+    "title": "Settings",
+    "appLanguage": "App language",
+    "appLanguageHint": "Menus and buttons. Posts and messages stay in the language they were written in.",
+    "searchLanguages": "Search languages",
+    "noLanguageMatch": "No language matches your search"
+  },
+  "wallet": {
+    "title": "Wallet",
+    "subtitle": "Balance, incoming and outgoing history, gifts and withdrawals",
+    "addFunds": "+ Add funds",
+    "totalBalance": "Total balance",
+    "withdrawableBalance": "Withdrawable balance",
+    "loading": "Loading wallet…",
+    "requestWithdrawal": "Request a withdrawal",
+    "locked": "Your wallet is locked by an administrator. Sending and withdrawing are paused."
+  },
+  "chat": {
+    "messages": "Messages",
+    "searchChats": "Search chats...",
+    "selectChat": "Select a chat to start messaging",
+    "messageTo": "Message {name}",
+    "editMessage": "Edit message...",
+    "searchConversations": "Search conversations"
+  },
+  "feed": {
+    "searchPlaceholder": "Search posts, people..."
   }
 }

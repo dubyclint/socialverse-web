@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Viorp",
+    "tagline": "Awujọ, ifiwe ati apamọwọ ninu ohun elo kan",
+    "welcome": "Kaabo si Viorp",
+    "description": "Sopọ, ṣiṣanwọle, ati pin pẹlu Viorp"
+  },
+  "navigation": {
+    "home": "Ile",
+    "explore": "Ye",
+    "profile": "Profaili",
+    "chat": "Wiregbe",
+    "inbox": "Apo-iwọle",
+    "trade": "Iṣowo",
+    "settings": "Eto",
+    "logout": "Jade jade",
+    "login": "Wo ile",
+    "signup": "Forukọsilẹ",
+    "wallet": "Apamọwọ",
+    "match": "Baramu",
+    "notifications": "Awọn iwifunni",
+    "messages": "Awọn ifiranṣẹ",
+    "primary": "Alakoko",
+    "feed": "Ìròyìn"
+  },
+  "roles": {
+    "user": "Olumulo",
+    "manager": "Alakoso",
+    "admin": "Alakoso"
+  },
+  "permissions": {
+    "readPosts": "Ka Posts",
+    "createPosts": "Ṣẹda Awọn ifiweranṣẹ",
+    "updatePosts": "Imudojuiwọn Posts",
+    "deletePosts": "Pa Awọn ifiweranṣẹ rẹ",
+    "readUsers": "Ka Awọn olumulo",
+    "updateUsers": "Ṣe imudojuiwọn Awọn olumulo",
+    "readAnalytics": "Ka atupale"
+  },
+  "messages": {
+    "welcome": "Ku aabọ pada!",
+    "loading": "Nkojọpọ...",
+    "error": "Aṣiṣe kan ṣẹlẹ",
+    "success": "Aseyori!",
+    "noData": "Ko si data wa"
+  },
+  "buttons": {
+    "submit": "Fi silẹ",
+    "cancel": "Fagilee",
+    "save": "Fipamọ",
+    "delete": "Paarẹ",
+    "edit": "Ṣatunkọ",
+    "close": "Sunmọ",
+    "next": "Itele",
+    "previous": "Ti tẹlẹ"
+  },
+  "auth": {
+    "welcomeBack": "Ku aabọ pada",
+    "logInToContinue": "Wọle lati tẹsiwaju",
+    "email": "Imeeli",
+    "password": "Ọrọigbaniwọle",
+    "logIn": "Wo ile",
+    "loggingIn": "Wọle...",
+    "forgotPassword": "Gbagbe ọrọ aṣina bi?",
+    "noAccount": "Ko si iroyin sibẹsibẹ?",
+    "signUp": "forukọsilẹ",
+    "verify": "Jẹrisi",
+    "checking": "Ṣiṣayẹwo...",
+    "cancel": "Fagilee",
+    "mfaPrompt": "Tẹ koodu oni-nọmba 6 sii lati inu ohun elo afọwọsi rẹ.",
+    "recoveryPrompt": "Tẹ ọkan ninu awọn koodu imularada rẹ sii.",
+    "useRecovery": "Foonu rẹ padanu? Lo koodu imularada",
+    "useAuthenticator": "Lo koodu olujeri",
+    "togglePassword": "Yi hihan ọrọ igbaniwọle pada"
+  },
+  "settings": {
+    "title": "Eto",
+    "appLanguage": "Ede App",
+    "appLanguageHint": "Awọn akojọ aṣayan ati awọn bọtini. Awọn ifiweranṣẹ ati awọn ifiranṣẹ duro ni ede ti a kọ wọn si.",
+    "searchLanguages": "Wa awọn ede",
+    "noLanguageMatch": "Ko si ede ti o baamu wiwa rẹ"
+  },
+  "wallet": {
+    "title": "Apamọwọ",
+    "subtitle": "Iwontunwonsi, itan ti nwọle ati ti njade, awọn ẹbun ati awọn yiyọ kuro",
+    "addFunds": "+ Fi owo kun",
+    "totalBalance": "Lapapọ iwontunwonsi",
+    "withdrawableBalance": "Iwontunwonsi yiyọ kuro",
+    "loading": "Nkojọpọ apamọwọ…",
+    "requestWithdrawal": "Beere yiyọ kuro",
+    "locked": "Apamọwọ rẹ ti wa ni titiipa nipasẹ olutọju kan. Fifiranṣẹ ati yiyọ kuro ti wa ni idaduro."
+  },
+  "chat": {
+    "messages": "Awọn ifiranṣẹ",
+    "searchChats": "Wa awọn iwiregbe...",
+    "selectChat": "Yan iwiregbe lati bẹrẹ fifiranṣẹ",
+    "messageTo": "Ránṣẹ́ sí {name}",
+    "editMessage": "Ṣatunkọ ifiranṣẹ...",
+    "searchConversations": "Wa awọn ibaraẹnisọrọ"
+  },
+  "feed": {
+    "searchPlaceholder": "Wa awọn ifiweranṣẹ, eniyan..."
+  }
+}

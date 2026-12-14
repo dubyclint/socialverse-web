@@ -505,7 +505,7 @@ const formatTimeAgo = (value: string) => {
 
 .post-menu {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   top: 100%;
   z-index: 30;
   min-width: 170px;

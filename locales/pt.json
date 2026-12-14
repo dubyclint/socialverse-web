@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Viorp",
+    "tagline": "Social, ao vivo e carteira em um aplicativo",
+    "welcome": "Bem-vindo à Viorp",
+    "description": "Conecte-se, transmita e compartilhe com Viorp"
+  },
+  "navigation": {
+    "home": "Lar",
+    "explore": "Explorar",
+    "profile": "Perfil",
+    "chat": "Bater papo",
+    "inbox": "Caixa de entrada",
+    "trade": "Troca",
+    "settings": "Configurações",
+    "logout": "Sair",
+    "login": "Conecte-se",
+    "signup": "Inscrever-se",
+    "wallet": "Carteira",
+    "match": "Corresponder",
+    "notifications": "Notificações",
+    "messages": "Mensagens",
+    "primary": "Primário",
+    "feed": "Feed"
+  },
+  "roles": {
+    "user": "Usuário",
+    "manager": "Gerente",
+    "admin": "Administrador"
+  },
+  "permissions": {
+    "readPosts": "Ler postagens",
+    "createPosts": "Criar postagens",
+    "updatePosts": "Atualizar postagens",
+    "deletePosts": "Excluir postagens",
+    "readUsers": "Ler usuários",
+    "updateUsers": "Atualizar usuários",
+    "readAnalytics": "Leia análises"
+  },
+  "messages": {
+    "welcome": "Bem vindo de volta!",
+    "loading": "Carregando...",
+    "error": "Ocorreu um erro",
+    "success": "Sucesso!",
+    "noData": "Não há dados disponíveis"
+  },
+  "buttons": {
+    "submit": "Enviar",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "close": "Fechar",
+    "next": "Próximo",
+    "previous": "Anterior"
+  },
+  "auth": {
+    "welcomeBack": "Bem vindo de volta",
+    "logInToContinue": "Faça login para continuar",
+    "email": "E-mail",
+    "password": "Senha",
+    "logIn": "Conecte-se",
+    "loggingIn": "Fazendo login...",
+    "forgotPassword": "Esqueceu sua senha?",
+    "noAccount": "Ainda não tem conta?",
+    "signUp": "Inscrever-se",
+    "verify": "Verificar",
+    "checking": "Verificando...",
+    "cancel": "Cancelar",
+    "mfaPrompt": "Insira o código de 6 dígitos do seu aplicativo autenticador.",
+    "recoveryPrompt": "Digite um dos seus códigos de recuperação.",
+    "useRecovery": "Perdeu seu telefone? Use um código de recuperação",
+    "useAuthenticator": "Usar código autenticador",
+    "togglePassword": "Alternar visibilidade da senha"
+  },
+  "settings": {
+    "title": "Configurações",
+    "appLanguage": "Idioma do aplicativo",
+    "appLanguageHint": "Menus e botões. As postagens e mensagens permanecem no idioma em que foram escritas.",
+    "searchLanguages": "Idiomas de pesquisa",
+    "noLanguageMatch": "Nenhum idioma corresponde à sua pesquisa"
+  },
+  "wallet": {
+    "title": "Carteira",
+    "subtitle": "Saldo, histórico de entrada e saída, presentes e saques",
+    "addFunds": "+ Adicionar fundos",
+    "totalBalance": "Saldo total",
+    "withdrawableBalance": "Saldo sacável",
+    "loading": "Carregando carteira…",
+    "requestWithdrawal": "Solicite um saque",
+    "locked": "Sua carteira está bloqueada por um administrador. O envio e a retirada estão pausados."
+  },
+  "chat": {
+    "messages": "Mensagens",
+    "searchChats": "Pesquisar bate-papos...",
+    "selectChat": "Selecione um bate-papo para começar a enviar mensagens",
+    "messageTo": "Mensagem para {name}",
+    "editMessage": "Editar mensagem...",
+    "searchConversations": "Pesquisar conversas"
+  },
+  "feed": {
+    "searchPlaceholder": "Pesquise postagens, pessoas..."
+  }
+}

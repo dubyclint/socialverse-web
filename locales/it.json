@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Viorp",
+    "tagline": "Social, live e portafoglio in un'unica app",
+    "welcome": "Benvenuto in Viorp",
+    "description": "Connettiti, riproduci in streaming e condividi con Viorp"
+  },
+  "navigation": {
+    "home": "Casa",
+    "explore": "Esplorare",
+    "profile": "Profilo",
+    "chat": "Chiacchierata",
+    "inbox": "Posta in arrivo",
+    "trade": "Commercio",
+    "settings": "Impostazioni",
+    "logout": "Esci",
+    "login": "Login",
+    "signup": "Iscrizione",
+    "wallet": "Portafoglio",
+    "match": "Incontro",
+    "notifications": "Notifiche",
+    "messages": "Messaggi",
+    "primary": "Primario",
+    "feed": "Feed"
+  },
+  "roles": {
+    "user": "Utente",
+    "manager": "Manager",
+    "admin": "Amministratore"
+  },
+  "permissions": {
+    "readPosts": "Leggi i post",
+    "createPosts": "Crea post",
+    "updatePosts": "Aggiorna post",
+    "deletePosts": "Elimina post",
+    "readUsers": "Leggi gli utenti",
+    "updateUsers": "Aggiorna utenti",
+    "readAnalytics": "Leggi Analisi"
+  },
+  "messages": {
+    "welcome": "Bentornato!",
+    "loading": "Caricamento...",
+    "error": "Si è verificato un errore",
+    "success": "Successo!",
+    "noData": "Nessun dato disponibile"
+  },
+  "buttons": {
+    "submit": "Invia",
+    "cancel": "Cancellare",
+    "save": "Salva",
+    "delete": "Eliminare",
+    "edit": "Modificare",
+    "close": "Vicino",
+    "next": "Prossimo",
+    "previous": "Precedente"
+  },
+  "auth": {
+    "welcomeBack": "Bentornato",
+    "logInToContinue": "Accedi per continuare",
+    "email": "E-mail",
+    "password": "Password",
+    "logIn": "Login",
+    "loggingIn": "Accesso...",
+    "forgotPassword": "Ha dimenticato la password?",
+    "noAccount": "Non hai ancora un account?",
+    "signUp": "Iscrizione",
+    "verify": "Verificare",
+    "checking": "Controllo...",
+    "cancel": "Cancellare",
+    "mfaPrompt": "Inserisci il codice di 6 cifre dalla tua app di autenticazione.",
+    "recoveryPrompt": "Inserisci uno dei tuoi codici di recupero.",
+    "useRecovery": "Hai perso il telefono? Utilizza un codice di ripristino",
+    "useAuthenticator": "Utilizza il codice di autenticazione",
+    "togglePassword": "Attiva/disattiva la visibilità della password"
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "appLanguage": "Lingua dell'app",
+    "appLanguageHint": "Menu e pulsanti. I post e i messaggi rimangono nella lingua in cui sono stati scritti.",
+    "searchLanguages": "Cerca lingue",
+    "noLanguageMatch": "Nessuna lingua corrisponde alla tua ricerca"
+  },
+  "wallet": {
+    "title": "Portafoglio",
+    "subtitle": "Saldo, storico entrate e uscite, regalie e prelievi",
+    "addFunds": "+ Aggiungi fondi",
+    "totalBalance": "Saldo totale",
+    "withdrawableBalance": "Saldo prelevabile",
+    "loading": "Caricamento portafoglio…",
+    "requestWithdrawal": "Richiedi un prelievo",
+    "locked": "Il tuo portafoglio è bloccato da un amministratore. L'invio e il ritiro vengono sospesi."
+  },
+  "chat": {
+    "messages": "Messaggi",
+    "searchChats": "Cerca chat...",
+    "selectChat": "Seleziona una chat per iniziare a inviare messaggi",
+    "messageTo": "Messaggio a {name}",
+    "editMessage": "Modifica messaggio...",
+    "searchConversations": "Cerca conversazioni"
+  },
+  "feed": {
+    "searchPlaceholder": "Cerca post, persone..."
+  }
+}

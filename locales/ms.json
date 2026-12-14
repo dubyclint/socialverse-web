@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Viorp",
+    "tagline": "Sosial, langsung dan dompet dalam satu aplikasi",
+    "welcome": "Selamat datang ke Viorp",
+    "description": "Sambung, strim dan kongsi dengan Viorp"
+  },
+  "navigation": {
+    "home": "Rumah",
+    "feed": "Suapan",
+    "explore": "Teroka",
+    "profile": "Profil",
+    "chat": "Sembang",
+    "inbox": "Peti masuk",
+    "trade": "Berdagang",
+    "settings": "tetapan",
+    "logout": "Log keluar",
+    "login": "Log masuk",
+    "signup": "Daftar",
+    "wallet": "Dompet",
+    "match": "Perlawanan",
+    "notifications": "Pemberitahuan",
+    "messages": "Mesej",
+    "primary": "utama"
+  },
+  "roles": {
+    "user": "pengguna",
+    "manager": "Pengurus",
+    "admin": "Pentadbir"
+  },
+  "permissions": {
+    "readPosts": "Baca Catatan",
+    "createPosts": "Buat Catatan",
+    "updatePosts": "Kemas kini Catatan",
+    "deletePosts": "Padamkan Catatan",
+    "readUsers": "Baca Pengguna",
+    "updateUsers": "Kemas kini Pengguna",
+    "readAnalytics": "Baca Analitis"
+  },
+  "messages": {
+    "welcome": "Selamat kembali!",
+    "loading": "Memuatkan...",
+    "error": "Ralat berlaku",
+    "success": "Berjaya!",
+    "noData": "Tiada data tersedia"
+  },
+  "buttons": {
+    "submit": "Hantar",
+    "cancel": "Batal",
+    "save": "Jimat",
+    "delete": "Padam",
+    "edit": "Sunting",
+    "close": "tutup",
+    "next": "Seterusnya",
+    "previous": "Sebelumnya"
+  },
+  "auth": {
+    "welcomeBack": "Selamat Kembali",
+    "logInToContinue": "Log masuk untuk meneruskan",
+    "email": "E-mel",
+    "password": "Kata laluan",
+    "logIn": "Log Masuk",
+    "loggingIn": "Log masuk...",
+    "forgotPassword": "Terlupa kata laluan?",
+    "noAccount": "Tiada akaun lagi?",
+    "signUp": "daftar",
+    "verify": "Sahkan",
+    "checking": "Menyemak...",
+    "cancel": "Batal",
+    "mfaPrompt": "Masukkan kod 6 digit daripada apl pengesah anda.",
+    "recoveryPrompt": "Masukkan salah satu kod pemulihan anda.",
+    "useRecovery": "Kehilangan telefon anda? Gunakan kod pemulihan",
+    "useAuthenticator": "Gunakan kod pengesah",
+    "togglePassword": "Togol keterlihatan kata laluan"
+  },
+  "settings": {
+    "title": "tetapan",
+    "appLanguage": "Bahasa apl",
+    "appLanguageHint": "Menu dan butang. Siaran dan mesej kekal dalam bahasa yang digunakannya.",
+    "searchLanguages": "Cari bahasa",
+    "noLanguageMatch": "Tiada bahasa yang sepadan dengan carian anda"
+  },
+  "wallet": {
+    "title": "Dompet",
+    "subtitle": "Baki, sejarah masuk dan keluar, hadiah dan pengeluaran",
+    "addFunds": "+ Tambah dana",
+    "totalBalance": "Jumlah baki",
+    "withdrawableBalance": "Baki boleh dikeluarkan",
+    "loading": "Memuatkan dompet…",
+    "requestWithdrawal": "Minta pengeluaran",
+    "locked": "Dompet anda dikunci oleh pentadbir. Menghantar dan menarik diri dijeda."
+  },
+  "chat": {
+    "messages": "Mesej",
+    "searchChats": "Cari sembang...",
+    "selectChat": "Pilih sembang untuk memulakan pemesejan",
+    "messageTo": "Mesej kepada {name}",
+    "editMessage": "Edit mesej...",
+    "searchConversations": "Cari perbualan"
+  },
+  "feed": {
+    "searchPlaceholder": "Cari siaran, orang..."
+  }
+}

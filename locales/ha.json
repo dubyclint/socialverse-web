@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Viorp",
+    "tagline": "Social, live da walat a cikin app daya",
+    "welcome": "Barka da zuwa Viorp",
+    "description": "Haɗa, rafi, kuma raba tare da Viorp"
+  },
+  "navigation": {
+    "home": "Gida",
+    "explore": "Bincika",
+    "profile": "Bayanan martaba",
+    "chat": "Taɗi",
+    "inbox": "Akwati mai shiga",
+    "trade": "Ciniki",
+    "settings": "Saituna",
+    "logout": "Fita",
+    "login": "Shiga",
+    "signup": "Shiga",
+    "wallet": "Wallet",
+    "match": "Daidaita",
+    "notifications": "Sanarwa",
+    "messages": "Saƙonni",
+    "primary": "Firamare",
+    "feed": "Labarai"
+  },
+  "roles": {
+    "user": "Mai amfani",
+    "manager": "Manager",
+    "admin": "Mai gudanarwa"
+  },
+  "permissions": {
+    "readPosts": "Karanta Posts",
+    "createPosts": "Ƙirƙiri Posts",
+    "updatePosts": "Sabunta Posts",
+    "deletePosts": "Share Posts",
+    "readUsers": "Karanta Masu amfani",
+    "updateUsers": "Sabunta Masu Amfani",
+    "readAnalytics": "Karanta Bincike"
+  },
+  "messages": {
+    "welcome": "Barka da dawowa!",
+    "loading": "Ana lodawa...",
+    "error": "An sami kuskure",
+    "success": "Nasara!",
+    "noData": "Babu bayanai samuwa"
+  },
+  "buttons": {
+    "submit": "Sallama",
+    "cancel": "Soke",
+    "save": "Ajiye",
+    "delete": "Share",
+    "edit": "Gyara",
+    "close": "Kusa",
+    "next": "Na gaba",
+    "previous": "A baya"
+  },
+  "auth": {
+    "welcomeBack": "Barka da Dawo",
+    "logInToContinue": "Shiga don ci gaba",
+    "email": "Imel",
+    "password": "Kalmar wucewa",
+    "logIn": "Shiga",
+    "loggingIn": "Shiga...",
+    "forgotPassword": "Manta kalmar sirri?",
+    "noAccount": "Babu lissafi tukuna?",
+    "signUp": "Yi rajista",
+    "verify": "Tabbatar",
+    "checking": "Ana dubawa...",
+    "cancel": "Soke",
+    "mfaPrompt": "Shigar da lambar lambobi 6 daga aikace-aikacen tabbatar da ku.",
+    "recoveryPrompt": "Shigar da ɗayan lambobin dawo da ku.",
+    "useRecovery": "Ka rasa wayarka? Yi amfani da lambar dawowa",
+    "useAuthenticator": "Yi amfani da lambar tantancewa",
+    "togglePassword": "Canza ganuwa kalmar sirri"
+  },
+  "settings": {
+    "title": "Saituna",
+    "appLanguage": "Harshen app",
+    "appLanguageHint": "Menu da maɓalli. Saƙonni da saƙonni suna tsayawa a cikin yaren da aka rubuta su.",
+    "searchLanguages": "Bincika harsuna",
+    "noLanguageMatch": "Babu yare da ya dace da bincikenku"
+  },
+  "wallet": {
+    "title": "Wallet",
+    "subtitle": "Ma'auni, tarihin mai shigowa da mai fita, kyauta da cirewa",
+    "addFunds": "+ Ƙara kuɗi",
+    "totalBalance": "Jimlar ma'auni",
+    "withdrawableBalance": "Ma'auni mai iya cirewa",
+    "loading": "Ana loda wallet…",
+    "requestWithdrawal": "Nemi janyewa",
+    "locked": "Mai gudanarwa yana kulle walat ɗin ku. An dakatar da aikawa da janyewa."
+  },
+  "chat": {
+    "messages": "Saƙonni",
+    "searchChats": "Nemo taɗi...",
+    "selectChat": "Zaɓi taɗi don fara saƙo",
+    "messageTo": "Aika saƙo ga {name}",
+    "editMessage": "Gyara sako...",
+    "searchConversations": "Nemo tattaunawa"
+  },
+  "feed": {
+    "searchPlaceholder": "Bincika posts, mutane..."
+  }
+}

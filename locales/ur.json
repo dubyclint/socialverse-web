@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "ویورپ",
+    "tagline": "ایک ایپ میں سوشل، لائیو اور پرس",
+    "welcome": "Viorp میں خوش آمدید",
+    "description": "Viorp کے ساتھ جڑیں، سٹریم کریں اور اشتراک کریں۔"
+  },
+  "navigation": {
+    "home": "گھر",
+    "feed": "فیڈ",
+    "explore": "دریافت کریں۔",
+    "profile": "پروفائل",
+    "chat": "گپ شپ",
+    "inbox": "انباکس",
+    "trade": "تجارت",
+    "settings": "ترتیبات",
+    "logout": "لاگ آؤٹ",
+    "login": "لاگ ان",
+    "signup": "سائن اپ کریں۔",
+    "wallet": "پرس",
+    "match": "میچ",
+    "notifications": "اطلاعات",
+    "messages": "پیغامات",
+    "primary": "پرائمری"
+  },
+  "roles": {
+    "user": "صارف",
+    "manager": "مینیجر",
+    "admin": "ایڈمنسٹریٹر"
+  },
+  "permissions": {
+    "readPosts": "پوسٹس پڑھیں",
+    "createPosts": "پوسٹس بنائیں",
+    "updatePosts": "پوسٹس کو اپ ڈیٹ کریں۔",
+    "deletePosts": "پوسٹس کو حذف کریں۔",
+    "readUsers": "صارفین پڑھیں",
+    "updateUsers": "صارفین کو اپ ڈیٹ کریں۔",
+    "readAnalytics": "تجزیات پڑھیں"
+  },
+  "messages": {
+    "welcome": "دوبارہ خوش آمدید!",
+    "loading": "لوڈ ہو رہا ہے...",
+    "error": "ایک خرابی پیش آگئی",
+    "success": "کامیابی!",
+    "noData": "کوئی ڈیٹا دستیاب نہیں ہے۔"
+  },
+  "buttons": {
+    "submit": "جمع کروائیں۔",
+    "cancel": "منسوخ کریں۔",
+    "save": "محفوظ کریں۔",
+    "delete": "حذف کریں۔",
+    "edit": "ترمیم کریں۔",
+    "close": "بند",
+    "next": "اگلا",
+    "previous": "پچھلا"
+  },
+  "auth": {
+    "welcomeBack": "دوبارہ خوش آمدید",
+    "logInToContinue": "جاری رکھنے کے لیے لاگ ان کریں۔",
+    "email": "ای میل",
+    "password": "پاس ورڈ",
+    "logIn": "لاگ ان کریں۔",
+    "loggingIn": "لاگ ان ہو رہا ہے...",
+    "forgotPassword": "پاس ورڈ بھول گئے؟",
+    "noAccount": "ابھی تک کوئی اکاؤنٹ نہیں؟",
+    "signUp": "سائن اپ کریں۔",
+    "verify": "تصدیق کریں۔",
+    "checking": "چیک کر رہا ہے...",
+    "cancel": "منسوخ کریں۔",
+    "mfaPrompt": "اپنی تصدیق کنندہ ایپ سے 6 ہندسوں کا کوڈ درج کریں۔",
+    "recoveryPrompt": "اپنے ریکوری کوڈز میں سے ایک درج کریں۔",
+    "useRecovery": "آپ کا فون کھو گیا؟ ریکوری کوڈ استعمال کریں۔",
+    "useAuthenticator": "مستند کوڈ استعمال کریں۔",
+    "togglePassword": "پاس ورڈ کی مرئیت کو ٹوگل کریں۔"
+  },
+  "settings": {
+    "title": "ترتیبات",
+    "appLanguage": "ایپ کی زبان",
+    "appLanguageHint": "مینو اور بٹن۔ پوسٹس اور پیغامات اسی زبان میں رہتے ہیں جس میں وہ لکھے گئے تھے۔",
+    "searchLanguages": "زبانیں تلاش کریں۔",
+    "noLanguageMatch": "کوئی زبان آپ کی تلاش سے مماثل نہیں ہے۔"
+  },
+  "wallet": {
+    "title": "پرس",
+    "subtitle": "بیلنس، آنے والی اور جانے والی تاریخ، تحائف اور واپسی",
+    "addFunds": "+ فنڈز شامل کریں۔",
+    "totalBalance": "کل بیلنس",
+    "withdrawableBalance": "قابل واپسی بیلنس",
+    "loading": "پرس لوڈ ہو رہا ہے…",
+    "requestWithdrawal": "واپسی کی درخواست کریں۔",
+    "locked": "آپ کے بٹوے کو ایک منتظم نے مقفل کر دیا ہے۔ بھیجنا اور واپس لینا موقوف ہے۔"
+  },
+  "chat": {
+    "messages": "پیغامات",
+    "searchChats": "چیٹس تلاش کریں...",
+    "selectChat": "پیغام رسانی شروع کرنے کے لیے چیٹ منتخب کریں۔",
+    "messageTo": "{name} کو پیغام",
+    "editMessage": "پیغام میں ترمیم کریں...",
+    "searchConversations": "مکالمات تلاش کریں۔"
+  },
+  "feed": {
+    "searchPlaceholder": "پوسٹس تلاش کریں، لوگ..."
+  }
+}

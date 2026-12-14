@@ -396,7 +396,7 @@
 
       <aside class="feed-sidebar-right">
         <div class="search-card">
-          <div class="search-wrapper"><Icon name="search" size="18" class="search-icon" /><input v-model="searchQuery" type="text" placeholder="Search posts, people..." class="search-input" @keyup.enter="performSearch" /></div>
+          <div class="search-wrapper"><Icon name="search" size="18" class="search-icon" /><input v-model="searchQuery" type="text" :placeholder="$t('feed.searchPlaceholder')" class="search-input" @keyup.enter="performSearch" /></div>
         </div>
         <div class="recommendations-card">
           <div class="card-header"><h3 class="card-title">Suggested For You</h3><button class="refresh-btn" @click="refreshSuggestedUsers" title="Refresh"><Icon name="refresh-cw" size="16" /></button></div>

@@ -1,182 +1,82 @@
 import { ref } from 'vue'
+import en from '~/locales/en.json'
+import { isRtlLocale, resolveLocale } from '~/shared/locales'
+
+type Tree = { [k: string]: string | Tree }
+
+const STORAGE_KEY = 'viorp.lang'
+// One lazily loaded chunk per language; English is bundled as the fallback.
+const loaders = import.meta.glob<{ default: Tree }>('../locales/*.json')
+
+const flatten = (tree: Tree, prefix = '', out: Record<string, string> = {}) => {
+  for (const [k, v] of Object.entries(tree)) {
+    const key = prefix ? `${prefix}.${k}` : k
+    if (typeof v === 'string') out[key] = v
+    else flatten(v, key, out)
+  }
+  return out
+}
+
+const FALLBACK = flatten(en as Tree)
 
 export const currentLang = ref('en')
-export const translations = ref<Record<string, any>>({})
-export const isLoadingTranslations = ref(false)
+export const translations = ref<Record<string, string>>({})
 
-/**
- * Load translations for a given language from API.
- * Falls back to local JSON files if API fails.
- */
-export async function loadTranslations(lang: string = 'en') {
-  if (isLoadingTranslations.value) return
-  
-  isLoadingTranslations.value = true
+const interpolate = (text: string, vars?: Record<string, string | number>) =>
+  vars ? text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : text
+
+/** UI strings only: user-generated content is never passed through here. */
+export function t(key: string, fallback?: string, vars?: Record<string, string | number>): string {
+  return interpolate(translations.value[key] ?? FALLBACK[key] ?? fallback ?? key, vars)
+}
+
+function applyDocument(code: string) {
+  if (typeof document === 'undefined') return
+  document.documentElement.lang = code
+  document.documentElement.dir = isRtlLocale(code) ? 'rtl' : 'ltr'
+}
+
+async function fetchOverrides(code: string): Promise<Record<string, string>> {
   try {
-    console.log('[i18n] Loading translations for language:', lang)
-    
-    let apiSuccess = false
-    try {
-      const { data, error } = await useFetch(`/api/translations?lang=${lang}`)
-      
-      if (!error.value && data.value && Array.isArray(data.value) && data.value.length > 0) {
-        translations.value = flattenTranslations(data.value)
-        currentLang.value = lang
-        apiSuccess = true
-        console.log('[i18n] ✅ Translations loaded from API:', Object.keys(translations.value).length, 'keys')
-      }
-    } catch (fetchErr) {
-      console.warn('[i18n] API fetch failed, using local files:', fetchErr)
-    }
-    
-    if (!apiSuccess) {
-      await loadLocalTranslations(lang)
-    }
-    
-  } catch (err) {
-    console.error('[i18n] Translation load failed:', err)
-    await loadLocalTranslations(lang)
-  } finally {
-    isLoadingTranslations.value = false
+    const rows = await $fetch<Array<{ key: string, value: string }>>('/api/translations', { query: { lang: code } })
+    return Object.fromEntries((Array.isArray(rows) ? rows : []).filter(r => r.key && r.value).map(r => [r.key, r.value]))
+  } catch {
+    return {}
   }
 }
 
-/**
- * Load translations from local JSON files as fallback
- */
-async function loadLocalTranslations(lang: string = 'en') {
-  try {
-    console.log('[i18n] Loading translations from local files for language:', lang)
-    
-    const localeMap: Record<string, any> = {
-      'en': () => import('~/locales/en.json'),
-      'es': () => import('~/locales/es.json'),
-      'fr': () => import('~/locales/fr.json'),
-      'de': () => import('~/locales/de.json'),
-    }
-    
-    const loader = localeMap[lang] || localeMap['en']
-    const module = await loader()
-    const data = module.default || module
-    
-    translations.value = flattenLocalTranslations(data)
-    currentLang.value = lang
-    console.log('[i18n] ✅ Local translations loaded:', Object.keys(translations.value).length, 'keys')
-  } catch (err) {
-    console.warn('[i18n] Failed to load local translations:', err)
-    translations.value = {}
+let loadSeq = 0
+/** `remember` is false for the automatic startup language, so a later device-language change still applies. */
+export async function setLanguage(tag: string, remember = true) {
+  const code = resolveLocale(tag)
+  const seq = ++loadSeq
+  applyDocument(code)
+  if (remember) {
+    try { localStorage.setItem(STORAGE_KEY, code) } catch { /* private mode */ }
   }
-}
-
-/**
- * Flatten API translation object into dot-notation keys
- */
-function flattenTranslations(arr: any[]): Record<string, string> {
-  const result: Record<string, string> = {}
-  
-  try {
-    arr.forEach((item: any) => {
-      if (item.key && item.value) {
-        result[item.key] = item.value
-      }
-    })
-  } catch (e) {
-    console.warn('[i18n] Error flattening translations:', e)
+  let strings: Record<string, string> = {}
+  if (code !== 'en') {
+    const loader = loaders[`../locales/${code}.json`]
+    if (loader) strings = flatten((await loader()).default)
   }
-  
-  return result
+  const overrides = await fetchOverrides(code)
+  if (seq !== loadSeq) return
+  translations.value = { ...strings, ...overrides }
+  currentLang.value = code
 }
 
-/**
- * Flatten local translation object into dot-notation keys
- */
-function flattenLocalTranslations(obj: any, prefix: string = ''): Record<string, string> {
-  const result: Record<string, string> = {}
-  
-  try {
-    for (const key in obj) {
-      if (Object.prototype.hasOwnProperty.call(obj, key)) {
-        const value = obj[key]
-        const fullKey = prefix ? `${prefix}.${key}` : key
-        
-        if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-          Object.assign(result, flattenLocalTranslations(value, fullKey))
-        } else {
-          result[fullKey] = String(value)
-        }
-      }
-    }
-  } catch (e) {
-    console.warn('[i18n] Error flattening local translations:', e)
-  }
-  
-  return result
-}
+export const getCurrentLang = () => currentLang.value
 
-/**
- * Translate a key
- */
-export function t(key: string, defaultValue?: string): string {
-  const value = translations.value[key]
-  
-  if (!value) {
-    console.warn('[i18n] Missing translation key:', key)
-    return defaultValue || key
-  }
-  
-  return value
-}
-
-/**
- * Set language
- */
-export async function setLanguage(lang: string) {
-  try {
-    console.log('[i18n] Setting language:', lang)
-    await loadTranslations(lang)
-    currentLang.value = lang
-    console.log('[i18n] ✅ Language set:', lang)
-  } catch (err) {
-    console.error('[i18n] ❌ Error setting language:', err)
-  }
-}
-
-/**
- * Get current language
- */
-export function getCurrentLang(): string {
-  return currentLang.value
-}
-
-/**
- * Detect browser language
- */
+/** Saved choice first, then the browser/device language (Capacitor WebViews report the phone's language). */
 export function detectBrowserLanguage(): string {
   try {
-    const browserLang = navigator.language?.split('-')[0] || 'en'
-    const supportedLangs = ['en', 'es', 'fr', 'de', 'zh', 'ja']
-    
-    const detected = supportedLangs.includes(browserLang) ? browserLang : 'en'
-    console.log('[i18n] ✅ Detected browser language:', detected)
-    
-    return detected
-  } catch (err) {
-    console.warn('[i18n] Error detecting browser language:', err)
-    return 'en'
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved) return resolveLocale(saved)
+  } catch { /* ignore */ }
+  if (typeof navigator === 'undefined') return 'en'
+  for (const tag of navigator.languages ?? [navigator.language]) {
+    const code = resolveLocale(tag)
+    if (code !== 'en' || tag.toLowerCase().startsWith('en')) return code
   }
-}
-
-/**
- * Initialize i18n
- */
-export async function initializeI18n() {
-  try {
-    console.log('[i18n] Initializing...')
-    const browserLang = detectBrowserLanguage()
-    await loadTranslations(browserLang)
-    console.log('[i18n] ✅ Initialized with language:', browserLang)
-  } catch (err) {
-    console.error('[i18n] ❌ Initialization error:', err)
-    await loadTranslations('en')
-  }
+  return 'en'
 }

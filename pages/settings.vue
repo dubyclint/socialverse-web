@@ -4,7 +4,7 @@
       <div class="mb-3 sm:mb-6 border-b border-slate-800 pb-3 sm:pb-5 flex items-center gap-3">
         <button class="text-slate-400 hover:text-white" aria-label="Back" @click="goBack"><Icon name="arrow-left" size="20" /></button>
         <div>
-          <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">Settings</h1>
+          <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">{{ $t('settings.title') }}</h1>
           <p class="text-xs text-slate-400 mt-1">Everything here saves to your account right away.</p>
         </div>
       </div>
@@ -94,6 +94,10 @@
         </template>
 
         <template v-if="activeTab === 'media'">
+          <div class="row flex-col !items-stretch gap-2">
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('settings.appLanguage') }}</span><span class="block text-[11px] text-slate-400">{{ $t('settings.appLanguageHint') }}</span></span>
+            <LanguagePicker />
+          </div>
           <div v-if="langs" class="row flex-col !items-stretch gap-2">
             <span class="min-w-0"><span class="block text-sm font-bold text-white">Content languages</span><span class="block text-[11px] text-slate-400">Feed and Veep render your languages first, across borders. New languages get priority for 24 hours.</span></span>
             <label class="flex items-center justify-between gap-2 text-xs text-slate-300">Primary
@@ -183,6 +187,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useUserSettings } from '~/composables/use-user-settings'
 import { CALL_TONES, MESSAGE_TONES, useRingtone } from '~/composables/use-ringtone'
 import TwoFactorSettings from '~/components/settings/two-factor-settings.vue'
+import LanguagePicker from '~/components/language-picker.vue'
 import DeviceSecurity from '~/components/settings/device-security.vue'
 
 definePageMeta({ middleware: ['auth'], layout: 'default' })

@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "ویورپ",
+    "tagline": "اجتماعی، زنده و کیف پول در یک برنامه",
+    "welcome": "به Viorp خوش آمدید",
+    "description": "اتصال، پخش جریانی و اشتراک گذاری با Viorp"
+  },
+  "navigation": {
+    "home": "صفحه اصلی",
+    "feed": "فید",
+    "explore": "کاوش کنید",
+    "profile": "نمایه",
+    "chat": "چت کنید",
+    "inbox": "صندوق ورودی",
+    "trade": "تجارت",
+    "settings": "تنظیمات",
+    "logout": "خروج از سیستم",
+    "login": "وارد شوید",
+    "signup": "ثبت نام کنید",
+    "wallet": "کیف پول",
+    "match": "مطابقت دادن",
+    "notifications": "اطلاعیه ها",
+    "messages": "پیام ها",
+    "primary": "اولیه"
+  },
+  "roles": {
+    "user": "کاربر",
+    "manager": "مدیر",
+    "admin": "مدیر"
+  },
+  "permissions": {
+    "readPosts": "پست ها را بخوانید",
+    "createPosts": "ایجاد پست ها",
+    "updatePosts": "به روز رسانی پست ها",
+    "deletePosts": "حذف پست ها",
+    "readUsers": "کاربران را بخوانید",
+    "updateUsers": "به روز رسانی کاربران",
+    "readAnalytics": "تجزیه و تحلیل را بخوانید"
+  },
+  "messages": {
+    "welcome": "خوش آمدید!",
+    "loading": "در حال بارگیری...",
+    "error": "خطایی رخ داد",
+    "success": "موفقیت!",
+    "noData": "هیچ داده ای در دسترس نیست"
+  },
+  "buttons": {
+    "submit": "ارسال کنید",
+    "cancel": "لغو کنید",
+    "save": "ذخیره کنید",
+    "delete": "حذف کنید",
+    "edit": "ویرایش کنید",
+    "close": "بستن",
+    "next": "بعدی",
+    "previous": "قبلی"
+  },
+  "auth": {
+    "welcomeBack": "خوش آمدید بازگشت",
+    "logInToContinue": "برای ادامه وارد شوید",
+    "email": "ایمیل",
+    "password": "رمز عبور",
+    "logIn": "وارد شوید",
+    "loggingIn": "ورود به سیستم...",
+    "forgotPassword": "رمز عبور را فراموش کرده اید؟",
+    "noAccount": "هنوز حسابی ندارید؟",
+    "signUp": "ثبت نام کنید",
+    "verify": "تأیید کنید",
+    "checking": "در حال بررسی...",
+    "cancel": "لغو کنید",
+    "mfaPrompt": "کد 6 رقمی را از برنامه احراز هویت خود وارد کنید.",
+    "recoveryPrompt": "یکی از کدهای بازیابی خود را وارد کنید.",
+    "useRecovery": "گوشی خود را گم کرده اید؟ از کد بازیابی استفاده کنید",
+    "useAuthenticator": "از کد احراز هویت استفاده کنید",
+    "togglePassword": "قابلیت مشاهده رمز عبور را تغییر دهید"
+  },
+  "settings": {
+    "title": "تنظیمات",
+    "appLanguage": "زبان برنامه",
+    "appLanguageHint": "منوها و دکمه ها پست ها و پیام ها به زبانی که به آن نوشته شده اند باقی می مانند.",
+    "searchLanguages": "جستجوی زبان ها",
+    "noLanguageMatch": "هیچ زبانی با جستجوی شما مطابقت ندارد"
+  },
+  "wallet": {
+    "title": "کیف پول",
+    "subtitle": "موجودی، تاریخچه ورودی و خروجی، هدایا و برداشت ها",
+    "addFunds": "+ اضافه کردن وجوه",
+    "totalBalance": "کل موجودی",
+    "withdrawableBalance": "موجودی قابل برداشت",
+    "loading": "در حال بارگیری کیف پول…",
+    "requestWithdrawal": "درخواست برداشت",
+    "locked": "کیف پول شما توسط یک سرپرست قفل شده است. ارسال و برداشت متوقف شده است."
+  },
+  "chat": {
+    "messages": "پیام ها",
+    "searchChats": "جستجو در چت ها...",
+    "selectChat": "یک چت را برای شروع پیام‌رسانی انتخاب کنید",
+    "messageTo": "پیام به {name}",
+    "editMessage": "ویرایش پیام...",
+    "searchConversations": "جستجوی مکالمات"
+  },
+  "feed": {
+    "searchPlaceholder": "جستجوی پست ها، افراد..."
+  }
+}

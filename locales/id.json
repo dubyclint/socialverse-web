@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Viorp",
+    "tagline": "Sosial, live, dan dompet dalam satu aplikasi",
+    "welcome": "Selamat datang di Viorp",
+    "description": "Terhubung, streaming, dan berbagi dengan Viorp"
+  },
+  "navigation": {
+    "home": "Rumah",
+    "feed": "Beranda",
+    "explore": "Mengeksplorasi",
+    "profile": "Profil",
+    "chat": "Mengobrol",
+    "inbox": "Kotak masuk",
+    "trade": "Berdagang",
+    "settings": "Pengaturan",
+    "logout": "Keluar",
+    "login": "Login",
+    "signup": "Mendaftar",
+    "wallet": "Dompet",
+    "match": "Cocok",
+    "notifications": "Pemberitahuan",
+    "messages": "Pesan",
+    "primary": "Utama"
+  },
+  "roles": {
+    "user": "Pengguna",
+    "manager": "Manajer",
+    "admin": "Administrator"
+  },
+  "permissions": {
+    "readPosts": "Baca Postingan",
+    "createPosts": "Buat Postingan",
+    "updatePosts": "Perbarui Postingan",
+    "deletePosts": "Hapus Postingan",
+    "readUsers": "Baca Pengguna",
+    "updateUsers": "Perbarui Pengguna",
+    "readAnalytics": "Baca Analisis"
+  },
+  "messages": {
+    "welcome": "Selamat Datang kembali!",
+    "loading": "Memuat...",
+    "error": "Terjadi kesalahan",
+    "success": "Kesuksesan!",
+    "noData": "Tidak ada data yang tersedia"
+  },
+  "buttons": {
+    "submit": "Kirim",
+    "cancel": "Membatalkan",
+    "save": "Menyimpan",
+    "delete": "Menghapus",
+    "edit": "Sunting",
+    "close": "Menutup",
+    "next": "Berikutnya",
+    "previous": "Sebelumnya"
+  },
+  "auth": {
+    "welcomeBack": "Selamat Datang kembali",
+    "logInToContinue": "Masuk untuk melanjutkan",
+    "email": "E-mail",
+    "password": "Kata sandi",
+    "logIn": "Masuk",
+    "loggingIn": "Masuk...",
+    "forgotPassword": "Lupa kata sandi?",
+    "noAccount": "Belum punya akun?",
+    "signUp": "Mendaftar",
+    "verify": "Memeriksa",
+    "checking": "Memeriksa...",
+    "cancel": "Membatalkan",
+    "mfaPrompt": "Masukkan kode 6 digit dari aplikasi autentikator Anda.",
+    "recoveryPrompt": "Masukkan salah satu kode pemulihan Anda.",
+    "useRecovery": "Kehilangan ponselmu? Gunakan kode pemulihan",
+    "useAuthenticator": "Gunakan kode autentikator",
+    "togglePassword": "Alihkan visibilitas kata sandi"
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "appLanguage": "Bahasa aplikasi",
+    "appLanguageHint": "Menu dan tombol. Postingan dan pesan tetap menggunakan bahasa yang digunakan.",
+    "searchLanguages": "Cari bahasa",
+    "noLanguageMatch": "Tidak ada bahasa yang cocok dengan pencarian Anda"
+  },
+  "wallet": {
+    "title": "Dompet",
+    "subtitle": "Saldo, riwayat masuk dan keluar, hadiah dan penarikan",
+    "addFunds": "+ Tambahkan dana",
+    "totalBalance": "Saldo keseluruhan",
+    "withdrawableBalance": "Saldo yang dapat ditarik",
+    "loading": "Memuat dompet…",
+    "requestWithdrawal": "Minta penarikan",
+    "locked": "Dompet Anda dikunci oleh administrator. Pengiriman dan penarikan dijeda."
+  },
+  "chat": {
+    "messages": "Pesan",
+    "searchChats": "Telusuri obrolan...",
+    "selectChat": "Pilih obrolan untuk mulai mengirim pesan",
+    "messageTo": "Pesan ke {name}",
+    "editMessage": "Sunting pesan...",
+    "searchConversations": "Cari percakapan"
+  },
+  "feed": {
+    "searchPlaceholder": "Cari postingan, orang..."
+  }
+}
