@@ -54,6 +54,27 @@ export default defineEventHandler(async (event) => {
 
   const receipt = result as unknown as { transaction_id: string, total_cost: number, new_sender_balance: number, host_id: string, split: boolean, host_pct?: number }
 
+  // Drives the streamer's money rain and unopened-gift wallet badge.
+  // Everyone credited is alerted: the named recipient (unless the host takes 100%) and the host's split share.
+  const credited = new Set<string>()
+  if (!receipt.split || receipt.host_id === body.streamerId) credited.add(body.streamerId)
+  else {
+    if (Number(receipt.host_pct ?? 80) < 100) credited.add(body.streamerId)
+    if (receipt.host_id) credited.add(receipt.host_id)
+  }
+  credited.delete(user.id)
+  const what = `${body.quantity && body.quantity > 1 ? `${body.quantity}× ` : 'a '}${gift.name}`
+  if (credited.size) {
+    await supabase.from('notifications').insert([...credited].map(id => ({
+      recipient_id: id,
+      notifier_id: body.isAnonymous ? null : user.id,
+      event_type: 'GIFT_RECEIVED',
+      source_id: body.streamId,
+      message_text: id === body.streamerId ? `sent you ${what} on live` : `sent ${what} on your live (your share is in your wallet)`,
+      is_read: false
+    })) as never)
+  }
+
   // Gifts sent into a live battle count towards the streamer's side.
   const { data: participant } = await supabase
     .from('stream_match_participants')

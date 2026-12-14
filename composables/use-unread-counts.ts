@@ -49,7 +49,7 @@ export const useUnreadCounts = () => {
     ])
     if (n.status === 'fulfilled') {
       notifications.value = n.value.unread ?? 0
-      gifts.value = route.path === '/wallet' ? 0 : n.value.gifts ?? 0
+      gifts.value = n.value.gifts ?? 0
     }
     if (c.status === 'fulfilled') chat.value = c.value.total ?? 0
     if (p.status === 'fulfilled') palRequests.value = p.value.incoming?.length ?? 0
@@ -76,11 +76,20 @@ export const useUnreadCounts = () => {
       channel = supabase
         .channel(`notifications:${id}`)
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `recipient_id=eq.${id}` }, (payload) => {
-          const row = payload.new as { message_text?: string, event_type?: string }
-          if (row.event_type === 'GIFT_RECEIVED' && route.path !== '/wallet') gifts.value += 1
+          const row = payload.new as { message_text?: string, event_type?: string, notifier_id?: string | null }
+          // Gifts stay "unopened" until the user opens them on the wallet.
+          if (row.event_type === 'GIFT_RECEIVED') gifts.value += 1
           if (route.path !== '/notifications') notifications.value += 1
           if (useUserSettings().settings.value.notifications?.sound !== false) ringtone.ping('notify')
-          notifyDevice('Viorp', row.message_text || 'You have a new notification', '/notifications')
+          const body = row.message_text || 'You have a new notification'
+          if (!row.notifier_id) {
+            notifyDevice('Viorp', body, '/notifications')
+            return
+          }
+          void $fetch<{ data: { notifier: { display_name?: string | null, username?: string | null } | null }[] }>('/api/user/notifications', { query: { limit: 1 } })
+            .then(res => res.data?.[0]?.notifier)
+            .catch(() => null)
+            .then(who => notifyDevice(who?.display_name || who?.username || 'Viorp', body, '/notifications'))
         })
         .subscribe()
     }

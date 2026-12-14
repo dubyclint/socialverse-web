@@ -11,6 +11,7 @@
       <CallHost v-if="supabaseUser" />
       <WalletLockModal v-if="supabaseUser" />
       <CelebrateLayer />
+      <GiftRain v-if="supabaseUser" />
       <OfflineBanner />
       <AppUpdatePrompt />
       <GlobalAnnouncement v-if="route.path !== '/feed'" />
@@ -26,6 +27,7 @@ import { usePresence } from '~/composables/usePresence'
 import { useDiscoveryStore } from '~/stores/useDiscovery'
 import CallHost from '~/components/chat/call-host.vue'
 import CelebrateLayer from '~/components/celebrate-layer.vue'
+import GiftRain from '~/components/gift-rain.vue'
 import OfflineBanner from '~/components/offline-banner.vue'
 import AppUpdatePrompt from '~/components/app-update-prompt.vue'
 import GlobalAnnouncement from '~/components/global-announcement.vue'
