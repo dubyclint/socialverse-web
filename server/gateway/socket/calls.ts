@@ -348,6 +348,8 @@ export const registerCallHandlers = (ctx: CallContext) => {
 
     const target = data.targetUserId ?? (call.joined.size === 2 ? [...call.joined].find(id => id !== userId) : undefined)
     if (!target || !call.joined.has(target)) return
+    // A voice call switched to video: people added later are invited (and offer) as video too.
+    if (data.payloadType === 'video-upgrade') call.mode = 'VIDEO'
 
     io.to(userRoom(target)).emit('call:signal', {
       callId: call.id,
