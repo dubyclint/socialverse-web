@@ -3,6 +3,7 @@ import { createError, getRequestIP, readBody, setResponseHeader } from 'h3'
 import { createClient } from '@supabase/supabase-js'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { enforceRateLimit } from '~/server/utils/rate-limit'
+import { loadOwnProfile } from '~/server/utils/own-profile'
 
 const minutesLeft = (until: string) => Math.max(1, Math.ceil((new Date(until).getTime() - Date.now()) / 60000))
 
@@ -48,6 +49,13 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: `Wrong email or password.${left > 0 && left <= 2 ? ` ${left} attempt(s) left before a temporary lock.` : ''}` })
   }
 
-  await db.rpc('login_guard_success' as never, { p_key: key } as never)
-  return { access_token: data.session.access_token, refresh_token: data.session.refresh_token }
+  // The profile rides along with the tokens, so the app never waits on a second request right after sign-in.
+  const [, profile] = await Promise.all([
+    db.rpc('login_guard_success' as never, { p_key: key } as never),
+    // An MFA-enrolled account gets its profile only after the second factor (auth middleware gates it the same way).
+    (data.user?.factors ?? []).some(f => f.status === 'verified')
+      ? Promise.resolve(null)
+      : loadOwnProfile(data.session.user.id).catch(() => null)
+  ])
+  return { access_token: data.session.access_token, refresh_token: data.session.refresh_token, profile }
 })

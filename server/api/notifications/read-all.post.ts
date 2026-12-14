@@ -14,6 +14,8 @@ export default defineEventHandler(async (event) => {
     .eq(pageId ? 'recipient_page_id' : 'recipient_id', pageId ?? user.id)
     .filter('recipient_page_id', pageId ? 'not.is' : 'is', 'null')
     .eq('is_read', false)
+    // Gifts stay unread until opened in the wallet (money rain + unopened badge).
+    .neq('event_type', 'GIFT_RECEIVED')
 
   if (error) throw createError({ statusCode: 500, statusMessage: error.message })
   return { success: true }

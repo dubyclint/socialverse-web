@@ -2,6 +2,7 @@ import { requireUser } from '~/server/utils/auth'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { loadPeople, loadVisibleStatus } from '~/server/utils/status-privacy'
 import { ensureDirectRoom } from '~/server/utils/direct-room'
+import { contactRefusal } from '~/server/utils/contact-controls'
 import { ensurePageRoom } from '~/server/utils/page-chat'
 import { resolveActor } from '~/server/utils/actor'
 
@@ -59,7 +60,7 @@ export default defineEventHandler(async (event) => {
   if (recipient !== user.id) {
     roomId = status.page_id
       ? await ensurePageRoom(status.page_id, isAuthor ? recipient : user.id, user.id)
-      : await ensureDirectRoom(db, user.id, recipient)
+      : (await contactRefusal(db, user.id, recipient, 'message')) ? null : await ensureDirectRoom(db, user.id, recipient)
   }
   if (roomId) {
     const { data: st } = await db.from('user_statuses').select('content, caption, media_url').eq('id', status.id).maybeSingle()

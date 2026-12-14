@@ -1,3 +1,5 @@
+import { contactRefusalInRoom } from '~/server/utils/contact-controls'
+import { getServiceClient } from '~/server/utils/supabase-admin'
 import { serverSupabaseClient } from '#supabase/server'
 import { requireAuth } from '~/server/gateway/auth/auth-bouncer'
 import { requireUuid, sanitizeText } from '~/server/utils/input'
@@ -27,6 +29,8 @@ export default defineEventHandler(async (event) => {
     .maybeSingle()
 
   if (!membership) throw createError({ statusCode: 403, statusMessage: 'Not a member of this chat' })
+  const refusal = await contactRefusalInRoom(getServiceClient(), roomId, user.id, 'message')
+  if (refusal) throw createError({ statusCode: 403, statusMessage: refusal })
 
   // A trade room outlives the trade: room membership alone must not let a
   // former counterparty (or an added member) keep writing once it is settled.

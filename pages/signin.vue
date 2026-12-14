@@ -103,7 +103,9 @@ const destination = () => {
 }
 
 const finish = async () => {
-  await userStore.fetchProfile().catch(() => undefined)
+  // Local-first: with a profile already in hand, refresh it in the background instead of holding the user here.
+  const refresh = userStore.fetchProfile().catch(() => undefined)
+  if (!userStore.profile) await refresh
   await navigateTo(destination(), { replace: true })
 }
 

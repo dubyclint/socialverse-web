@@ -39,7 +39,7 @@ export default defineEventHandler(async (event) => {
       recipient_id: userId,
       notifier_id: user.id,
       event_type: 'PAL_ACCEPTED',
-      message_text: 'You are now PALs',
+      message_text: 'accepted your PAL request',
       source_id: user.id
     })
     return { success: true, status: 'accepted' }

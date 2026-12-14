@@ -22,8 +22,8 @@
             <Icon name="chevron-right" size="16" class="text-slate-500 flex-shrink-0" />
           </NuxtLink>
           <div class="row">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Auto sign-out</span><span class="block text-[11px] text-slate-400">Sign out after this long without activity</span></span>
-            <select :value="Math.min(userSettings.general.idleLogoutMinutes || 480, 480)" class="sel" @change="updateUserSettings('general', { idleLogoutMinutes: Number(($event.target as HTMLSelectElement).value) })">
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">Wallet lock</span><span class="block text-[11px] text-slate-400">Ask for your password to open the wallet, withdraw or use P2P after this long without activity. You stay signed in.</span></span>
+            <select :value="Math.min(userSettings.general.idleLogoutMinutes || 30, 480)" class="sel" @change="updateUserSettings('general', { idleLogoutMinutes: Number(($event.target as HTMLSelectElement).value) })">
               <option v-for="m in [15, 30, 60, 120, 240, 480]" :key="m" :value="m">{{ m < 60 ? `${m} min` : `${m / 60} h` }}</option>
             </select>
           </div>
@@ -37,6 +37,11 @@
               <option value="contacts">My PALs</option>
               <option value="nobody">Nobody</option>
             </select>
+          </div>
+          <div class="row">
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">Message button: PALs only</span><span class="block text-[11px] text-slate-400">{{ messagePrivacyHint }}</span></span>
+            <button v-if="!messagePrivacy || ['rejected', 'revoked', 'cancelled'].includes(messagePrivacy.status)" type="button" class="sel" :disabled="messagePrivacyBusy" @click="setMessagePrivacy('request')">Request</button>
+            <button v-else type="button" class="sel" :disabled="messagePrivacyBusy" @click="setMessagePrivacy('cancel')">{{ messagePrivacy.status === 'approved' ? 'Turn off' : 'Withdraw' }}</button>
           </div>
           <div v-for="field in visibilityFields" :key="field.key" class="row">
             <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ field.label }}</span><span class="block text-[11px] text-slate-400">{{ field.hint }}</span></span>
@@ -189,6 +194,26 @@ interface LiveAccess {
   progress: { accountDays: number, followers: number, pewAdded: number, pewReceived: number, activeDays: number, transactions: number }
   rules: { min_followers: number, min_account_days: number, min_pew_added: number, min_pew_received: number, min_active_days: number, min_transactions: number }
 }
+
+// "Hide my Message button from non-PALs" needs admin approval; the server enforces it once approved.
+const messagePrivacy = ref<{ status: string, review_note?: string | null } | null>(null)
+const messagePrivacyBusy = ref(false)
+const messagePrivacyHint = computed(() => ({
+  pending: 'Waiting for admin approval',
+  approved: 'On: only PALs can message or call you',
+  rejected: `Not approved${messagePrivacy.value?.review_note ? `: ${messagePrivacy.value.review_note}` : ''}`,
+  revoked: `Turned off by admin${messagePrivacy.value?.review_note ? `: ${messagePrivacy.value.review_note}` : ''}`
+} as Record<string, string>)[messagePrivacy.value?.status ?? ''] || 'Ask admin to hide your Message button from people who are not your PALs')
+const loadMessagePrivacy = async () => {
+  try { messagePrivacy.value = (await $fetch<{ request: { status: string, review_note?: string | null } | null }>('/api/profile/message-privacy')).request } catch { /* optional */ }
+}
+const setMessagePrivacy = async (action: 'request' | 'cancel') => {
+  messagePrivacyBusy.value = true
+  try {
+    messagePrivacy.value = (await $fetch<{ request: { status: string } }>('/api/profile/message-privacy', { method: 'POST', body: { action } })).request
+  } catch { /* shown by status */ } finally { messagePrivacyBusy.value = false }
+}
+onMounted(loadMessagePrivacy)
 
 const tabs = [
   { id: 'account', label: 'Account' },

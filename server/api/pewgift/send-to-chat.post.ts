@@ -5,6 +5,8 @@ import { enforceRateLimit } from '~/server/utils/rate-limit'
 import type { Database } from '~/types/database.types'
 import { getSocketServer, chatAudience } from '~/server/utils/socket-hub'
 import { assertAllowed } from '~/server/utils/staff'
+import { getServiceClient } from '~/server/utils/supabase-admin'
+import { contactRefusalInRoom } from '~/server/utils/contact-controls'
 
 interface SendGiftToChatRequest {
   chatId: string
@@ -60,6 +62,10 @@ export default defineEventHandler(async (event) => {
 
   if (giftError || !gift) throw createError({ statusCode: 404, statusMessage: 'Gift not found' })
 
+  // Refuse before charging: a restricted 1:1 chat would reject the gift message after the transfer.
+  const refusal = await contactRefusalInRoom(getServiceClient(), body.chatId, user.id, 'message')
+  if (refusal) throw createError({ statusCode: 403, statusMessage: refusal })
+
   const { data: result, error: txError } = await supabase.rpc('send_pewgift', {
     p_sender_id: user.id,
     p_recipient_id: body.recipientId,
@@ -72,6 +78,16 @@ export default defineEventHandler(async (event) => {
   if (txError) throw mapGiftError(txError)
 
   const receipt = result as { transaction_id: string, total_cost: number, new_sender_balance: number }
+
+  // Drives the recipient's money rain and unopened-gift wallet badge.
+  await supabase.from('notifications').insert({
+    recipient_id: body.recipientId,
+    notifier_id: body.isAnonymous ? null : user.id,
+    event_type: 'GIFT_RECEIVED',
+    source_id: body.chatId,
+    message_text: `sent you ${body.quantity && body.quantity > 1 ? `${body.quantity}× ` : 'a '}${gift.name} in chat`,
+    is_read: false
+  } as never)
 
   const content = body.message || `Sent a ${gift.name}!`
   const { data: inserted } = await supabase.from('chat_messages').insert({
