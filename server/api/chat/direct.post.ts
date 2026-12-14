@@ -1,3 +1,4 @@
+import { contactRefusal } from '~/server/utils/contact-controls'
 import { p2pTradeRoomIds } from '~/server/utils/direct-room'
 import { randomUUID } from 'node:crypto'
 import { defineEventHandler, readBody, createError } from 'h3'
@@ -107,6 +108,11 @@ export default defineEventHandler(async (event) => {
 
   // The id is generated here because the creator cannot read the room back
   // (RETURNING) until their membership row exists.
+  // Opening an existing conversation is always fine; starting a new one respects blocks,
+  // restrictions and "PALs only" messaging.
+  const refusal = await contactRefusal(getServiceClient(), user.id, otherId, 'message')
+  if (refusal) throw createError({ statusCode: 403, statusMessage: refusal })
+
   const room = { id: randomUUID() }
   const { error: roomError } = await client
     .from('chat_rooms')

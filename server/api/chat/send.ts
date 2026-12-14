@@ -1,3 +1,5 @@
+import { contactRefusal } from '~/server/utils/contact-controls'
+import { getServiceClient } from '~/server/utils/supabase-admin'
 import { p2pTradeRoomIds } from '~/server/utils/direct-room'
 import { serverSupabaseClient } from '#supabase/server'
 import { requireAuth } from '~/server/gateway/auth/auth-bouncer'
@@ -13,6 +15,8 @@ export default defineEventHandler(async (event) => {
   if (!recipientId || !message?.trim()) {
     throw createError({ statusCode: 400, statusMessage: 'recipientId and message are required' })
   }
+  const refusal = await contactRefusal(getServiceClient(), user.id, recipientId, 'message')
+  if (refusal) throw createError({ statusCode: 403, statusMessage: refusal })
 
   const client = await serverSupabaseClient<Database>(event)
 
