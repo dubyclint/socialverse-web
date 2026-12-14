@@ -160,7 +160,7 @@
         <div class="sheet-head"><h2>Followers</h2><button type="button" class="link" @click="followersOpen = false">Close</button></div>
         <p v-if="followersLoading" class="muted">Loading…</p>
         <p v-else-if="!followers.length" class="muted">No followers yet.</p>
-        <NuxtLink v-for="f in followers" :key="f.id" :to="`/profile/${f.username || f.id}`" class="follower">
+        <NuxtLink v-for="f in followers" :key="f.id" :to="f.is_page ? `/pages/${f.username}` : `/profile/${f.username || f.id}`" class="follower">
           <img :src="f.avatar_url || '/default-avatar.svg'" alt="">
           <span>{{ f.name }} <VerifiedBadge v-if="f.is_verified" :type="f.verified_type" :size="14" /></span>
           <span class="muted">@{{ f.username }}</span>
@@ -194,7 +194,7 @@ interface PageView {
   show_owner?: boolean, following_count?: number
   owner?: { user_id: string, username: string | null, display_name: string | null, full_name: string | null, avatar_url: string | null, is_verified: boolean | null, verified_type: string | null } | null
 }
-interface Follower { id: string, username: string | null, name: string, avatar_url: string | null, is_verified: boolean, verified_type: string | null }
+interface Follower { id: string, username: string | null, name: string, avatar_url: string | null, is_verified: boolean, verified_type: string | null, is_page?: boolean }
 interface Admin { user_id: string, role: string, user: { username: string } | null }
 interface PageWallet {
   balance: number, withdrawable_pew: number, withdrawable_usd: number, gift_fee_pct: number
