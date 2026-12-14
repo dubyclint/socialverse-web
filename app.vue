@@ -9,6 +9,7 @@
     <ClientOnly>
       <Sonner />
       <CallHost v-if="supabaseUser" />
+      <WalletLockModal v-if="supabaseUser" />
       <CelebrateLayer />
       <OfflineBanner />
       <AppUpdatePrompt />

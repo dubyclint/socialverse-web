@@ -14,7 +14,7 @@ const COLS = [
 ] as const
 
 /** Any image URL (or data URI) as PNG bytes; null when missing or unreadable, so the PDF still renders. */
-async function png(src: string | null | undefined, origin: string, clearPaper = false): Promise<Buffer | null> {
+export async function png(src: string | null | undefined, origin: string, clearPaper = false): Promise<Buffer | null> {
   if (!src) return null
   try {
     let input: Buffer

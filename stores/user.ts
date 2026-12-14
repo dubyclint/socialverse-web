@@ -1,11 +1,22 @@
 // stores/user.ts
 import { useStaff } from '~/composables/useStaff'
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import type { Profile } from '~/types/profile'
 import type { AuthUser, CallRecord } from '~/types/user'
 import { authService } from '~/services/authService'
 import { profileService } from '~/services/profileService'
+import { useProfileStore } from '~/stores/profile'
+
+const PROFILE_CACHE = 'viorp.profile.'
+/** Last profile seen on this device for that account, shown instantly while a fresh copy loads. */
+const readCachedProfile = (uid?: string | null): Profile | null => {
+  if (!import.meta.client || !uid) return null
+  try {
+    const cached = JSON.parse(localStorage.getItem(PROFILE_CACHE + uid) || 'null') as Profile | null
+    return cached?.user_id === uid ? cached : null
+  } catch { return null }
+}
 import { useSupabaseUser, useSupabaseClient, useSupabaseSession } from '#imports'
 
 export const useUserStore = defineStore('user', () => {
@@ -81,16 +92,24 @@ export const useUserStore = defineStore('user', () => {
     isLoading.value = true
     error.value = null
     try {
-      const { data, error: authErr } = await authService.signIn(email, password)
-      if (authErr) throw authErr
+      const result = await authService.signIn(email, password)
+      if (result.error) throw result.error
+      const data = result.data as { user?: AuthUser | null, session?: { access_token?: string } | null } | null
 
       user.value = (data?.user as AuthUser) || (supabaseUser.value as unknown as AuthUser) || null
+      // A password was just entered, so the wallet is not locked.
+      useWalletLock().clear()
 
-      try {
-        profile.value = await profileService.getMe()
-      } catch {
-        await new Promise(r => setTimeout(r, 800))
-        profile.value = await profileService.getMe().catch(() => null)
+      // Profile comes back with the login response; otherwise show the cached one and fetch
+      // with the new token directly (cookies/storage may not have caught up yet).
+      const bundled = (result as { profile?: Profile | null }).profile
+      if (bundled) profile.value = bundled
+      else {
+        hydrateCachedProfile(user.value?.id)
+        // Not awaited: an MFA account can't load it until the code is entered, and sign-in's finish() waits when needed.
+        void profileService.getMeWithRetry(data?.session?.access_token || undefined)
+          .then((p) => { profile.value = p })
+          .catch(() => { /* feed keeps the cached profile and retries quietly */ })
       }
 
       return { success: true }
@@ -102,9 +121,21 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
-  const fetchProfile = async (): Promise<void> => {
+  // Local-first: persist every fresh profile and share it with the profile store (route guards).
+  watch(profile, (p) => {
+    if (!import.meta.client || !p?.user_id) return
+    try { localStorage.setItem(PROFILE_CACHE + p.user_id, JSON.stringify(p)) } catch { /* storage full */ }
+    useProfileStore().setProfile(p)
+  })
+
+  const hydrateCachedProfile = (uid?: string | null) => {
+    if (profile.value?.user_id && profile.value.user_id !== uid) profile.value = null
+    profile.value ??= readCachedProfile(uid)
+  }
+
+  const fetchProfile = async (token?: string): Promise<void> => {
     try {
-      profile.value = await profileService.getMe()
+      profile.value = await profileService.getMeWithRetry(token)
     } catch (err: any) {
       error.value = err?.message || 'Failed to load profile'
       throw err
@@ -121,6 +152,9 @@ export const useUserStore = defineStore('user', () => {
     } catch (err) {
       console.warn('[UserStore] Provider sign-out failed, clearing local state anyway:', err)
     }
+    if (import.meta.client && user.value?.id) {
+      try { localStorage.removeItem(PROFILE_CACHE + user.value.id) } catch { /* storage unavailable */ }
+    }
     user.value = null
     profile.value = null
     useStaff().reset()
@@ -133,21 +167,19 @@ export const useUserStore = defineStore('user', () => {
     try {
       if (supabaseUser.value) {
         user.value = supabaseUser.value as unknown as AuthUser
+        hydrateCachedProfile(user.value?.id)
         try {
-          profile.value = await profileService.getMe()
-        } catch {
-          profile.value = null
-        }
+          profile.value = await profileService.getMeWithRetry()
+        } catch { /* keep the cached profile */ }
       } else {
         const { data } = await authService.getSession()
         const session = (data as { session?: { user: AuthUser } | null } | null)?.session
         if (session) {
           user.value = session.user
+          hydrateCachedProfile(session.user?.id)
           try {
-            profile.value = await profileService.getMe()
-          } catch {
-            profile.value = null
-          }
+            profile.value = await profileService.getMeWithRetry()
+          } catch { /* keep the cached profile */ }
         }
       }
     } catch (err: any) {

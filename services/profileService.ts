@@ -6,8 +6,22 @@ import type { Profile, ProfileUpdateInput } from '~/types/profile'
 
 export const profileService = {
   // Fetch current user via our centralized API fetcher
-  async getMe(): Promise<Profile> {
-    return unwrap<Profile>(await api('/profile/me'))
+  /** `token` pins the request to a session that was just issued, before storage/cookies catch up. */
+  async getMe(token?: string): Promise<Profile> {
+    return unwrap<Profile>(await api('/profile/me', token ? { headers: { Authorization: `Bearer ${token}` } } : {}))
+  },
+
+  /** getMe with backoff (0.5 s, 1 s, 2 s) so a cold connection never surfaces as "failed to load profile". */
+  async getMeWithRetry(token?: string, delays = [500, 1000, 2000]): Promise<Profile> {
+    for (let i = 0; ; i++) {
+      try {
+        return await profileService.getMe(token)
+      } catch (err) {
+        const status = (err as { statusCode?: number, response?: { status?: number } })?.statusCode ?? (err as { response?: { status?: number } })?.response?.status
+        if (i >= delays.length || status === 403 || status === 404) throw err
+        await new Promise(resolve => setTimeout(resolve, delays[i]))
+      }
+    }
   },
 
   // Update profile via centralized API

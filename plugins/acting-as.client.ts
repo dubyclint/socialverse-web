@@ -65,6 +65,12 @@ export default defineNuxtPlugin(() => {
     retryDelay: ctx => (ctx.response?.status === 401 ? 400 : 0),
     async onRequest({ request, options }) {
       applyActingAs(options as { headers?: HeadersInit })
+      const unlock = walletUnlockHeader()
+      if (unlock && typeof request === 'string' && /\/api\/(wallet|p2p)\//.test(request)) {
+        const headers = new Headers(options.headers as HeadersInit | undefined)
+        headers.set('x-wallet-unlock', unlock)
+        options.headers = headers
+      }
       // Retries arrive with the already-absolute URL, so match both forms.
       const relative = typeof request === 'string' && request.startsWith('/api/')
       if (apiBase && (relative || (typeof request === 'string' && request.startsWith(`${apiBase}/api/`)))) {
@@ -76,6 +82,14 @@ export default defineNuxtPlugin(() => {
     },
     async onResponseError({ response }) {
       if (response.status === 401 && useSupabaseUser().value) await refreshOnce()
+      // Money endpoint refused an idle session: ask for the password, then the user retries.
+      // Other 423s (e.g. a frozen balance) are not about the password, so only the wallet-lock error prompts.
+      const body = response._data as { statusMessage?: string, message?: string } | undefined
+      if (response.status === 423 && /wallet locked/i.test(String(body?.statusMessage ?? body?.message ?? response.statusText ?? ''))) {
+        const lock = useWalletLock()
+        lock.lock()
+        lock.prompt.value = true
+      }
     }
   }) as typeof globalThis.$fetch
 
