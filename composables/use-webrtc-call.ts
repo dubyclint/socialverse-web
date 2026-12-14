@@ -450,9 +450,10 @@ export const useWebrtcCall = () => {
   // WhatsApp-style voice → video: add a camera track to the live connection and renegotiate; the call never drops.
   const upgradeToVideo = async () => {
     const stream = localStream.value
-    // Only a call that has its microphone: before answering, the camera would replace the mic stream.
-    if (!call.value || !stream || !navigator.mediaDevices?.getUserMedia) return
-    if (stream.getVideoTracks().length) {
+    // Not on a ringing call we haven't answered: acceptCall would reuse a camera-only stream and skip the mic.
+    // Answered listen-only calls (mic denied) may still add the camera.
+    if (!call.value || (!stream && !call.value.isActive) || !navigator.mediaDevices?.getUserMedia) return
+    if (stream?.getVideoTracks().length) {
       if (isVideoOff.value) toggleVideo()
       return
     }
@@ -465,7 +466,7 @@ export const useWebrtcCall = () => {
         fresh.getTracks().forEach(t => t.stop())
         return
       }
-      const next = markRaw(new MediaStream([...stream.getTracks(), track]))
+      const next = markRaw(new MediaStream([...(stream?.getTracks() ?? []), track]))
       localStream.value = next
       isVideoOff.value = false
       call.value = { ...call.value, callType: 'video' }
