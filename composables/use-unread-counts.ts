@@ -117,7 +117,8 @@ export const useUnreadCounts = () => {
       void refresh()
       subscribe()
       if (!timer) {
-        timer = setInterval(() => void refresh(), POLL_MS)
+        // Hidden tabs skip the poll; returning to the tab refreshes at once (onVisible).
+        timer = setInterval(() => { if (document.visibilityState === 'visible') void refresh() }, POLL_MS)
         document.addEventListener('visibilitychange', onVisible)
       }
     })

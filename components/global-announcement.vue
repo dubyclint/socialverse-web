@@ -42,7 +42,7 @@ const dismiss = () => {
 onMounted(() => {
   dismissed.value = storage().getItem(KEY)
   void load()
-  timer = setInterval(load, 5 * 60_000)
+  timer = setInterval(() => { if (document.visibilityState === 'visible') void load() }, 5 * 60_000)
 })
 onBeforeUnmount(() => { if (timer) clearInterval(timer) })
 </script>

@@ -61,7 +61,7 @@ function open(item: LiveCandidate) {
 
 onMounted(() => {
   load()
-  poll = setInterval(load, 30000)
+  poll = setInterval(() => { if (document.visibilityState === 'visible') void load() }, 30000)
   tick = setInterval(() => { now.value = Date.now() }, 1000)
 })
 
