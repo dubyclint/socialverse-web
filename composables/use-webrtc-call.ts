@@ -449,9 +449,10 @@ export const useWebrtcCall = () => {
 
   // WhatsApp-style voice → video: add a camera track to the live connection and renegotiate; the call never drops.
   const upgradeToVideo = async () => {
-    if (!call.value || !navigator.mediaDevices?.getUserMedia) return
     const stream = localStream.value
-    if (stream?.getVideoTracks().length) {
+    // Only a call that has its microphone: before answering, the camera would replace the mic stream.
+    if (!call.value || !stream || !navigator.mediaDevices?.getUserMedia) return
+    if (stream.getVideoTracks().length) {
       if (isVideoOff.value) toggleVideo()
       return
     }
@@ -459,7 +460,7 @@ export const useWebrtcCall = () => {
       const fresh = await navigator.mediaDevices.getUserMedia({ video: videoConstraints(facingMode.value) })
       const track = fresh.getVideoTracks()[0]
       if (!track || !call.value) return
-      const next = markRaw(new MediaStream([...(stream?.getTracks() ?? []), track]))
+      const next = markRaw(new MediaStream([...stream.getTracks(), track]))
       localStream.value = next
       isVideoOff.value = false
       call.value = { ...call.value, callType: 'video' }
