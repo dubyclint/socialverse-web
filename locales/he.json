@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "ויורפ",
+    "tagline": "חברתי, חי וארנק באפליקציה אחת",
+    "welcome": "ברוכים הבאים ל-Viorp",
+    "description": "התחבר, הזרם ושתף עם Viorp"
+  },
+  "navigation": {
+    "home": "בַּיִת",
+    "feed": "פיד",
+    "explore": "לַחקוֹר",
+    "profile": "פּרוֹפִיל",
+    "chat": "לְשׂוֹחֵחַ",
+    "inbox": "תיבת דואר נכנס",
+    "trade": "סַחַר",
+    "settings": "הגדרות",
+    "logout": "התנתק",
+    "login": "כְּנִיסָה לַמַעֲרֶכֶת",
+    "signup": "הירשם",
+    "wallet": "אַרְנָק",
+    "match": "לְהַתְאִים",
+    "notifications": "התראות",
+    "messages": "הודעות",
+    "primary": "יְסוֹדִי"
+  },
+  "roles": {
+    "user": "מִשׁתַמֵשׁ",
+    "manager": "מְנַהֵל",
+    "admin": "מְנַהֵל"
+  },
+  "permissions": {
+    "readPosts": "קרא פוסטים",
+    "createPosts": "צור פוסטים",
+    "updatePosts": "עדכן פוסטים",
+    "deletePosts": "מחק פוסטים",
+    "readUsers": "קרא משתמשים",
+    "updateUsers": "עדכן משתמשים",
+    "readAnalytics": "קרא את Analytics"
+  },
+  "messages": {
+    "welcome": "ברוך שובך!",
+    "loading": "טְעִינָה...",
+    "error": "אירעה שגיאה",
+    "success": "הַצלָחָה!",
+    "noData": "אין נתונים זמינים"
+  },
+  "buttons": {
+    "submit": "לְהַגִישׁ",
+    "cancel": "לְבַטֵל",
+    "save": "לְהַצִיל",
+    "delete": "לִמְחוֹק",
+    "edit": "לַעֲרוֹך",
+    "close": "לִסְגוֹר",
+    "next": "הַבָּא",
+    "previous": "קוֹדֵם"
+  },
+  "auth": {
+    "welcomeBack": "ברוך הבא בחזרה",
+    "logInToContinue": "היכנס כדי להמשיך",
+    "email": "אֶלֶקטרוֹנִי",
+    "password": "סִיסמָה",
+    "logIn": "התחבר",
+    "loggingIn": "מתחבר...",
+    "forgotPassword": "שכחת סיסמה?",
+    "noAccount": "עדיין אין חשבון?",
+    "signUp": "הירשם",
+    "verify": "לְאַמֵת",
+    "checking": "בודק...",
+    "cancel": "לְבַטֵל",
+    "mfaPrompt": "הזן את הקוד בן 6 הספרות מאפליקציית המאמת שלך.",
+    "recoveryPrompt": "הזן אחד מקודי השחזור שלך.",
+    "useRecovery": "איבדת את הטלפון שלך? השתמש בקוד שחזור",
+    "useAuthenticator": "השתמש בקוד מאמת",
+    "togglePassword": "החלף את נראות הסיסמה"
+  },
+  "settings": {
+    "title": "הגדרות",
+    "appLanguage": "שפת האפליקציה",
+    "appLanguageHint": "תפריטים וכפתורים. פוסטים והודעות נשארים בשפה שבה נכתבו.",
+    "searchLanguages": "חיפוש שפות",
+    "noLanguageMatch": "אין שפה שתואמת את החיפוש שלך"
+  },
+  "wallet": {
+    "title": "אַרְנָק",
+    "subtitle": "איזון, היסטוריה נכנסת ויוצאת, מתנות ומשיכות",
+    "addFunds": "+ הוסף כספים",
+    "totalBalance": "יתרה כוללת",
+    "withdrawableBalance": "יתרה ניתנת למשיכה",
+    "loading": "טוען ארנק...",
+    "requestWithdrawal": "בקש משיכה",
+    "locked": "הארנק שלך נעול על ידי מנהל מערכת. השליחה והמשיכה מושהות."
+  },
+  "chat": {
+    "messages": "הודעות",
+    "searchChats": "חפש בצ'אטים...",
+    "selectChat": "בחר צ'אט כדי להתחיל לשלוח הודעות",
+    "messageTo": "הודעה אל {name}",
+    "editMessage": "ערוך הודעה...",
+    "searchConversations": "חפש שיחות"
+  },
+  "feed": {
+    "searchPlaceholder": "חפש פוסטים, אנשים..."
+  }
+}

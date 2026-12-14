@@ -9,7 +9,7 @@
     <!-- Chat Header -->
     <div class="chat-header">
       <div class="header-left">
-        <h1>Messages</h1>
+        <h1>{{ $t('chat.messages') }}</h1>
         <span class="online-count" v-if="chatStore.onlineUsersCount > 0">
           {{ chatStore.onlineUsersCount }} online
         </span>
@@ -38,7 +38,7 @@
           <input 
             v-model="searchQuery"
             type="text" 
-            placeholder="Search chats..."
+            :placeholder="$t('chat.searchChats')"
             @input="filterChats"
           />
         </div>
@@ -88,7 +88,7 @@
       <div class="chat-session">
         <div v-if="!chatStore.currentChatId" class="empty-chat">
           <Icon name="message-circle" size="64" />
-          <h2>Select a chat to start messaging</h2>
+          <h2>{{ $t('chat.selectChat') }}</h2>
           <p>Choose a conversation from the list or start a new one</p>
         </div>
 
@@ -123,7 +123,7 @@
           <h3>Forward to…</h3>
           <button class="btn-icon" @click="forwarding = null"><Icon name="x" /></button>
         </div>
-        <input v-model="forwardSearch" class="new-chat-search" type="text" placeholder="Search conversations" />
+        <input v-model="forwardSearch" class="new-chat-search" type="text" :placeholder="$t('chat.searchConversations')" />
         <p v-if="forwardError" class="new-chat-hint">{{ forwardError }}</p>
         <ul class="new-chat-results">
           <li v-for="target in forwardTargets" :key="target.id">

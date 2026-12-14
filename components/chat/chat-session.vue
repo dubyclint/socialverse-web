@@ -370,6 +370,7 @@
 <script setup>
 import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { useNuxtApp } from '#app'
 import { useSocket } from '@/composables/use-socket'
 import { useUserStore } from '@/stores/user'
 import { formatDistanceToNow, format, isToday, isYesterday } from 'date-fns'
@@ -465,9 +466,9 @@ const groupedMessages = computed(() => {
 
 // Methods
 const getInputPlaceholder = () => {
-  if (editingMessage.value) return 'Edit message...'
-  if (props.chat.type === 'group') return `Message ${props.chat.name}`
-  return `Message ${props.chat.name}`
+  const { $t } = useNuxtApp()
+  if (editingMessage.value) return $t('chat.editMessage')
+  return $t('chat.messageTo', undefined, { name: props.chat.name })
 }
 
 const activityText = (user) => (user.activity === 'recording' ? 'recording audio' : 'typing')

@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Viorp",
+    "tagline": "Jamii, moja kwa moja na mkoba katika programu moja",
+    "welcome": "Karibu na Viorp",
+    "description": "Unganisha, utiririshe na ushiriki na Viorp"
+  },
+  "navigation": {
+    "home": "Nyumbani",
+    "feed": "Habari",
+    "explore": "Chunguza",
+    "profile": "Wasifu",
+    "chat": "Soga",
+    "inbox": "Kikasha",
+    "trade": "Biashara",
+    "settings": "Mipangilio",
+    "logout": "Ondoka",
+    "login": "Ingia",
+    "signup": "Jisajili",
+    "wallet": "Mkoba",
+    "match": "Mechi",
+    "notifications": "Arifa",
+    "messages": "Ujumbe",
+    "primary": "Msingi"
+  },
+  "roles": {
+    "user": "Mtumiaji",
+    "manager": "Meneja",
+    "admin": "Msimamizi"
+  },
+  "permissions": {
+    "readPosts": "Soma Machapisho",
+    "createPosts": "Unda Machapisho",
+    "updatePosts": "Sasisha Machapisho",
+    "deletePosts": "Futa Machapisho",
+    "readUsers": "Soma Watumiaji",
+    "updateUsers": "Sasisha Watumiaji",
+    "readAnalytics": "Soma Analytics"
+  },
+  "messages": {
+    "welcome": "Karibu tena!",
+    "loading": "Inapakia...",
+    "error": "Hitilafu imetokea",
+    "success": "Mafanikio!",
+    "noData": "Hakuna data inayopatikana"
+  },
+  "buttons": {
+    "submit": "Wasilisha",
+    "cancel": "Ghairi",
+    "save": "Hifadhi",
+    "delete": "Futa",
+    "edit": "Hariri",
+    "close": "Funga",
+    "next": "Inayofuata",
+    "previous": "Iliyotangulia"
+  },
+  "auth": {
+    "welcomeBack": "Karibu tena",
+    "logInToContinue": "Ingia ili kuendelea",
+    "email": "Barua pepe",
+    "password": "Nenosiri",
+    "logIn": "Ingia",
+    "loggingIn": "Inaingia...",
+    "forgotPassword": "Umesahau nenosiri?",
+    "noAccount": "Bado huna akaunti?",
+    "signUp": "Jisajili",
+    "verify": "Thibitisha",
+    "checking": "Inaangalia...",
+    "cancel": "Ghairi",
+    "mfaPrompt": "Weka nambari ya kuthibitisha yenye tarakimu 6 kutoka kwa programu yako ya kithibitishaji.",
+    "recoveryPrompt": "Weka moja ya misimbo yako ya urejeshaji.",
+    "useRecovery": "Umepoteza simu yako? Tumia nambari ya kurejesha",
+    "useAuthenticator": "Tumia msimbo wa uthibitishaji",
+    "togglePassword": "Geuza mwonekano wa nenosiri"
+  },
+  "settings": {
+    "title": "Mipangilio",
+    "appLanguage": "Lugha ya programu",
+    "appLanguageHint": "Menyu na vifungo. Machapisho na ujumbe hukaa katika lugha ambayo iliandikwa.",
+    "searchLanguages": "Tafuta lugha",
+    "noLanguageMatch": "Hakuna lugha inayolingana na utafutaji wako"
+  },
+  "wallet": {
+    "title": "Mkoba",
+    "subtitle": "Mizani, historia inayoingia na inayotoka, zawadi na uondoaji",
+    "addFunds": "+ Ongeza pesa",
+    "totalBalance": "Jumla ya usawa",
+    "withdrawableBalance": "Mizani inayoweza kutolewa",
+    "loading": "Inapakia pochi...",
+    "requestWithdrawal": "Omba uondoaji",
+    "locked": "Mkoba wako umefungwa na msimamizi. Utumaji na uondoaji umesitishwa."
+  },
+  "chat": {
+    "messages": "Ujumbe",
+    "searchChats": "Tafuta gumzo...",
+    "selectChat": "Chagua gumzo ili kuanza kutuma ujumbe",
+    "messageTo": "Ujumbe kwa {name}",
+    "editMessage": "Hariri ujumbe...",
+    "searchConversations": "Tafuta mazungumzo"
+  },
+  "feed": {
+    "searchPlaceholder": "Tafuta machapisho, watu..."
+  }
+}

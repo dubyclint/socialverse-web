@@ -20,7 +20,7 @@
               @click="closeSidebar"
             >
               <Icon name="home" size="20" />
-              <span>Feed</span>
+              <span>{{ $t('navigation.feed') }}</span>
             </NuxtLink>
 
             <NuxtLink 
@@ -30,7 +30,7 @@
               @click="closeSidebar"
             >
               <Icon name="compass" size="20" />
-              <span>Explore</span>
+              <span>{{ $t('navigation.explore') }}</span>
             </NuxtLink>
 
             <NuxtLink 
@@ -41,7 +41,7 @@
               @click="closeSidebar"
             >
               <Icon name="heart" size="20" />
-              <span>Match</span>
+              <span>{{ $t('navigation.match') }}</span>
             </NuxtLink>
 
             <NuxtLink 
@@ -51,7 +51,7 @@
               @click="closeSidebar"
             >
               <Icon name="message-circle" size="20" />
-              <span>Chat</span>
+              <span>{{ $t('navigation.chat') }}</span>
               <ClientOnly>
                 <span v-if="unreadChat > 0" class="badge">{{ unreadChat > 99 ? '99+' : unreadChat }}</span>
               </ClientOnly>
@@ -64,7 +64,7 @@
               @click="closeSidebar"
             >
               <Icon name="bell" size="20" />
-              <span>Notifications</span>
+              <span>{{ $t('navigation.notifications') }}</span>
               <ClientOnly>
                 <span v-if="unreadCount > 0" class="badge">{{ unreadCount }}</span>
               </ClientOnly>
@@ -78,7 +78,7 @@
                 @click="closeSidebar"
               >
                 <Icon name="user" size="20" />
-                <span>Profile</span>
+                <span>{{ $t('navigation.profile') }}</span>
               </NuxtLink>
             </ClientOnly>
           </nav>

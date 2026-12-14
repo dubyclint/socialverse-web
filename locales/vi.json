@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Viorp",
+    "tagline": "Xã hội, trực tiếp và ví trong một ứng dụng",
+    "welcome": "Chào mừng đến với Viorp",
+    "description": "Kết nối, truyền phát và chia sẻ với Viorp"
+  },
+  "navigation": {
+    "home": "Trang chủ",
+    "feed": "Bảng tin",
+    "explore": "Khám phá",
+    "profile": "Hồ sơ",
+    "chat": "Trò chuyện",
+    "inbox": "Hộp thư đến",
+    "trade": "Buôn bán",
+    "settings": "Cài đặt",
+    "logout": "Đăng xuất",
+    "login": "Đăng nhập",
+    "signup": "Đăng ký",
+    "wallet": "Cái ví",
+    "match": "Cuộc thi đấu",
+    "notifications": "Thông báo",
+    "messages": "Tin nhắn",
+    "primary": "Sơ đẳng"
+  },
+  "roles": {
+    "user": "người dùng",
+    "manager": "Giám đốc",
+    "admin": "Quản trị viên"
+  },
+  "permissions": {
+    "readPosts": "Đọc bài viết",
+    "createPosts": "Tạo bài viết",
+    "updatePosts": "Cập nhật bài viết",
+    "deletePosts": "Xóa bài viết",
+    "readUsers": "Đọc người dùng",
+    "updateUsers": "Cập nhật người dùng",
+    "readAnalytics": "Đọc phân tích"
+  },
+  "messages": {
+    "welcome": "Chào mừng trở lại!",
+    "loading": "Đang tải...",
+    "error": "Đã xảy ra lỗi",
+    "success": "Thành công!",
+    "noData": "Không có sẵn dữ liệu"
+  },
+  "buttons": {
+    "submit": "Nộp",
+    "cancel": "Hủy bỏ",
+    "save": "Cứu",
+    "delete": "Xóa bỏ",
+    "edit": "Biên tập",
+    "close": "Đóng",
+    "next": "Kế tiếp",
+    "previous": "Trước"
+  },
+  "auth": {
+    "welcomeBack": "Chào mừng trở lại",
+    "logInToContinue": "Đăng nhập để tiếp tục",
+    "email": "E-mail",
+    "password": "Mật khẩu",
+    "logIn": "Đăng nhập",
+    "loggingIn": "Đang đăng nhập...",
+    "forgotPassword": "Quên mật khẩu?",
+    "noAccount": "Chưa có tài khoản?",
+    "signUp": "Đăng ký",
+    "verify": "Xác minh",
+    "checking": "Đang kiểm tra...",
+    "cancel": "Hủy bỏ",
+    "mfaPrompt": "Nhập mã gồm 6 chữ số từ ứng dụng xác thực của bạn.",
+    "recoveryPrompt": "Nhập một trong các mã khôi phục của bạn.",
+    "useRecovery": "Bạn bị mất điện thoại? Sử dụng mã khôi phục",
+    "useAuthenticator": "Sử dụng mã xác thực",
+    "togglePassword": "Chuyển đổi khả năng hiển thị mật khẩu"
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "appLanguage": "Ngôn ngữ ứng dụng",
+    "appLanguageHint": "Menu và các nút. Bài viết và tin nhắn vẫn giữ nguyên ngôn ngữ mà chúng được viết.",
+    "searchLanguages": "Tìm kiếm ngôn ngữ",
+    "noLanguageMatch": "Không có ngôn ngữ phù hợp với tìm kiếm của bạn"
+  },
+  "wallet": {
+    "title": "Cái ví",
+    "subtitle": "Số dư, lịch sử đến và đi, quà tặng và rút tiền",
+    "addFunds": "+ Thêm tiền",
+    "totalBalance": "Tổng số dư",
+    "withdrawableBalance": "Số dư có thể rút",
+    "loading": "Đang tải ví…",
+    "requestWithdrawal": "Yêu cầu rút tiền",
+    "locked": "Ví của bạn bị quản trị viên khóa. Việc gửi và rút tiền bị tạm dừng."
+  },
+  "chat": {
+    "messages": "Tin nhắn",
+    "searchChats": "Tìm kiếm cuộc trò chuyện...",
+    "selectChat": "Chọn một cuộc trò chuyện để bắt đầu nhắn tin",
+    "messageTo": "Nhắn tin cho {name}",
+    "editMessage": "Chỉnh sửa tin nhắn...",
+    "searchConversations": "Tìm kiếm cuộc trò chuyện"
+  },
+  "feed": {
+    "searchPlaceholder": "Tìm kiếm bài viết nhé mọi người..."
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Viorp",
+    "tagline": "Społeczności, życie i portfel w jednej aplikacji",
+    "welcome": "Witamy w Viorpie",
+    "description": "Połącz się, przesyłaj strumieniowo i udostępniaj Viorpowi"
+  },
+  "navigation": {
+    "home": "Dom",
+    "explore": "Badać",
+    "profile": "Profil",
+    "chat": "Pogawędzić",
+    "inbox": "Skrzynka odbiorcza",
+    "trade": "Handel",
+    "settings": "Ustawienia",
+    "logout": "Wyloguj się",
+    "login": "Login",
+    "signup": "Zapisać się",
+    "wallet": "Portfel",
+    "match": "Mecz",
+    "notifications": "Powiadomienia",
+    "messages": "Wiadomości",
+    "primary": "Podstawowy",
+    "feed": "Aktualności"
+  },
+  "roles": {
+    "user": "Użytkownik",
+    "manager": "Menedżer",
+    "admin": "Administrator"
+  },
+  "permissions": {
+    "readPosts": "Przeczytaj posty",
+    "createPosts": "Twórz posty",
+    "updatePosts": "Aktualizuj posty",
+    "deletePosts": "Usuń posty",
+    "readUsers": "Przeczytaj Użytkownicy",
+    "updateUsers": "Aktualizuj użytkowników",
+    "readAnalytics": "Przeczytaj Analitykę"
+  },
+  "messages": {
+    "welcome": "Witamy ponownie!",
+    "loading": "Załadunek...",
+    "error": "Wystąpił błąd",
+    "success": "Sukces!",
+    "noData": "Brak dostępnych danych"
+  },
+  "buttons": {
+    "submit": "Składać",
+    "cancel": "Anulować",
+    "save": "Ratować",
+    "delete": "Usuwać",
+    "edit": "Redagować",
+    "close": "Zamknąć",
+    "next": "Następny",
+    "previous": "Poprzedni"
+  },
+  "auth": {
+    "welcomeBack": "Witamy z powrotem",
+    "logInToContinue": "Zaloguj się, aby kontynuować",
+    "email": "E-mail",
+    "password": "Hasło",
+    "logIn": "Zaloguj się",
+    "loggingIn": "Logowanie...",
+    "forgotPassword": "Zapomniałeś hasła?",
+    "noAccount": "Nie masz jeszcze konta?",
+    "signUp": "Zapisać się",
+    "verify": "Zweryfikować",
+    "checking": "Kontrola...",
+    "cancel": "Anulować",
+    "mfaPrompt": "Wprowadź 6-cyfrowy kod z aplikacji uwierzytelniającej.",
+    "recoveryPrompt": "Wpisz jeden ze swoich kodów odzyskiwania.",
+    "useRecovery": "Zgubiłeś telefon? Użyj kodu odzyskiwania",
+    "useAuthenticator": "Użyj kodu uwierzytelniającego",
+    "togglePassword": "Przełącz widoczność hasła"
+  },
+  "settings": {
+    "title": "Ustawienia",
+    "appLanguage": "Język aplikacji",
+    "appLanguageHint": "Menu i przyciski. Posty i wiadomości pozostają w języku, w którym zostały napisane.",
+    "searchLanguages": "Wyszukaj języki",
+    "noLanguageMatch": "Żaden język nie pasuje do Twojego wyszukiwania"
+  },
+  "wallet": {
+    "title": "Portfel",
+    "subtitle": "Saldo, historia przychodzących i wychodzących, prezentów i wypłat",
+    "addFunds": "+ Dodaj środki",
+    "totalBalance": "Całkowita równowaga",
+    "withdrawableBalance": "Saldo do wypłaty",
+    "loading": "Ładowanie portfela…",
+    "requestWithdrawal": "Poproś o wypłatę",
+    "locked": "Twój portfel został zablokowany przez administratora. Wysyłanie i wypłata są wstrzymane."
+  },
+  "chat": {
+    "messages": "Wiadomości",
+    "searchChats": "Wyszukaj czaty...",
+    "selectChat": "Wybierz czat, aby rozpocząć wysyłanie wiadomości",
+    "messageTo": "Wiadomość do {name}",
+    "editMessage": "Edytuj wiadomość...",
+    "searchConversations": "Wyszukaj rozmowy"
+  },
+  "feed": {
+    "searchPlaceholder": "Szukaj postów, osób..."
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Viorp",
+    "tagline": "Social, ndụ na obere akpa n'otu ngwa",
+    "welcome": "Nnọọ na Viorp",
+    "description": "Jikọọ, gbasaa ma kesaa Viorp"
+  },
+  "navigation": {
+    "home": "Ụlọ",
+    "explore": "Nyochaa",
+    "profile": "Profaịlụ",
+    "chat": "Kpaa nkata",
+    "inbox": "Igbe mbata",
+    "trade": "Azụmaahịa",
+    "settings": "Ntọala",
+    "logout": "Wepụ",
+    "login": "Banye",
+    "signup": "Debanye aha",
+    "wallet": "obere akpa",
+    "match": "Dakọtara",
+    "notifications": "Amamọkwa",
+    "messages": "Ozi",
+    "primary": "Isi",
+    "feed": "Ozi"
+  },
+  "roles": {
+    "user": "Onye ọrụ",
+    "manager": "Onye njikwa",
+    "admin": "Onye nchịkwa"
+  },
+  "permissions": {
+    "readPosts": "Gụọ Posts",
+    "createPosts": "Mepụta posts",
+    "updatePosts": "Melite posts",
+    "deletePosts": "Hichapụ posts",
+    "readUsers": "Gụọ ndị ọrụ",
+    "updateUsers": "Melite ndị ọrụ",
+    "readAnalytics": "Gụọ nchịkọta akụkọ"
+  },
+  "messages": {
+    "welcome": "Nnọọ!",
+    "loading": "Na-ebu...",
+    "error": "Enwere mperi",
+    "success": "Ihe ịga nke ọma!",
+    "noData": "Enweghị data dị"
+  },
+  "buttons": {
+    "submit": "Nyefee",
+    "cancel": "Kagbuo",
+    "save": "Chekwa",
+    "delete": "Hichapụ",
+    "edit": "Dezie",
+    "close": "Mechie",
+    "next": "Osote",
+    "previous": "Nke gara aga"
+  },
+  "auth": {
+    "welcomeBack": "Nnọọ",
+    "logInToContinue": "Banye ka ịga n'ihu",
+    "email": "Email",
+    "password": "Okwuntughe",
+    "logIn": "Banye",
+    "loggingIn": "Ịbanye...",
+    "forgotPassword": "Chefuru okwuntughe?",
+    "noAccount": "Enweghị akaụntụ ma?",
+    "signUp": "debanye aha",
+    "verify": "Nyochaa",
+    "checking": "Na-enyocha...",
+    "cancel": "Kagbuo",
+    "mfaPrompt": "Tinye koodu ọnụọgụ isii site na ngwa nyocha gị.",
+    "recoveryPrompt": "Tinye otu koodu mgbake gị.",
+    "useRecovery": "Ekwentị gị efunahụla? Jiri koodu mgbake",
+    "useAuthenticator": "Jiri koodu nyocha",
+    "togglePassword": "Gbanwee visibiliti okwuntughe"
+  },
+  "settings": {
+    "title": "Ntọala",
+    "appLanguage": "Asụsụ ngwa",
+    "appLanguageHint": "Menu na bọtịnụ. Ozi na ozi na-anọ n'asụsụ edere ha.",
+    "searchLanguages": "Chọọ asụsụ",
+    "noLanguageMatch": "Ọ nweghị asụsụ dabara na nchọ gị"
+  },
+  "wallet": {
+    "title": "obere akpa",
+    "subtitle": "Nhazi, akụkọ na-abata na nke na-apụ apụ, onyinye na mwepụ",
+    "addFunds": "+ Tinye ego",
+    "totalBalance": "Ngụkọta nguzozi",
+    "withdrawableBalance": "itule enweghị ike ịdọrọ",
+    "loading": "Na-ebu obere akpa…",
+    "requestWithdrawal": "Rịọ mwepụ",
+    "locked": "Onye nchịkwa kpọchiri obere akpa gị. Akwụsịla izipu na iwepụ."
+  },
+  "chat": {
+    "messages": "Ozi",
+    "searchChats": "Chọọ nkata...",
+    "selectChat": "Họrọ nkata ka ịmalite izi ozi",
+    "messageTo": "Zitere {name} ozi",
+    "editMessage": "Dezie ozi...",
+    "searchConversations": "Chọọ mkparịta ụka"
+  },
+  "feed": {
+    "searchPlaceholder": "Chọọ posts, ndị mmadụ..."
+  }
+}

@@ -1,5 +1,5 @@
 <template>
-  <nav class="mobile-tab-bar" aria-label="Primary">
+  <nav class="mobile-tab-bar" :aria-label="$t('navigation.primary')">
     <NuxtLink
       v-for="tab in tabs"
       :key="tab.to"
@@ -8,7 +8,7 @@
       :class="{ active: isActive(tab.to) }"
     >
       <Icon :name="tab.icon" size="22" />
-      <span>{{ tab.label }}</span>
+      <span>{{ $t(tab.labelKey, tab.label) }}</span>
     </NuxtLink>
   </nav>
 </template>
@@ -20,11 +20,11 @@ import { useRoute } from 'vue-router'
 const route = useRoute()
 
 const tabs = [
-  { to: '/feed', label: 'Feed', icon: 'home' },
-  { to: '/explore', label: 'Explore', icon: 'compass' },
-  { to: '/chat', label: 'Chat', icon: 'message-circle' },
-  { to: '/wallet', label: 'Wallet', icon: 'wallet' },
-  { to: '/profile', label: 'Profile', icon: 'user' }
+  { to: '/feed', label: 'Feed', labelKey: 'navigation.feed', icon: 'home' },
+  { to: '/explore', label: 'Explore', labelKey: 'navigation.explore', icon: 'compass' },
+  { to: '/chat', label: 'Chat', labelKey: 'navigation.chat', icon: 'message-circle' },
+  { to: '/wallet', label: 'Wallet', labelKey: 'navigation.wallet', icon: 'wallet' },
+  { to: '/profile', label: 'Profile', labelKey: 'navigation.profile', icon: 'user' }
 ]
 
 const path = computed(() => route?.path || '/')

@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "维奥普",
+    "tagline": "社交、直播和钱包合一应用",
+    "welcome": "欢迎来到维奥普",
+    "description": "与 Viorp 连接、串流和分享"
+  },
+  "navigation": {
+    "home": "家",
+    "feed": "动态",
+    "explore": "探索",
+    "profile": "轮廓",
+    "chat": "聊天",
+    "inbox": "收件箱",
+    "trade": "贸易",
+    "settings": "设置",
+    "logout": "退出",
+    "login": "登录",
+    "signup": "报名",
+    "wallet": "钱包",
+    "match": "匹配",
+    "notifications": "通知",
+    "messages": "留言",
+    "primary": "基本的"
+  },
+  "roles": {
+    "user": "用户",
+    "manager": "经理",
+    "admin": "行政人员"
+  },
+  "permissions": {
+    "readPosts": "阅读帖子",
+    "createPosts": "创建帖子",
+    "updatePosts": "更新帖子",
+    "deletePosts": "删除帖子",
+    "readUsers": "读取用户",
+    "updateUsers": "更新用户",
+    "readAnalytics": "阅读分析"
+  },
+  "messages": {
+    "welcome": "欢迎回来！",
+    "loading": "加载中...",
+    "error": "发生错误",
+    "success": "成功！",
+    "noData": "无可用数据"
+  },
+  "buttons": {
+    "submit": "提交",
+    "cancel": "取消",
+    "save": "节省",
+    "delete": "删除",
+    "edit": "编辑",
+    "close": "关闭",
+    "next": "下一个",
+    "previous": "以前的"
+  },
+  "auth": {
+    "welcomeBack": "欢迎回来",
+    "logInToContinue": "登录以继续",
+    "email": "电子邮件",
+    "password": "密码",
+    "logIn": "登录",
+    "loggingIn": "正在登录...",
+    "forgotPassword": "忘记密码？",
+    "noAccount": "还没有帐户？",
+    "signUp": "报名",
+    "verify": "核实",
+    "checking": "检查...",
+    "cancel": "取消",
+    "mfaPrompt": "输入验证器应用程序中的 6 位数代码。",
+    "recoveryPrompt": "输入您的恢复代码之一。",
+    "useRecovery": "手机丢了？使用恢复代码",
+    "useAuthenticator": "使用验证码",
+    "togglePassword": "切换密码可见性"
+  },
+  "settings": {
+    "title": "设置",
+    "appLanguage": "应用语言",
+    "appLanguageHint": "菜单和按钮。帖子和消息保留其编写时所用的语言。",
+    "searchLanguages": "搜索语言",
+    "noLanguageMatch": "没有语言符合您的搜索"
+  },
+  "wallet": {
+    "title": "钱包",
+    "subtitle": "余额、进出历史记录、礼物和提款",
+    "addFunds": "+ 添加资金",
+    "totalBalance": "总余额",
+    "withdrawableBalance": "可提取余额",
+    "loading": "正在加载钱包...",
+    "requestWithdrawal": "请求提款",
+    "locked": "您的钱包已被管理员锁定。发送和撤回已暂停。"
+  },
+  "chat": {
+    "messages": "留言",
+    "searchChats": "搜索聊天记录...",
+    "selectChat": "选择聊天以开始发送消息",
+    "messageTo": "发消息给 {name}",
+    "editMessage": "编辑留言...",
+    "searchConversations": "搜索对话"
+  },
+  "feed": {
+    "searchPlaceholder": "搜索帖子、人员..."
+  }
+}

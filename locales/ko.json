@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "비오르프",
+    "tagline": "소셜, 라이브, 지갑을 하나의 앱으로 만나보세요",
+    "welcome": "비오르프에 오신 것을 환영합니다",
+    "description": "Viorp와 연결, 스트리밍, 공유"
+  },
+  "navigation": {
+    "home": "집",
+    "feed": "피드",
+    "explore": "탐구하다",
+    "profile": "윤곽",
+    "chat": "채팅",
+    "inbox": "받은편지함",
+    "trade": "거래",
+    "settings": "설정",
+    "logout": "로그아웃",
+    "login": "로그인",
+    "signup": "가입",
+    "wallet": "지갑",
+    "match": "성냥",
+    "notifications": "알림",
+    "messages": "메시지",
+    "primary": "주요한"
+  },
+  "roles": {
+    "user": "사용자",
+    "manager": "관리자",
+    "admin": "관리자"
+  },
+  "permissions": {
+    "readPosts": "게시물 읽기",
+    "createPosts": "게시물 작성",
+    "updatePosts": "게시물 업데이트",
+    "deletePosts": "게시물 삭제",
+    "readUsers": "사용자 읽기",
+    "updateUsers": "사용자 업데이트",
+    "readAnalytics": "분석 읽기"
+  },
+  "messages": {
+    "welcome": "돌아온 것을 환영합니다!",
+    "loading": "로드 중...",
+    "error": "오류가 발생했습니다",
+    "success": "성공!",
+    "noData": "데이터가 없습니다"
+  },
+  "buttons": {
+    "submit": "제출하다",
+    "cancel": "취소",
+    "save": "구하다",
+    "delete": "삭제",
+    "edit": "편집하다",
+    "close": "닫다",
+    "next": "다음",
+    "previous": "이전의"
+  },
+  "auth": {
+    "welcomeBack": "돌아온 것을 환영합니다",
+    "logInToContinue": "계속하려면 로그인하세요.",
+    "email": "이메일",
+    "password": "비밀번호",
+    "logIn": "로그인",
+    "loggingIn": "로그인 중...",
+    "forgotPassword": "비밀번호를 잊으셨나요?",
+    "noAccount": "아직 계정이 없나요?",
+    "signUp": "가입",
+    "verify": "확인하다",
+    "checking": "확인 중...",
+    "cancel": "취소",
+    "mfaPrompt": "인증 앱의 6자리 코드를 입력하세요.",
+    "recoveryPrompt": "복구 코드 중 하나를 입력하세요.",
+    "useRecovery": "휴대폰을 분실하셨나요? 복구 코드 사용",
+    "useAuthenticator": "인증자 코드 사용",
+    "togglePassword": "비밀번호 공개 전환"
+  },
+  "settings": {
+    "title": "설정",
+    "appLanguage": "앱 언어",
+    "appLanguageHint": "메뉴와 버튼. 게시물과 메시지는 작성된 언어로 유지됩니다.",
+    "searchLanguages": "언어 검색",
+    "noLanguageMatch": "검색어와 일치하는 언어가 없습니다."
+  },
+  "wallet": {
+    "title": "지갑",
+    "subtitle": "잔액, 입출금 내역, 선물 및 출금",
+    "addFunds": "+ 자금 추가",
+    "totalBalance": "총 잔액",
+    "withdrawableBalance": "인출 가능 잔액",
+    "loading": "지갑 로드 중…",
+    "requestWithdrawal": "출금 요청",
+    "locked": "귀하의 지갑은 관리자에 의해 잠겨 있습니다. 전송 및 출금이 일시 중지됩니다."
+  },
+  "chat": {
+    "messages": "메시지",
+    "searchChats": "채팅 검색...",
+    "selectChat": "메시지를 시작하려면 채팅을 선택하세요.",
+    "messageTo": "{name}님에게 메시지",
+    "editMessage": "메시지 수정...",
+    "searchConversations": "대화 검색"
+  },
+  "feed": {
+    "searchPlaceholder": "게시물, 사람 검색..."
+  }
+}

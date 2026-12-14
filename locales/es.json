@@ -1,22 +1,27 @@
 {
   "common": {
-    "appName": "SocialVerse",
-    "tagline": "Plataforma de Transmisión en Vivo",
-    "welcome": "Bienvenido a SocialVerse",
-    "description": "Conecta, transmite y comparte con SocialVerse"
+    "appName": "Viorp",
+    "tagline": "Social, live y wallet en una sola aplicación",
+    "welcome": "Bienvenido a Viorp",
+    "description": "Conéctate, transmite y comparte con Viorp"
   },
   "navigation": {
-    "home": "Inicio",
-    "feed": "Feed",
+    "home": "Hogar",
     "explore": "Explorar",
     "profile": "Perfil",
-    "chat": "Chat",
+    "chat": "Charlar",
     "inbox": "Bandeja de entrada",
     "trade": "Comercio",
-    "settings": "Configuración",
+    "settings": "Ajustes",
     "logout": "Cerrar sesión",
-    "login": "Iniciar sesión",
-    "signup": "Registrarse"
+    "login": "Acceso",
+    "signup": "Inscribirse",
+    "wallet": "Billetera",
+    "match": "Fósforo",
+    "notifications": "Notificaciones",
+    "messages": "Mensajes",
+    "primary": "Primario",
+    "feed": "Inicio"
   },
   "roles": {
     "user": "Usuario",
@@ -24,29 +29,76 @@
     "admin": "Administrador"
   },
   "permissions": {
-    "readPosts": "Leer Publicaciones",
-    "createPosts": "Crear Publicaciones",
-    "updatePosts": "Actualizar Publicaciones",
-    "deletePosts": "Eliminar Publicaciones",
-    "readUsers": "Leer Usuarios",
-    "updateUsers": "Actualizar Usuarios",
-    "readAnalytics": "Leer Análisis"
+    "readPosts": "Leer publicaciones",
+    "createPosts": "Crear publicaciones",
+    "updatePosts": "Actualizar publicaciones",
+    "deletePosts": "Eliminar publicaciones",
+    "readUsers": "Leer usuarios",
+    "updateUsers": "Actualizar usuarios",
+    "readAnalytics": "Leer análisis"
   },
   "messages": {
-    "welcome": "¡Bienvenido!",
+    "welcome": "¡Bienvenido de nuevo!",
     "loading": "Cargando...",
-    "error": "Ocurrió un error",
+    "error": "Se produjo un error",
     "success": "¡Éxito!",
     "noData": "No hay datos disponibles"
   },
   "buttons": {
-    "submit": "Enviar",
+    "submit": "Entregar",
     "cancel": "Cancelar",
-    "save": "Guardar",
-    "delete": "Eliminar",
+    "save": "Ahorrar",
+    "delete": "Borrar",
     "edit": "Editar",
-    "close": "Cerrar",
-    "next": "Siguiente",
+    "close": "Cerca",
+    "next": "Próximo",
     "previous": "Anterior"
+  },
+  "auth": {
+    "welcomeBack": "Bienvenido de nuevo",
+    "logInToContinue": "Inicia sesión para continuar",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "logIn": "Acceso",
+    "loggingIn": "Iniciando sesión...",
+    "forgotPassword": "¿Has olvidado tu contraseña?",
+    "noAccount": "¿Aún no tienes cuenta?",
+    "signUp": "Inscribirse",
+    "verify": "Verificar",
+    "checking": "De cheques...",
+    "cancel": "Cancelar",
+    "mfaPrompt": "Ingrese el código de 6 dígitos de su aplicación de autenticación.",
+    "recoveryPrompt": "Ingrese uno de sus códigos de recuperación.",
+    "useRecovery": "¿Perdiste tu teléfono? Utilice un código de recuperación",
+    "useAuthenticator": "Usar código de autenticación",
+    "togglePassword": "Alternar visibilidad de contraseña"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "appLanguage": "Idioma de la aplicación",
+    "appLanguageHint": "Menús y botones. Las publicaciones y los mensajes permanecen en el idioma en el que fueron escritos.",
+    "searchLanguages": "Idiomas de búsqueda",
+    "noLanguageMatch": "Ningún idioma coincide con tu búsqueda"
+  },
+  "wallet": {
+    "title": "Billetera",
+    "subtitle": "Saldo, historial de entradas y salidas, regalos y retiros.",
+    "addFunds": "+ Agregar fondos",
+    "totalBalance": "saldo total",
+    "withdrawableBalance": "Saldo retirable",
+    "loading": "Cargando billetera…",
+    "requestWithdrawal": "Solicitar un retiro",
+    "locked": "Su billetera está bloqueada por un administrador. Los envíos y retiros están en pausa."
+  },
+  "chat": {
+    "messages": "Mensajes",
+    "searchChats": "Buscar chats...",
+    "selectChat": "Seleccione un chat para comenzar a enviar mensajes",
+    "messageTo": "Mensaje a {name}",
+    "editMessage": "Editar mensaje...",
+    "searchConversations": "Buscar conversaciones"
+  },
+  "feed": {
+    "searchPlaceholder": "Buscar publicaciones, personas..."
   }
 }

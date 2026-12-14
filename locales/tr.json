@@ -1,0 +1,104 @@
+{
+  "common": {
+    "appName": "Viorp",
+    "tagline": "Tek uygulamada sosyal, canlı ve cüzdan",
+    "welcome": "Viorp'a hoş geldiniz",
+    "description": "Viorp ile bağlanın, yayın yapın ve paylaşın"
+  },
+  "navigation": {
+    "home": "Ev",
+    "explore": "Keşfetmek",
+    "profile": "Profil",
+    "chat": "Sohbet",
+    "inbox": "Gelen kutusu",
+    "trade": "Ticaret",
+    "settings": "Ayarlar",
+    "logout": "Oturumu kapat",
+    "login": "Giriş yapmak",
+    "signup": "Üye olmak",
+    "wallet": "Cüzdan",
+    "match": "Kibrit",
+    "notifications": "Bildirimler",
+    "messages": "Mesajlar",
+    "primary": "Öncelik",
+    "feed": "Akış"
+  },
+  "roles": {
+    "user": "Kullanıcı",
+    "manager": "Müdür",
+    "admin": "Yönetici"
+  },
+  "permissions": {
+    "readPosts": "Gönderileri Oku",
+    "createPosts": "Gönderi Oluştur",
+    "updatePosts": "Gönderileri Güncelle",
+    "deletePosts": "Gönderileri Sil",
+    "readUsers": "Kullanıcıları Oku",
+    "updateUsers": "Kullanıcıları Güncelle",
+    "readAnalytics": "Analytics'i Okuyun"
+  },
+  "messages": {
+    "welcome": "Tekrar hoşgeldiniz!",
+    "loading": "Yükleniyor...",
+    "error": "Bir hata oluştu",
+    "success": "Başarı!",
+    "noData": "Veri yok"
+  },
+  "buttons": {
+    "submit": "Göndermek",
+    "cancel": "İptal etmek",
+    "save": "Kaydetmek",
+    "delete": "Silmek",
+    "edit": "Düzenlemek",
+    "close": "Kapalı",
+    "next": "Sonraki",
+    "previous": "Öncesi"
+  },
+  "auth": {
+    "welcomeBack": "Tekrar hoşgeldiniz",
+    "logInToContinue": "Devam etmek için giriş yapın",
+    "email": "E-posta",
+    "password": "Şifre",
+    "logIn": "Giriş yapmak",
+    "loggingIn": "Giriş yapılıyor...",
+    "forgotPassword": "Parolanızı mı unuttunuz?",
+    "noAccount": "Henüz hesabınız yok mu?",
+    "signUp": "Üye olmak",
+    "verify": "Doğrulamak",
+    "checking": "Kontrol ediliyor...",
+    "cancel": "İptal etmek",
+    "mfaPrompt": "Kimlik doğrulayıcı uygulamanızdan 6 haneli kodu girin.",
+    "recoveryPrompt": "Kurtarma kodlarınızdan birini girin.",
+    "useRecovery": "Telefonunuzu mu kaybettiniz? Kurtarma kodu kullanın",
+    "useAuthenticator": "Kimlik doğrulama kodunu kullan",
+    "togglePassword": "Şifre görünürlüğünü değiştir"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "appLanguage": "Uygulama dili",
+    "appLanguageHint": "Menüler ve düğmeler. Gönderiler ve mesajlar yazıldıkları dilde kalır.",
+    "searchLanguages": "Dilleri ara",
+    "noLanguageMatch": "Aramanızla eşleşen dil yok"
+  },
+  "wallet": {
+    "title": "Cüzdan",
+    "subtitle": "Bakiye, gelen ve giden tarih, hediyeler ve para çekme işlemleri",
+    "addFunds": "+ Para ekle",
+    "totalBalance": "Toplam bakiye",
+    "withdrawableBalance": "Çekilebilir bakiye",
+    "loading": "Cüzdan yükleniyor…",
+    "requestWithdrawal": "Para çekme talebinde bulunun",
+    "locked": "Cüzdanınız bir yönetici tarafından kilitlendi. Gönderme ve çekme işlemi duraklatılır."
+  },
+  "chat": {
+    "messages": "Mesajlar",
+    "searchChats": "Sohbetlerde ara...",
+    "selectChat": "Mesajlaşmaya başlamak için bir sohbet seçin",
+    "messageTo": "{name} kişisine mesaj",
+    "editMessage": "Mesajı düzenle...",
+    "searchConversations": "Konuşmaları arayın"
+  },
+  "feed": {
+    "searchPlaceholder": "Gönderileri, kişileri arayın..."
+  }
+}
