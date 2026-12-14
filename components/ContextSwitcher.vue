@@ -45,9 +45,9 @@ const pick = (pageId: string | null) => {
 .ctx-avatar { width: 34px; height: 34px; border-radius: 999px; object-fit: cover; flex-shrink: 0; }
 .ctx-badge { position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); background: #f59e0b; color: #111; font-size: 8px; font-weight: 800; border-radius: 4px; padding: 0 3px; }
 .ctx-backdrop { position: fixed; inset: 0; z-index: 90; }
-.ctx-menu { position: absolute; right: 0; top: 44px; z-index: 91; width: 260px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+.ctx-menu { position: absolute; inset-inline-end: 0; top: 44px; z-index: 91; width: 260px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
 .ctx-title { color: #94a3b8; font-size: 12px; padding: 4px 8px; }
-.ctx-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; background: none; border: none; color: #e2e8f0; text-align: left; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+.ctx-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; background: none; border: none; color: #e2e8f0; text-align: start; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
 .ctx-item.on, .ctx-item:hover { background: #334155; }
 .ctx-name { display: flex; flex-direction: column; min-width: 0; font-weight: 600; font-size: 14px; }
 .ctx-name small { color: #94a3b8; font-weight: 400; font-size: 12px; }

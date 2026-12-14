@@ -1347,7 +1347,7 @@ watch(() => props.messages, () => {
 .dropdown-menu {
   position: absolute;
   top: 100%;
-  right: 0;
+  inset-inline-end: 0;
   background: var(--color-bg-secondary);
   border: 1px solid #e0e0e0;
   border-radius: 8px;
