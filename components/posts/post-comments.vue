@@ -1,6 +1,7 @@
 <template>
   <section class="comments">
-    <form class="comment-composer" @submit.prevent="submit()">
+    <p v-if="locked" class="comments-locked"><Icon name="lock" size="14" /> Comments are turned off for this post.</p>
+    <form v-else class="comment-composer" @submit.prevent="submit()">
       <img :src="viewerAvatar" alt="" class="composer-avatar" />
       <input
         v-model="draft"
@@ -49,7 +50,7 @@
             </div>
 
             <form
-              v-if="replyingTo === thread.comment.id"
+              v-if="!locked && replyingTo === thread.comment.id"
               class="reply-composer"
               @submit.prevent="submit(thread.comment.id)"
             >
@@ -107,7 +108,7 @@ import { useEngagementSync } from '~/composables/use-engagement-sync'
 import { useUserStore } from '~/stores/user'
 import VerifiedBadge from '~/components/VerifiedBadge.vue'
 
-const props = defineProps<{ postId: string, viewerAvatar: string }>()
+const props = defineProps<{ postId: string, viewerAvatar: string, locked?: boolean }>()
 const emit = defineEmits<{
   /** Optimistic change to the post's comment count. */
   delta: [change: number]
@@ -434,4 +435,5 @@ onMounted(load)
 
 .meta-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .meta-btn.danger { color: var(--color-error, #ff2e88); }
+.comments-locked { display: flex; align-items: center; gap: 0.4rem; margin: 0.5rem 0; font-size: 0.85rem; color: #94a3b8; }
 </style>

@@ -1,3 +1,4 @@
+import { getServiceClient } from '~/server/utils/supabase-admin'
 import { serverSupabaseClient } from '#supabase/server'
 import { requireAuth } from '~/server/gateway/auth/auth-bouncer'
 import type { Database } from '~/types/database.types'
@@ -27,8 +28,15 @@ export default defineEventHandler(async (event): Promise<{ success: boolean, dat
   if (!content) throw createError({ statusCode: 400, statusMessage: 'Comment content is required' })
   if (content.length > 500) throw createError({ statusCode: 400, statusMessage: 'Comment exceeds 500 character limit' })
 
-  const client = await serverSupabaseClient<Database>(event)
   const actor = await resolveActor(event)
+  const { data: target } = await getServiceClient().from('posts').select('user_id, page_id, comments_locked').eq('id', postId).maybeSingle()
+  const lockInfo = target as { user_id: string, page_id: string | null, comments_locked?: boolean } | null
+  if (lockInfo?.comments_locked) {
+    const isOwner = lockInfo.page_id ? actor.type === 'PAGE' && actor.id === lockInfo.page_id : actor.type === 'USER' && lockInfo.user_id === user.id
+    if (!isOwner) throw createError({ statusCode: 403, statusMessage: 'Comments are turned off for this post' })
+  }
+
+  const client = await serverSupabaseClient<Database>(event)
   const pageId = actor.type === 'PAGE' ? actor.id : null
 
   const clientId = body.clientId && UUID.test(body.clientId) ? body.clientId : undefined
