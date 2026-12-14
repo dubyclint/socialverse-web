@@ -6,9 +6,8 @@ export default defineNuxtPlugin({
   setup() {
     // Server renders English; the client switches after hydration so markup matches.
     if (import.meta.client) {
-      const lang = detectBrowserLanguage()
-      if (lang !== 'en') void setLanguage(lang)
-      else document.documentElement.dir = 'ltr'
+      // Always load, English included, so admin overrides apply on startup; only the picker saves a choice.
+      void setLanguage(detectBrowserLanguage(), false)
     }
     return {
       provide: {

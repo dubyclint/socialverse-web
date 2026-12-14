@@ -46,11 +46,14 @@ async function fetchOverrides(code: string): Promise<Record<string, string>> {
 }
 
 let loadSeq = 0
-export async function setLanguage(tag: string) {
+/** `remember` is false for the automatic startup language, so a later device-language change still applies. */
+export async function setLanguage(tag: string, remember = true) {
   const code = resolveLocale(tag)
   const seq = ++loadSeq
   applyDocument(code)
-  try { localStorage.setItem(STORAGE_KEY, code) } catch { /* private mode */ }
+  if (remember) {
+    try { localStorage.setItem(STORAGE_KEY, code) } catch { /* private mode */ }
+  }
   let strings: Record<string, string> = {}
   if (code !== 'en') {
     const loader = loaders[`../locales/${code}.json`]
