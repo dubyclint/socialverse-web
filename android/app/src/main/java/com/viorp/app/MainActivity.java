@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(MediaScanPlugin.class);
         registerPlugin(DevicePermissionsPlugin.class);
+        registerPlugin(CallSessionPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

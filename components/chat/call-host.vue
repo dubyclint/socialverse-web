@@ -18,6 +18,7 @@
       @toggle-video="toggleVideo"
       @toggle-speaker="toggleSpeaker"
       @switch-camera="switchCamera"
+      @upgrade-video="upgradeToVideo"
       @add-participants="addParticipants"
     />
     <div v-if="error" class="call-error" role="alert" @click="error = null">{{ error }}</div>
@@ -48,7 +49,8 @@ const {
   toggleMute,
   toggleVideo,
   toggleSpeaker,
-  switchCamera
+  switchCamera,
+  upgradeToVideo
 } = useWebrtcCall()
 
 const chatStore = useChatStore()

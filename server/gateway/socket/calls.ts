@@ -18,7 +18,8 @@ interface LiveCall {
   connected: boolean
   connectedAt?: number
   /** The call:incoming payload, replayed to an invitee whose app opens while it is still ringing. */
-  ringPayload?: Record<string, unknown>
+  /** What each pending invitee was rung with, so a replay never turns a voice invite into video. */
+  ringPayloads?: Map<string, Record<string, unknown>>
 }
 
 interface Person {
@@ -181,7 +182,7 @@ const ring = async (ctx: CallContext, call: LiveCall, targets: string[], inviter
     callerAvatar: inviter?.avatar,
     participants
   }
-  call.ringPayload = payload
+  call.ringPayloads ??= new Map()
   const kind = call.mode === 'VIDEO' ? 'video' : 'voice'
   const caller = inviter?.name ?? 'Someone'
   // Each callee's chosen ringtone, so a closed Android app rings with it too.
@@ -193,6 +194,7 @@ const ring = async (ctx: CallContext, call: LiveCall, targets: string[], inviter
       void removeParticipant(ctx, call, target, 'missed')
       void sendPushAlert(target, 'Missed call', `Missed ${kind} call from ${caller}`, { data: { type: 'missed_call', chatId: call.chatId }, channel: 'default' })
     }, RING_TIMEOUT_MS))
+    call.ringPayloads.set(target, payload)
     ctx.io.to(userRoom(target)).emit('call:incoming', payload)
     // Rings the phone even when Viorp is closed; opening the app replays call:incoming.
     void sendPushAlert(target, caller, `Incoming ${kind} call`, {
@@ -215,7 +217,8 @@ export const registerCallHandlers = (ctx: CallContext) => {
   const replayRinging = () => {
     if (!socket.userId) return
     for (const call of liveCalls.values()) {
-      if (call.invited.has(socket.userId) && call.ringPayload) socket.emit('call:incoming', call.ringPayload)
+      const payload = call.ringPayloads?.get(socket.userId)
+      if (call.invited.has(socket.userId) && payload) socket.emit('call:incoming', payload)
     }
   }
   replayRinging()
@@ -348,6 +351,8 @@ export const registerCallHandlers = (ctx: CallContext) => {
 
     const target = data.targetUserId ?? (call.joined.size === 2 ? [...call.joined].find(id => id !== userId) : undefined)
     if (!target || !call.joined.has(target)) return
+    // A voice call switched to video: people added later are invited (and offer) as video too.
+    if (data.payloadType === 'video-upgrade') call.mode = 'VIDEO'
 
     io.to(userRoom(target)).emit('call:signal', {
       callId: call.id,
