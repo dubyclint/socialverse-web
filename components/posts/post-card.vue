@@ -33,7 +33,7 @@
         <ul v-if="menuOpen" class="post-menu" @click="menuOpen = false">
           <li v-if="isMine"><button type="button" @click="editing = true"><Icon name="edit" size="14" /> Edit post</button></li>
           <li v-if="isMine"><button type="button" @click="togglePin"><Icon name="pin" size="14" /> {{ pinnedAt ? 'Unpin from profile' : 'Pin to profile' }}</button></li>
-          <li v-if="isMine"><button type="button" @click="toggleCommentsLock"><Icon :name="commentsLocked ? 'unlock' : 'lock'" size="14" /> {{ commentsLocked ? 'Turn on commenting' : 'Turn off commenting' }}</button></li>
+          <li v-if="canManageComments"><button type="button" @click="toggleCommentsLock"><Icon :name="commentsLocked ? 'unlock' : 'lock'" size="14" /> {{ commentsLocked ? 'Turn on commenting' : 'Turn off commenting' }}</button></li>
           <li v-if="isMine"><button type="button" @click="onDelete"><Icon name="trash" size="14" /> Delete post</button></li>
           <li><button type="button" @click="copyLink"><Icon name="copy" size="14" /> Copy link</button></li>
           <li v-if="!isMine"><button type="button" @click="report"><Icon name="flag" size="14" /> Report</button></li>
@@ -125,7 +125,7 @@
       v-if="commentsOpen"
       :post-id="post.id"
       :viewer-avatar="viewerAvatar"
-      :locked="commentsLocked && !isMine"
+      :locked="commentsLocked && !canManageComments"
       @delta="commentsCount = Math.max(0, commentsCount + $event)"
       @synced="onCommentsSynced"
     />
@@ -142,6 +142,7 @@
 <script setup lang="ts">
 import { QUOTE_BACKGROUNDS, SHORT_POST_CHARS, parsePostStyle } from '~/shared/post-style'
 import { useStatusRings } from '~/composables/useStatusRings'
+import { useContextStore } from '~/stores/context'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import PresenceDot from '~/components/presence-dot.vue'
 import VerifiedBadge from '~/components/VerifiedBadge.vue'
@@ -283,6 +284,9 @@ const reposting = ref(false)
 const notice = ref('')
 
 const isMine = computed(() => Boolean(currentUserId.value) && props.post.author?.id === currentUserId.value)
+const contextStore = useContextStore()
+// Page staff acting as the Page manage its posts' comment lock and may comment when locked.
+const canManageComments = computed(() => isMine.value || (props.post.author?.type === 'PAGE' && contextStore.activeActor?.type === 'PAGE' && contextStore.activeActor.id === props.post.author.id))
 const authorName = computed(() => props.post.author?.full_name || 'Unknown user')
 const authorLink = computed(() => props.post.author?.type === 'PAGE'
   ? `/pages/${props.post.author.username}`
