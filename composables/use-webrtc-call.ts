@@ -247,16 +247,22 @@ export const useWebrtcCall = () => {
     if (stream) {
       stream.getTracks().forEach(track => pc.addTrack(track, stream))
       capVideoSender(pc)
-      if (call.value?.callType === 'video' && !stream.getVideoTracks().length) pc.addTransceiver('video', { direction: 'recvonly' })
+      // Always room to receive video, even on a voice invite: others may already have their camera on.
+      if (!stream.getVideoTracks().length) pc.addTransceiver('video', { direction: 'recvonly' })
     } else {
       pc.addTransceiver('audio', { direction: 'recvonly' })
-      if (call.value?.callType === 'video') pc.addTransceiver('video', { direction: 'recvonly' })
+      pc.addTransceiver('video', { direction: 'recvonly' })
     }
 
     // A fresh MediaStream per track change makes every <video>/<audio> rebind
     // and call play() again; mobile browsers don't render tracks added later.
     const remoteTracks: MediaStreamTrack[] = []
     pc.ontrack = event => {
+      // Someone's camera is on (e.g. we joined a call that switched to video): show the video layout.
+      if (event.track.kind === 'video' && call.value && call.value.callType !== 'video') {
+        call.value = { ...call.value, callType: 'video' }
+        if (!localStream.value?.getVideoTracks().length) isVideoOff.value = true
+      }
       const incoming = event.streams[0]?.getTracks() ?? [event.track]
       for (const track of incoming) {
         if (!remoteTracks.includes(track)) remoteTracks.push(track)
