@@ -32,7 +32,10 @@ export default defineEventHandler(async (event) => {
   const actor = await resolveActor(event)
   if (actor.type === 'PAGE') {
     const desiredByBody = typeof body?.follow === 'boolean' ? body.follow : body?.action === 'follow' ? true : body?.action === 'unfollow' ? false : undefined
-    const following = await setPageFollow(actor.id, user.id, { userId: targetId }, desiredByBody)
+    // A block between the operator and the person also stops the operator's Pages from following them.
+    const blockedForPage = (await loadBlockedIds(service, user.id)).has(targetId)
+    if (blockedForPage && desiredByBody === true) throw createError({ statusCode: 403, statusMessage: 'You cannot follow this user' })
+    const following = await setPageFollow(actor.id, user.id, { userId: targetId }, blockedForPage ? false : desiredByBody)
     return { success: true, following, action: following ? 'followed' : 'unfollowed', followers_count: null }
   }
 
