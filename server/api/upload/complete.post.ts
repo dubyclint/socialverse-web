@@ -27,13 +27,17 @@ export default defineEventHandler(async (event) => {
   // The browser only declared a type; read the first bytes and drop anything that isn't what it claims.
   const storage = getServiceClient().storage.from(bucket)
   const { data: signed } = await storage.createSignedUrl(path, 60)
-  if (signed?.signedUrl) {
-    const head = await fetch(signed.signedUrl, { headers: { Range: 'bytes=0-63' } })
-      .then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)
-    if (head && !signatureMatches(new Uint8Array(head), type)) {
-      await storage.remove([path])
-      throw createError({ statusCode: 415, statusMessage: 'This file is not a valid ' + (type.split('/')[0] || 'file') })
-    }
+  const head = signed?.signedUrl
+    ? await fetch(signed.signedUrl, { headers: { Range: 'bytes=0-63' } }).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)
+    : null
+  // Fail closed: a file whose first bytes can't be read is never accepted unverified.
+  if (!head) {
+    await storage.remove([path])
+    throw createError({ statusCode: 503, statusMessage: 'Could not verify the upload. Please try again.' })
+  }
+  if (!signatureMatches(new Uint8Array(head), type)) {
+    await storage.remove([path])
+    throw createError({ statusCode: 415, statusMessage: 'This file is not a valid ' + (type.split('/')[0] || 'file') })
   }
   const tracked = await trackUpload(user.id, path, size, type, bucket, {
     originalFilename: body?.filename,
