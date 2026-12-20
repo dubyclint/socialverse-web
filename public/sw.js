@@ -162,8 +162,8 @@ function cacheFirstStrategy(request) {
 function networkFirstStrategy(request, fallbackUrl = null) {
   return fetch(request)
     .then((response) => {
-      // Don't cache non-successful responses
-      if (!response || response.status !== 200) {
+      // Don't cache non-successful responses, or responses the server marked as not storable
+      if (!response || response.status !== 200 || /no-store|private/i.test(response.headers.get('Cache-Control') || '')) {
         return response;
       }
 
