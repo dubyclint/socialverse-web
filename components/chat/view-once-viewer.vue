@@ -47,6 +47,7 @@ const obscured = ref(false)
 let opened = false
 let privacyOn = false
 let closed = false
+const opening = new AbortController()
 
 // Android: FLAG_SECURE (screenshots/recordings come out black). iOS: hidden in the app switcher.
 // Guarded so an older installed app without the native plugin still opens the media.
@@ -63,6 +64,7 @@ const close = async () => {
   if (closed) return
   closed = true
   url.value = null
+  if (!opened) opening.abort()
   if (privacyOn) await privacy(false)
   if (opened) void $fetch(`/api/chat/view-once/${props.messageId}/close`, { method: 'POST' }).catch(() => undefined)
   emit('close', opened)
@@ -84,12 +86,13 @@ onMounted(async () => {
   window.addEventListener('keydown', onKey)
   await privacy(true)
   try {
-    const res = await $fetch<{ url: string, kind: 'image' | 'video' }>(`/api/chat/view-once/${props.messageId}/open`, { method: 'POST' })
+    const res = await $fetch<{ url: string, kind: 'image' | 'video' }>(`/api/chat/view-once/${props.messageId}/open`, { method: 'POST', signal: opening.signal })
     opened = true
     if (closed) return
     kind.value = res.kind
     url.value = res.url
   } catch (e) {
+    if (closed) return
     const err = e as { data?: { statusMessage?: string }, statusMessage?: string }
     error.value = err?.data?.statusMessage || err?.statusMessage || 'Could not open this media'
     opened = /already/i.test(error.value)
