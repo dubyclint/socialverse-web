@@ -233,6 +233,7 @@ interface SendMessagePayload {
   replyTo?: QuotedMessage
   messageType?: ChatMessage['messageType']
   viewOnce?: { path: string, kind: 'image' | 'video' }
+  chatId?: string
 }
 
 interface DirectoryUser {
@@ -434,6 +435,8 @@ const sendMessage = async (payload: string | SendMessagePayload) => {
   const attachments = object?.attachments ?? []
   const viewOnce = object?.viewOnce
   if (!chatId || (!content && !attachments.length && !viewOnce)) return
+  // View Once media is uploaded into one chat's folder; never deliver it to a different chat.
+  if (viewOnce && object?.chatId && object.chatId !== chatId) return
 
   const messageType = viewOnce?.kind ?? object?.messageType ?? (attachments.length ? 'file' : 'text')
   const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
