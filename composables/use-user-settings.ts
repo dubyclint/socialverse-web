@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import type { SettingsSection, UserSettings } from '~/shared/user-settings'
-import { DEFAULT_USER_SETTINGS } from '~/shared/user-settings'
+import { DEFAULT_USER_SETTINGS, mergeSettings } from '~/shared/user-settings'
 
 export type { UserSettings, SettingsSection } from '~/shared/user-settings'
 
@@ -18,8 +18,9 @@ export const useUserSettings = () => {
   const load = async (force = false): Promise<void> => {
     if (loaded.value && !force) return
     try {
-      const response = await $fetch<{ settings: UserSettings }>('/api/settings/me')
-      settings.value = response.settings
+      const response = await $fetch<{ settings?: UserSettings }>('/api/settings/me')
+      // Never let a malformed reply leave settings undefined: every section reader assumes defaults.
+      settings.value = mergeSettings((response?.settings ?? {}) as Parameters<typeof mergeSettings>[0])
       loaded.value = true
     } catch {
       error.value = 'Could not load your settings'
@@ -30,7 +31,7 @@ export const useUserSettings = () => {
     section: S,
     patch: Partial<UserSettings[S]>
   ): Promise<void> => {
-    const previous = settings.value
+    const previous = settings.value ?? { ...DEFAULT_USER_SETTINGS }
     settings.value = {
       ...previous,
       [section]: { ...previous[section], ...patch }
@@ -38,11 +39,11 @@ export const useUserSettings = () => {
     saving.value = true
     error.value = ''
     try {
-      const response = await $fetch<{ settings: UserSettings }>('/api/settings/me', {
+      const response = await $fetch<{ settings?: UserSettings }>('/api/settings/me', {
         method: 'PATCH',
         body: { [section]: patch }
       })
-      settings.value = response.settings
+      settings.value = mergeSettings((response?.settings ?? settings.value) as Parameters<typeof mergeSettings>[0])
       loaded.value = true
     } catch {
       settings.value = previous

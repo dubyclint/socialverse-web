@@ -28,7 +28,7 @@ export default defineNuxtPlugin({
 
     // Wallet lock is mandatory: 8 hours at most, shorter if the user picked it.
     const timeoutMs = () => {
-      const minutes = Number(settings.value.general.idleLogoutMinutes) || DEFAULT_IDLE_MINUTES
+      const minutes = Number(settings.value?.general?.idleLogoutMinutes) || DEFAULT_IDLE_MINUTES
       return Math.min(minutes, MAX_IDLE_MINUTES) * 60 * 1000
     }
 

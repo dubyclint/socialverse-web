@@ -75,6 +75,8 @@ export default defineNuxtPlugin(() => {
       const relative = typeof request === 'string' && request.startsWith('/api/')
       if (apiBase && (relative || (typeof request === 'string' && request.startsWith(`${apiBase}/api/`)))) {
         if (relative) options.baseURL = apiBase
+        // Password sign-in needs no token; reading a stale stored session here must not block or break it.
+        if (/\/api\/auth\/login$/.test(String(request))) return
         const headers = new Headers(options.headers as HeadersInit | undefined)
         await withBearer(headers)
         options.headers = headers
