@@ -917,12 +917,28 @@ const uploadBlob = async (blob, filename) => {
   }
 }
 
+/** HEIC/HEIF won't decode in most recipients' browsers, and a failed load would burn their only view: convert to JPEG first. */
+const viewOnceCompatible = async (file) => {
+  if (!/^image\/hei[cf]$/i.test(file.type) && !/\.hei[cf]$/i.test(file.name || '')) return file
+  try {
+    const bitmap = await createImageBitmap(file)
+    const canvas = document.createElement('canvas')
+    canvas.width = bitmap.width
+    canvas.height = bitmap.height
+    canvas.getContext('2d').drawImage(bitmap, 0, 0)
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9))
+    if (blob) return new File([blob], 'photo.jpg', { type: 'image/jpeg' })
+  } catch { /* not decodable here */ }
+  throw new Error('This photo format (HEIC) is not supported for view once. Choose a JPEG or PNG.')
+}
+
 /** View Once goes to the private bucket via a one-time signed upload, then is sent straight away. */
-const sendViewOnce = async (file) => {
+const sendViewOnce = async (picked) => {
   showAttachmentMenu.value = false
   uploadError.value = ''
   isUploading.value = true
   try {
+    const file = await viewOnceCompatible(picked)
     const slot = await $fetch('/api/chat/view-once/upload', { method: 'POST', body: { chatId: props.chat.id, mime: file.type, size: file.size } })
     const { error } = await useSupabaseClient().storage.from(slot.bucket).uploadToSignedUrl(slot.path, slot.token, file, { contentType: file.type })
     if (error) throw error

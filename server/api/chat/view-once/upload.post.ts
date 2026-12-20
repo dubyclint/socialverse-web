@@ -6,7 +6,7 @@ import { enforceRateLimit } from '~/server/utils/rate-limit'
 import { VIEW_ONCE_BUCKET } from '~/server/utils/view-once'
 
 const TYPES: Record<string, string> = {
-  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/heic': 'heic', 'image/heif': 'heif',
+  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif',
   'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/3gpp': '3gp'
 }
 const MAX_BYTES = 50 * 1024 * 1024
