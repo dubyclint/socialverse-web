@@ -13,14 +13,7 @@ export const authService = {
     let reply: { access_token: string, refresh_token: string, profile?: Profile | null }
     try {
       // Mobile networks drop connections; a dropped or 5xx sign-in is safe to send again.
-      reply = await $fetch('/api/auth/login', {
-        method: 'POST',
-        body: { email, password },
-        timeout: 20_000,
-        retry: 2,
-        retryDelay: 800,
-        retryStatusCodes: [408, 425, 500, 502, 503, 504]
-      })
+      reply = await loginWithRetry({ email, password })
     } catch (err) {
       return failed(signInErrorMessage(err))
     }
@@ -50,6 +43,27 @@ export const authService = {
 }
 
 /** The server's own message when there is one; otherwise say what actually went wrong instead of a bare "failed". */
+const RETRYABLE = new Set([408, 425, 500, 502, 503, 504])
+
+/**
+ * ofetch reuses its timeout signal across built-in retries (an aborted signal or a cleared timer),
+ * so each attempt here is a fresh request with its own 20 s deadline.
+ */
+const loginWithRetry = async (body: { email: string, password: string }) => {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await $fetch<{ access_token: string, refresh_token: string, profile?: Profile | null }>('/api/auth/login', {
+        method: 'POST', body, timeout: 20_000, retry: 0
+      })
+    } catch (err) {
+      const status = (err as { response?: { status?: number } })?.response?.status
+      const transient = status ? RETRYABLE.has(status) : true
+      if (attempt >= 2 || !transient) throw err
+      await new Promise(resolve => setTimeout(resolve, 800 * (attempt + 1)))
+    }
+  }
+}
+
 const signInErrorMessage = (err: unknown): string => {
   const e = err as { data?: { statusMessage?: string } | string, statusMessage?: string, response?: { status?: number }, statusCode?: number, message?: string, name?: string }
   const fromServer = (typeof e?.data === 'object' && e.data?.statusMessage) || e?.statusMessage
