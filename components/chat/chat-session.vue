@@ -426,6 +426,7 @@ import Icon from '@/components/ui/icon.vue'
 import MessageBubble from './message-bubble.vue'
 import AttachmentMenu from './attachment-menu.vue'
 import ViewOnceViewer from './view-once-viewer.vue'
+import { normalizeMediaFile } from '~/utils/media-normalize'
 import EmojiPicker from './emoji-picker.vue'
 import { useUserSettings } from '@/composables/use-user-settings'
 import { Capacitor } from '@capacitor/core'
@@ -917,32 +918,28 @@ const uploadBlob = async (blob, filename) => {
   }
 }
 
-/** HEIC/HEIF won't decode in most recipients' browsers, and a failed load would burn their only view: convert to JPEG first. */
-const viewOnceCompatible = async (file) => {
-  if (!/^image\/hei[cf]$/i.test(file.type) && !/\.hei[cf]$/i.test(file.name || '')) return file
-  try {
-    const bitmap = await createImageBitmap(file)
-    const canvas = document.createElement('canvas')
-    canvas.width = bitmap.width
-    canvas.height = bitmap.height
-    canvas.getContext('2d').drawImage(bitmap, 0, 0)
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9))
-    if (blob) return new File([blob], 'photo.jpg', { type: 'image/jpeg' })
-  } catch { /* not decodable here */ }
-  throw new Error('This photo format (HEIC) is not supported for view once. Choose a JPEG or PNG.')
-}
-
 /** View Once goes to the private bucket via a one-time signed upload, then is sent straight away. */
 const sendViewOnce = async (picked) => {
   showAttachmentMenu.value = false
   uploadError.value = ''
   isUploading.value = true
+  // Pinned to the chat it was picked in: switching chats mid-upload must never send it elsewhere.
+  const chatId = props.chat.id
+  const stillHere = () => {
+    if (props.chat.id !== chatId) throw new Error('You switched chats, so the view once media was not sent')
+  }
   try {
-    const file = await viewOnceCompatible(picked)
-    const slot = await $fetch('/api/chat/view-once/upload', { method: 'POST', body: { chatId: props.chat.id, mime: file.type, size: file.size } })
+    // HEIC/HEIF won't decode in most recipients' browsers and a failed load would burn their only view.
+    const file = await normalizeMediaFile(picked).catch(() => {
+      throw new Error('This photo format is not supported for view once. Choose a JPEG or PNG.')
+    })
+    if (/^image\/hei[cf]$/i.test(file.type)) throw new Error('This photo format is not supported for view once. Choose a JPEG or PNG.')
+    stillHere()
+    const slot = await $fetch('/api/chat/view-once/upload', { method: 'POST', body: { chatId, mime: file.type, size: file.size } })
     const { error } = await useSupabaseClient().storage.from(slot.bucket).uploadToSignedUrl(slot.path, slot.token, file, { contentType: file.type })
     if (error) throw error
-    await emit('sendMessage', { chatId: props.chat.id, content: '', viewOnce: { path: slot.path, kind: slot.kind } })
+    stillHere()
+    await emit('sendMessage', { chatId, content: '', viewOnce: { path: slot.path, kind: slot.kind } })
     scrollToBottom()
   } catch (error) {
     uploadError.value = error?.data?.statusMessage || error?.statusMessage || error?.message || 'Could not send view once media'
