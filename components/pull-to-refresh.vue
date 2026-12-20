@@ -9,12 +9,11 @@
 </template>
 
 <script setup lang="ts">
-import { useAppRefresh } from '~/composables/use-app-refresh'
+import { canSoftRefresh, useAppRefresh } from '~/composables/use-app-refresh'
 
 const THRESHOLD = 70
 const MAX = 110
 /** Screens with their own vertical gestures (video swipe, chat history, live, calls) keep them. */
-const SKIP = /^\/(veep|chat|messages|live|stream|call|admin|control)(\/|$)/
 
 const route = useRoute()
 const { refreshing, refresh } = useAppRefresh()
@@ -35,7 +34,7 @@ const insideScrolled = (el: EventTarget | null) => {
 
 const onStart = (e: TouchEvent) => {
   tracking = false
-  if (refreshing.value || e.touches.length !== 1 || SKIP.test(route.path)) return
+  if (refreshing.value || e.touches.length !== 1 || !canSoftRefresh(route.path)) return
   if ((document.scrollingElement?.scrollTop ?? window.scrollY) > 0 || insideScrolled(e.target)) return
   startY = e.touches[0]!.clientY
   tracking = true

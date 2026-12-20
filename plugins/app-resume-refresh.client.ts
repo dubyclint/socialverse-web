@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core'
-import { useAppRefresh } from '~/composables/use-app-refresh'
+import { canSoftRefresh, useAppRefresh } from '~/composables/use-app-refresh'
 
 /** Coming back after a long time away refreshes the screen instead of showing stale data. */
 const STALE_AFTER_MS = 10 * 60_000
@@ -15,7 +15,7 @@ export default defineNuxtPlugin(() => {
     const supabase = useSupabaseClient()
     // Native WebViews pause timers in the background; restart Supabase's token auto-refresh on return.
     void supabase.auth.startAutoRefresh().catch(() => undefined)
-    if (away >= STALE_AFTER_MS) void refresh()
+    if (away >= STALE_AFTER_MS && canSoftRefresh(useRouter().currentRoute.value.path)) void refresh()
   }
 
   document.addEventListener('visibilitychange', () => (document.hidden ? onHide() : onShow()))
