@@ -1,24 +1,24 @@
 <template>
   <div class="p2p">
     <header class="p2p-head">
-      <NuxtLink to="/wallet" class="back" aria-label="Back to wallet">←</NuxtLink>
+      <NuxtLink to="/wallet" class="back" :aria-label="$t('ui.back_to_wallet_0358', 'Back to wallet')">←</NuxtLink>
       <div class="min-w-0">
         <h1>P2P {{ mode === 'withdraw' ? 'withdrawal' : 'deposit' }}</h1>
-        <p>1 PEW = 1 USD · PEW is held in escrow until payment is confirmed</p>
+        <p>{{ $t('ui.1_pew_1_usd_pew_is_held_in_escro_409d', '1 PEW = 1 USD · PEW is held in escrow until payment is confirmed') }}</p>
       </div>
-      <NuxtLink v-if="isSeller" to="/p2p/sell" class="seller-link">Seller desk</NuxtLink>
+      <NuxtLink v-if="isSeller" to="/p2p/sell" class="seller-link">{{ $t('ui.seller_desk_b634', 'Seller desk') }}</NuxtLink>
     </header>
 
     <nav class="tabs">
-      <button :class="{ on: mode === 'deposit' }" @click="setMode('deposit')">Deposit</button>
-      <button :class="{ on: mode === 'withdraw' }" @click="setMode('withdraw')">Withdraw</button>
-      <button :class="{ on: mode === 'trades' }" @click="setMode('trades')">My trades<span v-if="openCount"> · {{ openCount }}</span></button>
+      <button :class="{ on: mode === 'deposit' }" @click="setMode('deposit')">{{ $t('ui.deposit_e7b0', 'Deposit') }}</button>
+      <button :class="{ on: mode === 'withdraw' }" @click="setMode('withdraw')">{{ $t('ui.withdraw_47e5', 'Withdraw') }}</button>
+      <button :class="{ on: mode === 'trades' }" @click="setMode('trades')">{{ $t('ui.my_trades_162c', 'My trades') }}<span v-if="openCount"> · {{ openCount }}</span></button>
     </nav>
 
     <section v-if="mode !== 'trades' && !activeTrade" class="card">
       <div class="row2">
         <label class="field">
-          <span>Currency</span>
+          <span>{{ $t('ui.currency_e070', 'Currency') }}</span>
           <select v-model="asset">
             <option v-for="a in assets" :key="a.code" :value="a.code">{{ a.code }} · {{ a.display_name }}</option>
           </select>
@@ -29,15 +29,15 @@
         </label>
       </div>
       <p class="hint">
-        ≈ {{ fmtMoney(localValue) }} {{ asset }} at 1 USD = {{ unitsPerUsd }} {{ asset }}
-        <template v-if="mode === 'deposit'"> · minimum 5 PEW</template>
-        <template v-else> · minimum $10 · withdrawable ${{ fmt(withdrawable) }}, withdrawal fee already taken, no further fee</template>
+        ≈ {{ fmtMoney(localValue) }} {{ asset }} {{ $t('ui.at_1_usd_1cc9', 'at 1 USD =') }} {{ unitsPerUsd }} {{ asset }}
+        <template v-if="mode === 'deposit'"> {{ $t('ui.minimum_5_pew_8213', '· minimum 5 PEW') }}</template>
+        <template v-else> {{ $t('ui.minimum_10_withdrawable_958f', '· minimum $10 · withdrawable $') }}{{ fmt(withdrawable) }}{{ $t('ui.withdrawal_fee_already_taken_no__a252', ', withdrawal fee already taken, no further fee') }}</template>
       </p>
       <button class="btn primary w-full" :disabled="!canSearch || loading" @click="search">{{ loading ? 'Finding sellers…' : 'Find sellers' }}</button>
       <p v-if="error" class="err">{{ error }}</p>
 
       <ul v-if="searched" class="sellers">
-        <li v-if="!matches.length" class="empty">No seller covers {{ amount }} PEW in {{ asset }} right now. Try another amount or currency.</li>
+        <li v-if="!matches.length" class="empty">{{ $t('ui.no_seller_covers_7c7a', 'No seller covers') }} {{ amount }} {{ $t('ui.pew_in_4406', 'PEW in') }} {{ asset }} {{ $t('ui.right_now_try_another_amount_or__0e88', 'right now. Try another amount or currency.') }}</li>
         <li v-for="m in matches" :key="m.listing_id" :class="['seller', { picked: picked?.listing_id === m.listing_id }]">
           <button class="seller-top" @click="pick(m)">
             <img :src="m.avatar_url || '/default-avatar.svg'" alt="" />
@@ -51,40 +51,40 @@
             </span>
           </button>
           <div class="meta">
-            <span>{{ fmtMoney(1 / m.price_per_pew) }} PEW/{{ asset }}</span>
-            <span>Margin {{ m.margin_pct }}%</span>
+            <span>{{ fmtMoney(1 / m.price_per_pew) }} {{ $t('ui.pew_1e35', 'PEW/') }}{{ asset }}</span>
+            <span>{{ $t('ui.margin_792f', 'Margin') }} {{ m.margin_pct }}%</span>
             <span>{{ mode === 'withdraw' ? 'P2P fee' : 'Add-funds fee' }} {{ m.platform_fee_pct }}%</span>
-            <span v-if="mode !== 'withdraw' && m.pew_after_fee != null">You get {{ fmt(m.pew_after_fee) }} PEW</span>
-            <span v-if="m.tax_pct">Seller tax {{ m.tax_pct }}%</span>
-            <span>Limits {{ fmt(m.min_amount) }}–{{ fmt(m.max_amount) }} PEW</span>
+            <span v-if="mode !== 'withdraw' && m.pew_after_fee != null">{{ $t('ui.you_get_53eb', 'You get') }} {{ fmt(m.pew_after_fee) }} {{ $t('ui.pew_b56e', 'PEW') }}</span>
+            <span v-if="m.tax_pct">{{ $t('ui.seller_tax_fecd', 'Seller tax') }} {{ m.tax_pct }}%</span>
+            <span>{{ $t('ui.limits_61a0', 'Limits') }} {{ fmt(m.min_amount) }}–{{ fmt(m.max_amount) }} {{ $t('ui.pew_b56e', 'PEW') }}</span>
           </div>
           <p v-if="m.buyer_notes" class="notes">{{ m.buyer_notes }}</p>
-          <p v-if="m.terms" class="notes">Terms: {{ m.terms }}</p>
+          <p v-if="m.terms" class="notes">{{ $t('ui.terms_ffdc', 'Terms:') }} {{ m.terms }}</p>
 
           <div v-if="picked?.listing_id === m.listing_id" class="pickbox">
             <template v-if="mode === 'deposit'">
-              <p class="sub">After you tap “I'm paying”, {{ fmt(amount) }} PEW is locked for you and you have 45 minutes to pay:</p>
+              <p class="sub">{{ $t('ui.after_you_tap_i_m_paying_f69d', 'After you tap “I\'m paying”,') }} {{ fmt(amount) }} {{ $t('ui.pew_is_locked_for_you_and_you_ha_2f82', 'PEW is locked for you and you have 45 minutes to pay:') }}</p>
               <dl v-if="details?.method" class="pay">
-                <template v-if="details.method.bank_name"><dt>Bank</dt><dd>{{ details.method.bank_name }}</dd></template>
-                <template v-if="details.method.account_name"><dt>Name</dt><dd>{{ details.method.account_name }}</dd></template>
-                <template v-if="details.method.account_ref"><dt>Account</dt><dd class="mono">{{ details.method.account_ref }}</dd></template>
-                <template v-if="details.method.network"><dt>Network</dt><dd>{{ details.method.network }}</dd></template>
-                <template v-if="details.method.instructions"><dt>Note</dt><dd>{{ details.method.instructions }}</dd></template>
+                <template v-if="details.method.bank_name"><dt>{{ $t('ui.bank_9e89', 'Bank') }}</dt><dd>{{ details.method.bank_name }}</dd></template>
+                <template v-if="details.method.account_name"><dt>{{ $t('ui.name_709a', 'Name') }}</dt><dd>{{ details.method.account_name }}</dd></template>
+                <template v-if="details.method.account_ref"><dt>{{ $t('ui.account_85df', 'Account') }}</dt><dd class="mono">{{ details.method.account_ref }}</dd></template>
+                <template v-if="details.method.network"><dt>{{ $t('ui.network_53eb', 'Network') }}</dt><dd>{{ details.method.network }}</dd></template>
+                <template v-if="details.method.instructions"><dt>{{ $t('ui.note_2c92', 'Note') }}</dt><dd>{{ details.method.instructions }}</dd></template>
               </dl>
             </template>
             <template v-else>
-              <p class="sub">Where should {{ m.seller_name }} pay you {{ fmtMoney(m.quote_amount) }} {{ asset }}?</p>
+              <p class="sub">{{ $t('ui.where_should_217e', 'Where should') }} {{ m.seller_name }} {{ $t('ui.pay_you_8309', 'pay you') }} {{ fmtMoney(m.quote_amount) }} {{ asset }}?</p>
               <div class="row2">
                 <label class="field">
-                  <span>Account name <NuxtLink v-if="kycNeeded" :to="kycLink" class="kyc-tick">KYC verify</NuxtLink></span>
+                  <span>{{ $t('ui.account_name_abe4', 'Account name') }} <NuxtLink v-if="kycNeeded" :to="kycLink" class="kyc-tick">{{ $t('ui.kyc_verify_a2b8', 'KYC verify') }}</NuxtLink></span>
                   <input v-model="payout.name" :readonly="kycLocked" :class="{ 'opacity-70': kycLocked }" :placeholder="kycNeeded ? 'Verify KYC to fill your legal name' : ''" />
                 </label>
-                <label class="field"><span>Account number / wallet</span><input v-model="payout.account" /></label>
+                <label class="field"><span>{{ $t('ui.account_number_wallet_c607', 'Account number / wallet') }}</span><input v-model="payout.account" /></label>
               </div>
-              <label class="field"><span>Bank or provider</span><input v-model="payout.bank" /></label>
+              <label class="field"><span>{{ $t('ui.bank_or_provider_316d', 'Bank or provider') }}</span><input v-model="payout.bank" /></label>
             </template>
-            <label class="field"><span>Reason for payment</span><input v-model.trim="reason" maxlength="140" :placeholder="reasonDefault" /></label>
-            <label class="check"><input v-model="accepted" type="checkbox" class="pick" /> I accept the seller's terms and the escrow rules</label>
+            <label class="field"><span>{{ $t('ui.reason_for_payment_2c3a', 'Reason for payment') }}</span><input v-model.trim="reason" maxlength="140" :placeholder="reasonDefault" /></label>
+            <label class="check"><input v-model="accepted" type="checkbox" class="pick" /> {{ $t('ui.i_accept_the_seller_s_terms_and__81b0', 'I accept the seller\'s terms and the escrow rules') }}</label>
             <button class="btn primary w-full" :disabled="!accepted || busy" @click="start(m)">
               {{ busy ? 'Locking escrow…' : mode === 'deposit' ? "I'm paying" : `Lock ${fmt(amount)} PEW and withdraw` }}
             </button>
@@ -97,17 +97,17 @@
       <div class="trade-head">
         <button class="back" @click="closeTrade">←</button>
         <div class="min-w-0">
-          <h2>{{ activeTrade.kind === 'withdraw' ? 'Withdrawal' : 'Deposit' }} · {{ fmt(activeTrade.amount) }} PEW</h2>
+          <h2>{{ activeTrade.kind === 'withdraw' ? 'Withdrawal' : 'Deposit' }} · {{ fmt(activeTrade.amount) }} {{ $t('ui.pew_b56e', 'PEW') }}</h2>
           <p>{{ fmtMoney(activeTrade.source_amount) }} {{ activeTrade.asset_code }} · {{ roleLabel }}</p>
         </div>
         <span :class="['pill', activeTrade.status]">{{ statusLabel }}</span>
       </div>
 
       <ol class="steps">
-        <li :class="{ done: true }">PEW locked in escrow</li>
-        <li :class="{ done: !!activeTrade.paid_declared_at }">{{ payerName }} marked the payment as sent</li>
-        <li :class="{ done: !!activeTrade.seller_confirmed_at }">{{ holderName }} confirmed the money arrived</li>
-        <li :class="{ done: activeTrade.status === 'released' }">PEW released</li>
+        <li :class="{ done: true }">{{ $t('ui.pew_locked_in_escrow_548d', 'PEW locked in escrow') }}</li>
+        <li :class="{ done: !!activeTrade.paid_declared_at }">{{ payerName }} {{ $t('ui.marked_the_payment_as_sent_93c8', 'marked the payment as sent') }}</li>
+        <li :class="{ done: !!activeTrade.seller_confirmed_at }">{{ holderName }} {{ $t('ui.confirmed_the_money_arrived_6e3e', 'confirmed the money arrived') }}</li>
+        <li :class="{ done: activeTrade.status === 'released' }">{{ $t('ui.pew_released_5249', 'PEW released') }}</li>
       </ol>
 
       <p v-if="activeTrade.status === 'funded'" class="timer" :class="{ late: remaining <= 0 }">
@@ -115,29 +115,29 @@
       </p>
 
       <dl v-if="iAmPayer && activeTrade.kind === 'deposit' && tradeMethod" class="pay">
-        <template v-if="tradeMethod.bank_name"><dt>Bank</dt><dd>{{ tradeMethod.bank_name }}</dd></template>
-        <template v-if="tradeMethod.account_name"><dt>Name</dt><dd>{{ tradeMethod.account_name }}</dd></template>
-        <template v-if="activeTrade.payment_reason || activeTrade.payout_details?.note"><dt>Reason</dt><dd>{{ activeTrade.payment_reason || activeTrade.payout_details?.note }}</dd></template>
-        <template v-if="tradeMethod.account_ref"><dt>Account</dt><dd class="mono">{{ tradeMethod.account_ref }}</dd></template>
-        <template v-if="tradeMethod.network"><dt>Network</dt><dd>{{ tradeMethod.network }}</dd></template>
-        <template v-if="tradeMethod.instructions"><dt>Note</dt><dd>{{ tradeMethod.instructions }}</dd></template>
+        <template v-if="tradeMethod.bank_name"><dt>{{ $t('ui.bank_9e89', 'Bank') }}</dt><dd>{{ tradeMethod.bank_name }}</dd></template>
+        <template v-if="tradeMethod.account_name"><dt>{{ $t('ui.name_709a', 'Name') }}</dt><dd>{{ tradeMethod.account_name }}</dd></template>
+        <template v-if="activeTrade.payment_reason || activeTrade.payout_details?.note"><dt>{{ $t('ui.reason_f219', 'Reason') }}</dt><dd>{{ activeTrade.payment_reason || activeTrade.payout_details?.note }}</dd></template>
+        <template v-if="tradeMethod.account_ref"><dt>{{ $t('ui.account_85df', 'Account') }}</dt><dd class="mono">{{ tradeMethod.account_ref }}</dd></template>
+        <template v-if="tradeMethod.network"><dt>{{ $t('ui.network_53eb', 'Network') }}</dt><dd>{{ tradeMethod.network }}</dd></template>
+        <template v-if="tradeMethod.instructions"><dt>{{ $t('ui.note_2c92', 'Note') }}</dt><dd>{{ tradeMethod.instructions }}</dd></template>
       </dl>
       <dl v-if="iAmPayer && activeTrade.kind === 'withdraw' && activeTrade.payout_details" class="pay">
-        <dt>Pay to</dt><dd>{{ activeTrade.payout_details.name }}</dd>
-        <dt>Account</dt><dd class="mono">{{ activeTrade.payout_details.account }}</dd>
-        <template v-if="activeTrade.payout_details.bank"><dt>Bank</dt><dd>{{ activeTrade.payout_details.bank }}</dd></template>
+        <dt>{{ $t('ui.pay_to_b6e3', 'Pay to') }}</dt><dd>{{ activeTrade.payout_details.name }}</dd>
+        <dt>{{ $t('ui.account_85df', 'Account') }}</dt><dd class="mono">{{ activeTrade.payout_details.account }}</dd>
+        <template v-if="activeTrade.payout_details.bank"><dt>{{ $t('ui.bank_9e89', 'Bank') }}</dt><dd>{{ activeTrade.payout_details.bank }}</dd></template>
       </dl>
 
       <div v-if="['funded', 'disputed'].includes(activeTrade.status)" class="actions">
-        <button v-if="iAmPayer && !activeTrade.paid_declared_at" class="btn primary" :disabled="busy" @click="act('paid')">I've paid</button>
-        <button v-if="iAmHolder && activeTrade.paid_declared_at && !activeTrade.seller_confirmed_at" class="btn primary" :disabled="busy" @click="act('confirm')">I received the money</button>
-        <button v-if="iAmHolder && activeTrade.seller_confirmed_at" class="btn primary" :disabled="busy" @click="releaseTwice">Release {{ fmt(activeTrade.amount) }} PEW</button>
-        <button v-if="canCancel" class="btn ghost" :disabled="busy" @click="cancelTrade">Cancel trade</button>
-        <button v-if="activeTrade.status === 'funded' && remaining <= 0" class="btn danger" :disabled="busy" @click="openDispute">Open dispute</button>
-        <NuxtLink v-if="activeTrade.support_ticket_id" :to="`/support/${activeTrade.support_ticket_id}`" class="btn ghost">Dispute ticket</NuxtLink>
+        <button v-if="iAmPayer && !activeTrade.paid_declared_at" class="btn primary" :disabled="busy" @click="act('paid')">{{ $t('ui.i_ve_paid_f22f', 'I\'ve paid') }}</button>
+        <button v-if="iAmHolder && activeTrade.paid_declared_at && !activeTrade.seller_confirmed_at" class="btn primary" :disabled="busy" @click="act('confirm')">{{ $t('ui.i_received_the_money_8fac', 'I received the money') }}</button>
+        <button v-if="iAmHolder && activeTrade.seller_confirmed_at" class="btn primary" :disabled="busy" @click="releaseTwice">{{ $t('ui.release_d41f', 'Release') }} {{ fmt(activeTrade.amount) }} {{ $t('ui.pew_b56e', 'PEW') }}</button>
+        <button v-if="canCancel" class="btn ghost" :disabled="busy" @click="cancelTrade">{{ $t('ui.cancel_trade_aeab', 'Cancel trade') }}</button>
+        <button v-if="activeTrade.status === 'funded' && remaining <= 0" class="btn danger" :disabled="busy" @click="openDispute">{{ $t('ui.open_dispute_6a39', 'Open dispute') }}</button>
+        <NuxtLink v-if="activeTrade.support_ticket_id" :to="`/support/${activeTrade.support_ticket_id}`" class="btn ghost">{{ $t('ui.dispute_ticket_608b', 'Dispute ticket') }}</NuxtLink>
       </div>
-      <p v-if="activeTrade.status === 'disputed'" class="hint">Escrow is frozen. Support reviews the evidence and an admin makes the final decision.</p>
-      <p v-if="activeTrade.decision_note" class="hint">Decision: {{ activeTrade.decision_note }}</p>
+      <p v-if="activeTrade.status === 'disputed'" class="hint">{{ $t('ui.escrow_is_frozen_support_reviews_8eb6', 'Escrow is frozen. Support reviews the evidence and an admin makes the final decision.') }}</p>
+      <p v-if="activeTrade.decision_note" class="hint">{{ $t('ui.decision_fca2', 'Decision:') }} {{ activeTrade.decision_note }}</p>
       <p v-if="error" class="err">{{ error }}</p>
 
       <TradeChat :trade-id="activeTrade.id" :closed="['released', 'cancelled', 'refunded', 'expired'].includes(activeTrade.status)" />
@@ -145,11 +145,11 @@
 
     <section v-if="mode === 'trades' && !activeTrade" class="card">
       <ul class="trades">
-        <li v-if="!trades.length" class="empty">No P2P trades yet.</li>
+        <li v-if="!trades.length" class="empty">{{ $t('ui.no_p2p_trades_yet_866a', 'No P2P trades yet.') }}</li>
         <li v-for="t in trades" :key="t.id">
           <button class="trade-row" @click="openTrade(t.id)">
             <span class="names">
-              <strong>{{ t.kind === 'withdraw' ? 'Withdrawal' : 'Deposit' }} · {{ fmt(t.amount) }} PEW</strong>
+              <strong>{{ t.kind === 'withdraw' ? 'Withdrawal' : 'Deposit' }} · {{ fmt(t.amount) }} {{ $t('ui.pew_b56e', 'PEW') }}</strong>
               <small>{{ fmtMoney(t.source_amount) }} {{ t.asset_code }} · {{ new Date(t.created_at).toLocaleString() }}</small>
             </span>
             <span :class="['pill', t.status]">{{ t.status }}</span>

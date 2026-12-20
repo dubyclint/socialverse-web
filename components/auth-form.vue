@@ -7,7 +7,7 @@
       <input 
         v-model="email" 
         type="email" 
-        placeholder="Email" 
+        :placeholder="$t('ui.email_84ad', 'Email')" 
         required 
         class="form-input"
         :disabled="loading"
@@ -17,7 +17,7 @@
         v-if="needsPassword" 
         v-model="password" 
         type="password" 
-        placeholder="Password" 
+        :placeholder="$t('ui.password_8be3', 'Password')" 
         required 
         class="form-input"
         :disabled="loading"
@@ -28,7 +28,7 @@
       </button>
       
       <p v-if="mode === 'signin'" class="forgot-password">
-        <NuxtLink to="/recover" class="forgot-link">Forgot Password?</NuxtLink>
+        <NuxtLink to="/recover" class="forgot-link">{{ $t('ui.forgot_password_1cc8', 'Forgot Password?') }}</NuxtLink>
       </p>
     </form>
   </div>

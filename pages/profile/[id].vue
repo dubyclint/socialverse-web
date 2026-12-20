@@ -1,21 +1,21 @@
 <template>
   <div class="profile-page">
     <div class="profile-container">
-      <button type="button" class="back" @click="goBack"><Icon name="arrow-left" size="18" /> Back</button>
+      <button type="button" class="back" @click="goBack"><Icon name="arrow-left" size="18" /> {{ $t('ui.back_b52b', 'Back') }}</button>
 
       <div v-if="loading" class="state-card">
         <div class="spinner" />
-        <p>Loading profile...</p>
+        <p>{{ $t('ui.loading_profile_a9e1', 'Loading profile...') }}</p>
       </div>
 
       <div v-else-if="error || !profile" class="state-card error">
-        <h2>Profile unavailable</h2>
+        <h2>{{ $t('ui.profile_unavailable_a71e', 'Profile unavailable') }}</h2>
         <p>{{ error || 'Profile not found.' }}</p>
-        <NuxtLink to="/profile" class="btn">Go to My Profile</NuxtLink>
+        <NuxtLink to="/profile" class="btn">{{ $t('ui.go_to_my_profile_03d6', 'Go to My Profile') }}</NuxtLink>
       </div>
 
       <template v-else>
-        <div class="cover" :class="{ empty: !profile.cover_url }" :style="profile.cover_url ? { backgroundImage: `url(${profile.cover_url})` } : {}" role="img" aria-label="Cover photo" @click="profile.cover_url && (photoSrc = profile.cover_url)">
+        <div class="cover" :class="{ empty: !profile.cover_url }" :style="profile.cover_url ? { backgroundImage: `url(${profile.cover_url})` } : {}" role="img" :aria-label="$t('ui.cover_photo_1d23', 'Cover photo')" @click="profile.cover_url && (photoSrc = profile.cover_url)">
           <label v-if="isSelf" class="cover-edit" @click.stop>
             <Icon name="camera" size="14" /> {{ coverBusy ? 'Uploading…' : profile.cover_url ? 'Change cover' : 'Add cover photo' }}
             <input type="file" accept="image/*" hidden :disabled="coverBusy" @change="onCover">
@@ -27,11 +27,11 @@
               :src="profile.avatar_url || '/default-avatar.svg'"
               :alt="displayName"
               class="avatar"
-              title="View photo"
+              :title="$t('ui.view_photo_7e12', 'View photo')"
               @click="photoSrc = profile.avatar_url || null"
               @error="onAvatarError"
             />
-            <span v-if="profile.is_online" class="online-dot" title="Online" />
+            <span v-if="profile.is_online" class="online-dot" :title="$t('ui.online_c3e8', 'Online')" />
           </div>
           <div class="identity">
             <div class="name-row">
@@ -49,15 +49,15 @@
             </div>
             <p class="username">
               @{{ profile.username || 'unknown' }}
-              <span v-if="profile.relationship.follows_you && !isSelf" class="follows-you">Follows you</span>
+              <span v-if="profile.relationship.follows_you && !isSelf" class="follows-you">{{ $t('ui.follows_you_d7e2', 'Follows you') }}</span>
             </p>
             <p v-if="presenceText" class="presence" :class="{ online: profile.is_online }">{{ presenceText }}</p>
             <p v-if="profile.bio" class="bio">{{ profile.bio }}</p>
 
             <div class="stats">
-              <span class="stat static"><strong>{{ profile.posts_count ?? 0 }}</strong> Posts</span>
+              <span class="stat static"><strong>{{ profile.posts_count ?? 0 }}</strong> {{ $t('ui.posts_a0ca', 'Posts') }}</span>
               <button type="button" class="stat" @click="openList('followers')">
-                <strong>{{ profile.followers_count }}</strong> Followers
+                <strong>{{ profile.followers_count }}</strong> {{ $t('ui.followers_78ea', 'Followers') }}
               </button>
               <button
                 type="button"
@@ -66,26 +66,26 @@
                 :title="profile.following_hidden ? 'This user keeps the accounts they follow private' : undefined"
                 @click="openList('following')"
               >
-                <strong>{{ profile.following_count }}</strong> Following
+                <strong>{{ profile.following_count }}</strong> {{ $t('ui.following_90ee', 'Following') }}
                 <Icon v-if="profile.following_hidden" name="lock" size="12" />
               </button>
               <button type="button" class="stat" @click="openList('pals')">
-                <strong>{{ profile.pals_count }}</strong> PALs
+                <strong>{{ profile.pals_count }}</strong> {{ $t('ui.pals_0fc7', 'PALs') }}
               </button>
             </div>
 
             <div class="actions">
               <template v-if="isSelf">
-                <NuxtLink to="/profile/edit" class="btn secondary">Edit profile</NuxtLink>
-                <NuxtLink to="/pages" class="btn secondary"><Icon name="flag" size="16" /> My Pages</NuxtLink>
-                <NuxtLink to="/settings" class="btn secondary"><Icon name="settings" size="16" /> Settings</NuxtLink>
+                <NuxtLink to="/profile/edit" class="btn secondary">{{ $t('ui.edit_profile_1514', 'Edit profile') }}</NuxtLink>
+                <NuxtLink to="/pages" class="btn secondary"><Icon name="flag" size="16" /> {{ $t('ui.my_pages_df83', 'My Pages') }}</NuxtLink>
+                <NuxtLink to="/settings" class="btn secondary"><Icon name="settings" size="16" /> {{ $t('ui.settings_c7f7', 'Settings') }}</NuxtLink>
                 <NuxtLink v-if="isStaff" to="/admin" class="btn secondary staff-btn">
-                  <Icon name="shield" size="16" /> Control dashboard
+                  <Icon name="shield" size="16" /> {{ $t('ui.control_dashboard_498b', 'Control dashboard') }}
                 </NuxtLink>
               </template>
               <template v-else>
                 <button v-if="profile.can_message !== false" type="button" class="btn" @click="openChat">
-                  <Icon name="message-circle" size="16" /> Message
+                  <Icon name="message-circle" size="16" /> {{ $t('ui.message_68f4', 'Message') }}
                 </button>
                 <SocialPalButton
                   :user-id="profile.user_id"
@@ -101,11 +101,11 @@
 
         <section v-if="profile.locked" class="locked-card">
           <Icon name="lock" size="18" />
-          <span>This profile is locked. Only PALs can see {{ displayName }}'s details and posts.</span>
+          <span>{{ $t('ui.this_profile_is_locked_only_pals_e4dc', 'This profile is locked. Only PALs can see') }} {{ displayName }}{{ $t('ui.s_details_and_posts_391c', '\'s details and posts.') }}</span>
         </section>
 
         <section v-else-if="detailRows.length || interests.length" class="details-card">
-          <h2>About</h2>
+          <h2>{{ $t('ui.about_6b21', 'About') }}</h2>
           <ul class="details">
             <li v-for="row in detailRows" :key="row.key">
               <Icon :name="row.icon" size="15" />
@@ -128,27 +128,27 @@
         <section v-if="!profile.locked" class="posts-section">
           <div class="ptabs">
             <button v-for="t in (['all', 'photos', 'veep'] as const)" :key="t" :class="{ on: postTab === t }" @click="postTab = t">{{ t === 'all' ? 'All' : t === 'photos' ? 'Photos' : 'Veep' }}</button>
-            <button v-if="canStudio" :class="{ on: postTab === 'studio' }" @click="postTab = 'studio'">Studio</button>
+            <button v-if="canStudio" :class="{ on: postTab === 'studio' }" @click="postTab = 'studio'">{{ $t('ui.studio_5b23', 'Studio') }}</button>
           </div>
           <div v-if="postTab === 'photos'" class="pgrid">
             <button v-for="u in photoUrls" :key="u" class="pcell" @click="photoSrc = u"><img :src="u" alt="" loading="lazy"></button>
-            <p v-if="!photoUrls.length" class="state-card">No photos yet.</p>
+            <p v-if="!photoUrls.length" class="state-card">{{ $t('ui.no_photos_yet_e694', 'No photos yet.') }}</p>
           </div>
           <div v-else-if="postTab === 'veep'" class="pgrid">
             <NuxtLink v-for="v in veepPosts" :key="v.id" :to="`/veep?start=${v.id}`" class="pcell">
               <video :src="v.url" preload="metadata" muted playsinline />
               <span class="pviews">▶ {{ viewCounts[v.id]?.views ?? 0 }}</span>
             </NuxtLink>
-            <p v-if="!veepPosts.length" class="state-card">No veeps yet.</p>
+            <p v-if="!veepPosts.length" class="state-card">{{ $t('ui.no_veeps_yet_6546', 'No veeps yet.') }}</p>
           </div>
           <CreatorStudio v-if="postTab === 'studio' && canStudio" :user-id="profile.id" />
-          <div v-if="postsLoading && !posts.length" class="state-card">Loading posts…</div>
-          <div v-else-if="postTab === 'all' && !posts.length" class="state-card">No posts yet.</div>
+          <div v-if="postsLoading && !posts.length" class="state-card">{{ $t('ui.loading_posts_25b8', 'Loading posts…') }}</div>
+          <div v-else-if="postTab === 'all' && !posts.length" class="state-card">{{ $t('ui.no_posts_yet_8c82', 'No posts yet.') }}</div>
           <div v-else-if="postTab === 'all'" class="posts-list">
             <PostCard v-for="post in posts" :key="post.id" :post="post" />
           </div>
           <div ref="sentinel" class="sentinel">
-            <span v-if="postsLoading && posts.length">Loading more…</span>
+            <span v-if="postsLoading && posts.length">{{ $t('ui.loading_more_713b', 'Loading more…') }}</span>
           </div>
         </section>
       </template>

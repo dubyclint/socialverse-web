@@ -1,6 +1,6 @@
 <template>
   <section class="comments">
-    <p v-if="locked" class="comments-locked"><Icon name="lock" size="14" /> Comments are turned off for this post.</p>
+    <p v-if="locked" class="comments-locked"><Icon name="lock" size="14" /> {{ $t('ui.comments_are_turned_off_for_this_e225', 'Comments are turned off for this post.') }}</p>
     <form v-else class="comment-composer" @submit.prevent="submit()">
       <img :src="viewerAvatar" alt="" class="composer-avatar" />
       <input
@@ -8,7 +8,7 @@
         class="composer-input"
         type="text"
         maxlength="500"
-        placeholder="Write a comment..."
+        :placeholder="$t('ui.write_a_comment_7b01', 'Write a comment...')"
       />
       <button class="composer-send" type="submit" :disabled="!draft.trim()">
         <Icon name="send" size="16" />
@@ -16,8 +16,8 @@
     </form>
 
     <p v-if="error" class="comments-error">{{ error }}</p>
-    <p v-if="loading && !comments.length" class="comments-state">Loading comments...</p>
-    <p v-else-if="!threads.length" class="comments-state">No comments yet.</p>
+    <p v-if="loading && !comments.length" class="comments-state">{{ $t('ui.loading_comments_4b98', 'Loading comments...') }}</p>
+    <p v-else-if="!threads.length" class="comments-state">{{ $t('ui.no_comments_yet_207b', 'No comments yet.') }}</p>
 
     <ul v-else class="comment-list">
       <li v-for="thread in threads" :key="thread.comment.id" class="comment-thread">
@@ -31,21 +31,21 @@
               <VerifiedBadge v-if="thread.comment.author.verified" :type="thread.comment.author.verifiedType" :size="13" />
             </NuxtLink>
             <form v-if="editingId === thread.comment.id" class="edit-form" @submit.prevent="saveEdit(thread.comment)">
-              <input v-model="editDraft" class="composer-input" type="text" maxlength="500" aria-label="Edit comment" />
-              <button type="submit" class="meta-btn" :disabled="!editDraft.trim() || busyId === thread.comment.id">Save</button>
-              <button type="button" class="meta-btn" @click="editingId = null">Cancel</button>
+              <input v-model="editDraft" class="composer-input" type="text" maxlength="500" :aria-label="$t('ui.edit_comment_3b16', 'Edit comment')" />
+              <button type="submit" class="meta-btn" :disabled="!editDraft.trim() || busyId === thread.comment.id">{{ $t('ui.save_efc0', 'Save') }}</button>
+              <button type="button" class="meta-btn" @click="editingId = null">{{ $t('ui.cancel_77df', 'Cancel') }}</button>
             </form>
             <p v-else class="comment-text">{{ thread.comment.content }}</p>
             <div class="comment-meta">
-              <span v-if="thread.comment.pending">Waiting for connection...</span>
+              <span v-if="thread.comment.pending">{{ $t('ui.waiting_for_connection_f195', 'Waiting for connection...') }}</span>
               <span v-else>{{ formatTimeAgo(thread.comment.createdAt) }}</span>
-              <span v-if="thread.comment.editedAt">Edited</span>
+              <span v-if="thread.comment.editedAt">{{ $t('ui.edited_978e', 'Edited') }}</span>
               <button v-if="!thread.comment.pending" type="button" class="meta-btn" @click="replyingTo = replyingTo === thread.comment.id ? null : thread.comment.id">
-                Reply
+                {{ $t('ui.reply_6c2b', 'Reply') }}
               </button>
               <template v-if="isOwn(thread.comment)">
-                <button type="button" class="meta-btn" @click="startEdit(thread.comment)">Edit</button>
-                <button type="button" class="meta-btn danger" :disabled="busyId === thread.comment.id" @click="remove(thread.comment)">Delete</button>
+                <button type="button" class="meta-btn" @click="startEdit(thread.comment)">{{ $t('ui.edit_5301', 'Edit') }}</button>
+                <button type="button" class="meta-btn danger" :disabled="busyId === thread.comment.id" @click="remove(thread.comment)">{{ $t('ui.delete_f6fd', 'Delete') }}</button>
               </template>
             </div>
 
@@ -77,18 +77,18 @@
                     <VerifiedBadge v-if="reply.author.verified" :type="reply.author.verifiedType" :size="12" />
                   </NuxtLink>
                   <form v-if="editingId === reply.id" class="edit-form" @submit.prevent="saveEdit(reply)">
-                    <input v-model="editDraft" class="composer-input" type="text" maxlength="500" aria-label="Edit reply" />
-                    <button type="submit" class="meta-btn" :disabled="!editDraft.trim() || busyId === reply.id">Save</button>
-                    <button type="button" class="meta-btn" @click="editingId = null">Cancel</button>
+                    <input v-model="editDraft" class="composer-input" type="text" maxlength="500" :aria-label="$t('ui.edit_reply_a4bf', 'Edit reply')" />
+                    <button type="submit" class="meta-btn" :disabled="!editDraft.trim() || busyId === reply.id">{{ $t('ui.save_efc0', 'Save') }}</button>
+                    <button type="button" class="meta-btn" @click="editingId = null">{{ $t('ui.cancel_77df', 'Cancel') }}</button>
                   </form>
                   <p v-else class="comment-text">{{ reply.content }}</p>
                   <div class="comment-meta">
-                    <span v-if="reply.pending">Waiting for connection...</span>
+                    <span v-if="reply.pending">{{ $t('ui.waiting_for_connection_f195', 'Waiting for connection...') }}</span>
                     <span v-else>{{ formatTimeAgo(reply.createdAt) }}</span>
-                    <span v-if="reply.editedAt">Edited</span>
+                    <span v-if="reply.editedAt">{{ $t('ui.edited_978e', 'Edited') }}</span>
                     <template v-if="isOwn(reply)">
-                      <button type="button" class="meta-btn" @click="startEdit(reply)">Edit</button>
-                      <button type="button" class="meta-btn danger" :disabled="busyId === reply.id" @click="remove(reply)">Delete</button>
+                      <button type="button" class="meta-btn" @click="startEdit(reply)">{{ $t('ui.edit_5301', 'Edit') }}</button>
+                      <button type="button" class="meta-btn danger" :disabled="busyId === reply.id" @click="remove(reply)">{{ $t('ui.delete_f6fd', 'Delete') }}</button>
                     </template>
                   </div>
                 </div>

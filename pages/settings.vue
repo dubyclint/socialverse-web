@@ -2,10 +2,10 @@
   <div class="min-h-screen bg-slate-950 text-slate-100 font-sans p-2 sm:p-4 md:p-8">
     <main class="max-w-3xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-5 md:p-8 shadow-2xl">
       <div class="mb-3 sm:mb-6 border-b border-slate-800 pb-3 sm:pb-5 flex items-center gap-3">
-        <button class="text-slate-400 hover:text-white" aria-label="Back" @click="goBack"><Icon name="arrow-left" size="20" /></button>
+        <button class="text-slate-400 hover:text-white" :aria-label="$t('ui.back_b52b', 'Back')" @click="goBack"><Icon name="arrow-left" size="20" /></button>
         <div>
           <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">{{ $t('settings.title') }}</h1>
-          <p class="text-xs text-slate-400 mt-1">Everything here saves to your account right away.</p>
+          <p class="text-xs text-slate-400 mt-1">{{ $t('ui.everything_here_saves_to_your_ac_828a', 'Everything here saves to your account right away.') }}</p>
         </div>
       </div>
 
@@ -22,7 +22,7 @@
             <Icon name="chevron-right" size="16" class="text-slate-500 flex-shrink-0" />
           </NuxtLink>
           <div class="row">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Wallet lock</span><span class="block text-[11px] text-slate-400">Ask for your password to open the wallet, withdraw or use P2P after this long without activity. You stay signed in.</span></span>
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('ui.wallet_lock_7afc', 'Wallet lock') }}</span><span class="block text-[11px] text-slate-400">{{ $t('ui.ask_for_your_password_to_open_th_9977', 'Ask for your password to open the wallet, withdraw or use P2P after this long without activity. You stay signed in.') }}</span></span>
             <select :value="Math.min(userSettings.general.idleLogoutMinutes || 30, 480)" class="sel" @change="updateUserSettings('general', { idleLogoutMinutes: Number(($event.target as HTMLSelectElement).value) })">
               <option v-for="m in [15, 30, 60, 120, 240, 480]" :key="m" :value="m">{{ m < 60 ? `${m} min` : `${m / 60} h` }}</option>
             </select>
@@ -31,62 +31,62 @@
 
         <template v-if="activeTab === 'privacy'">
           <div class="row">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Who can see my status</span><span class="block text-[11px] text-slate-400">"Everyone" also lets suggested PALs see it</span></span>
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('ui.who_can_see_my_status_2c4c', 'Who can see my status') }}</span><span class="block text-[11px] text-slate-400">{{ $t('ui.everyone_also_lets_suggested_pal_385e', '"Everyone" also lets suggested PALs see it') }}</span></span>
             <select :value="userSettings.privacy.status" class="sel" @change="updateUserSettings('privacy', { status: ($event.target as HTMLSelectElement).value as 'everyone' | 'contacts' | 'nobody' })">
-              <option value="everyone">Everyone</option>
-              <option value="contacts">My PALs</option>
-              <option value="nobody">Nobody</option>
+              <option value="everyone">{{ $t('ui.everyone_c756', 'Everyone') }}</option>
+              <option value="contacts">{{ $t('ui.my_pals_41a7', 'My PALs') }}</option>
+              <option value="nobody">{{ $t('ui.nobody_148b', 'Nobody') }}</option>
             </select>
           </div>
           <div class="row">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Message button: PALs only</span><span class="block text-[11px] text-slate-400">{{ messagePrivacyHint }}</span></span>
-            <button v-if="!messagePrivacy || ['rejected', 'revoked', 'cancelled'].includes(messagePrivacy.status)" type="button" class="sel" :disabled="messagePrivacyBusy" @click="setMessagePrivacy('request')">Request</button>
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('ui.message_button_pals_only_90e0', 'Message button: PALs only') }}</span><span class="block text-[11px] text-slate-400">{{ messagePrivacyHint }}</span></span>
+            <button v-if="!messagePrivacy || ['rejected', 'revoked', 'cancelled'].includes(messagePrivacy.status)" type="button" class="sel" :disabled="messagePrivacyBusy" @click="setMessagePrivacy('request')">{{ $t('ui.request_4aed', 'Request') }}</button>
             <button v-else type="button" class="sel" :disabled="messagePrivacyBusy" @click="setMessagePrivacy('cancel')">{{ messagePrivacy.status === 'approved' ? 'Turn off' : 'Withdraw' }}</button>
           </div>
           <div v-for="field in visibilityFields" :key="field.key" class="row">
             <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ field.label }}</span><span class="block text-[11px] text-slate-400">{{ field.hint }}</span></span>
             <select :value="userSettings.privacy[field.key]" class="sel" @change="updateUserSettings('privacy', { [field.key]: ($event.target as HTMLSelectElement).value as 'everyone' | 'contacts' | 'nobody' })">
-              <option value="everyone">Everyone</option>
-              <option value="contacts">My PALs</option>
-              <option value="nobody">Nobody</option>
+              <option value="everyone">{{ $t('ui.everyone_c756', 'Everyone') }}</option>
+              <option value="contacts">{{ $t('ui.my_pals_41a7', 'My PALs') }}</option>
+              <option value="nobody">{{ $t('ui.nobody_148b', 'Nobody') }}</option>
             </select>
           </div>
           <label class="row cursor-pointer">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Read receipts</span><span class="block text-[11px] text-slate-400">Off: others don't see when you've read their messages, and you don't see theirs</span></span>
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('ui.read_receipts_3259', 'Read receipts') }}</span><span class="block text-[11px] text-slate-400">{{ $t('ui.off_others_don_t_see_when_you_ve_e1f0', 'Off: others don\'t see when you\'ve read their messages, and you don\'t see theirs') }}</span></span>
             <input type="checkbox" class="tog" :checked="userSettings.privacy.readReceipts" @change="updateUserSettings('privacy', { readReceipts: !userSettings.privacy.readReceipts })">
           </label>
           <label class="row cursor-pointer">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Private account</span><span class="block text-[11px] text-slate-400">Only approved followers see your posts</span></span>
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('ui.private_account_1eb7', 'Private account') }}</span><span class="block text-[11px] text-slate-400">{{ $t('ui.only_approved_followers_see_your_5927', 'Only approved followers see your posts') }}</span></span>
             <input type="checkbox" class="tog" :checked="userSettings.privacy.isPrivateAccount" @change="updateUserSettings('privacy', { isPrivateAccount: !userSettings.privacy.isPrivateAccount })">
           </label>
           <NuxtLink to="/profile/edit" class="row">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Profile fields &amp; online status</span><span class="block text-[11px] text-slate-400">Choose which profile details are public and whether you appear online</span></span>
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('ui.profile_fields_online_status_4104', 'Profile fields & online status') }}</span><span class="block text-[11px] text-slate-400">{{ $t('ui.choose_which_profile_details_are_a465', 'Choose which profile details are public and whether you appear online') }}</span></span>
             <Icon name="chevron-right" size="16" class="text-slate-500 flex-shrink-0" />
           </NuxtLink>
         </template>
 
         <template v-if="activeTab === 'notifications'">
           <label class="row cursor-pointer">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Notification sound</span><span class="block text-[11px] text-slate-400">Play a sound when a new notification arrives</span></span>
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('ui.notification_sound_f76c', 'Notification sound') }}</span><span class="block text-[11px] text-slate-400">{{ $t('ui.play_a_sound_when_a_new_notifica_f400', 'Play a sound when a new notification arrives') }}</span></span>
             <input type="checkbox" class="tog" :checked="userSettings.notifications.sound !== false" @change="updateUserSettings('notifications', { sound: userSettings.notifications.sound === false })">
           </label>
           <label class="row cursor-pointer">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Conversation tones</span><span class="block text-[11px] text-slate-400">Play a sound for new chat messages</span></span>
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('ui.conversation_tones_f285', 'Conversation tones') }}</span><span class="block text-[11px] text-slate-400">{{ $t('ui.play_a_sound_for_new_chat_messag_ca92', 'Play a sound for new chat messages') }}</span></span>
             <input type="checkbox" class="tog" :checked="userSettings.notifications.conversationTones !== false" @change="updateUserSettings('notifications', { conversationTones: userSettings.notifications.conversationTones === false })">
           </label>
           <div class="row">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Message ringtone</span><span class="block text-[11px] text-slate-400">Tap a tone to hear it</span></span>
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('ui.message_ringtone_bac1', 'Message ringtone') }}</span><span class="block text-[11px] text-slate-400">{{ $t('ui.tap_a_tone_to_hear_it_d443', 'Tap a tone to hear it') }}</span></span>
             <select class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-white" :value="userSettings.notifications.messageTone || 'chime'" @change="pickTone(($event.target as HTMLSelectElement).value)">
               <option v-for="(t, key) in MESSAGE_TONES" :key="key" :value="key">{{ t.label }}</option>
             </select>
           </div>
           <div v-if="webPush.supported" class="row">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Call alerts in this browser</span><span class="block text-[11px] text-slate-400">{{ webPush.permission.value === 'denied' ? 'Blocked: allow notifications for viorp.com in your browser settings' : 'Calls show a notification even when the Viorp tab is closed' }}</span></span>
-            <button v-if="!webPush.subscribed.value" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold disabled:opacity-50" :disabled="webPush.permission.value === 'denied'" @click="webPush.enable()">Turn on</button>
-            <span v-else class="text-xs font-bold text-emerald-400">On</span>
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('ui.call_alerts_in_this_browser_10ea', 'Call alerts in this browser') }}</span><span class="block text-[11px] text-slate-400">{{ webPush.permission.value === 'denied' ? 'Blocked: allow notifications for viorp.com in your browser settings' : 'Calls show a notification even when the Viorp tab is closed' }}</span></span>
+            <button v-if="!webPush.subscribed.value" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold disabled:opacity-50" :disabled="webPush.permission.value === 'denied'" @click="webPush.enable()">{{ $t('ui.turn_on_2656', 'Turn on') }}</button>
+            <span v-else class="text-xs font-bold text-emerald-400">{{ $t('ui.on_e004', 'On') }}</span>
           </div>
           <div class="row">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Call ringtone</span><span class="block text-[11px] text-slate-400">Plays for incoming voice and video calls</span></span>
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('ui.call_ringtone_0618', 'Call ringtone') }}</span><span class="block text-[11px] text-slate-400">{{ $t('ui.plays_for_incoming_voice_and_vid_1427', 'Plays for incoming voice and video calls') }}</span></span>
             <select class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-white" :value="userSettings.notifications.callTone || 'system'" @change="pickCallTone(($event.target as HTMLSelectElement).value)">
               <option v-for="(t, key) in CALL_TONES" :key="key" :value="key">{{ t.label }}</option>
             </select>
@@ -99,8 +99,8 @@
             <LanguagePicker />
           </div>
           <div v-if="langs" class="row flex-col !items-stretch gap-2">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Content languages</span><span class="block text-[11px] text-slate-400">Feed and Veep render your languages first, across borders. New languages get priority for 24 hours.</span></span>
-            <label class="flex items-center justify-between gap-2 text-xs text-slate-300">Primary
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('ui.content_languages_3899', 'Content languages') }}</span><span class="block text-[11px] text-slate-400">{{ $t('ui.feed_and_veep_render_your_langua_c1f7', 'Feed and Veep render your languages first, across borders. New languages get priority for 24 hours.') }}</span></span>
+            <label class="flex items-center justify-between gap-2 text-xs text-slate-300">{{ $t('ui.primary_a9a9', 'Primary') }}
               <select v-model="langs.primary" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-white" @change="saveLangs">
                 <option v-for="l in [...langs.core, ...langs.official]" :key="l.code" :value="l.code">{{ l.name }}</option>
               </select>
@@ -109,49 +109,49 @@
               <button v-for="c in langs.custom" :key="c" type="button" class="px-2 py-1 rounded-full bg-violet-700 text-white text-xs" @click="langs.custom = langs.custom.filter(x => x !== c); saveLangs()">{{ langName(c) }} ✕</button>
             </div>
             <select v-if="langs.custom.length < langs.max" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-white" value="" @change="addLang(($event.target as HTMLSelectElement).value); ($event.target as HTMLSelectElement).value = ''">
-              <option value="">+ Add a language ({{ langs.custom.length }}/{{ langs.max }})</option>
+              <option value="">{{ $t('ui.add_a_language_5c31', '+ Add a language (') }}{{ langs.custom.length }}/{{ langs.max }})</option>
               <option v-for="l in [...langs.core, ...langs.official].filter(l => l.code !== langs!.primary && !langs!.custom.includes(l.code))" :key="l.code" :value="l.code">{{ l.name }}</option>
             </select>
             <p v-if="langMsg" class="text-[11px] text-slate-400">{{ langMsg }}</p>
           </div>
           <label class="row cursor-pointer">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Highest quality uploads</span><span class="block text-[11px] text-slate-400">Off resizes photos to 1600px for faster uploads on mobile data</span></span>
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('ui.highest_quality_uploads_2be6', 'Highest quality uploads') }}</span><span class="block text-[11px] text-slate-400">{{ $t('ui.off_resizes_photos_to_1600px_for_9f23', 'Off resizes photos to 1600px for faster uploads on mobile data') }}</span></span>
             <input type="checkbox" class="tog" :checked="userSettings.storage_data.uploadQuality === 'original'" @change="updateUserSettings('storage_data', { uploadQuality: ($event.target as HTMLInputElement).checked ? 'original' : 'standard' })">
           </label>
           <NuxtLink to="/chat" class="row">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Chat theme &amp; wallpaper</span><span class="block text-[11px] text-slate-400">Open a chat, then ⋮ → Theme &amp; background</span></span>
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('ui.chat_theme_wallpaper_820b', 'Chat theme & wallpaper') }}</span><span class="block text-[11px] text-slate-400">{{ $t('ui.open_a_chat_then_theme_backgroun_dd91', 'Open a chat, then ⋮ → Theme & background') }}</span></span>
             <Icon name="chevron-right" size="16" class="text-slate-500 flex-shrink-0" />
           </NuxtLink>
         </template>
 
         <template v-if="activeTab === 'live'">
-          <p v-if="liveLoading" class="text-xs text-slate-400">Checking your live access…</p>
+          <p v-if="liveLoading" class="text-xs text-slate-400">{{ $t('ui.checking_your_live_access_8e57', 'Checking your live access…') }}</p>
           <p v-else-if="liveError" class="text-xs text-rose-400">{{ liveError }}</p>
           <template v-else-if="live">
             <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
               <p class="text-sm font-bold text-white">{{ liveHeadline }}</p>
               <p class="text-[11px] text-slate-400 mt-1">{{ liveDetail }}</p>
               <div class="flex gap-2 mt-3 flex-wrap">
-                <NuxtLink v-if="live.canGoLive" to="/stream/broadcast" class="btn-primary">Go live</NuxtLink>
-                <NuxtLink to="/stream/requirements" class="btn-secondary">Requirements</NuxtLink>
+                <NuxtLink v-if="live.canGoLive" to="/stream/broadcast" class="btn-primary">{{ $t('ui.go_live_b8d1', 'Go live') }}</NuxtLink>
+                <NuxtLink to="/stream/requirements" class="btn-secondary">{{ $t('ui.requirements_09a4', 'Requirements') }}</NuxtLink>
               </div>
             </div>
             <div v-if="live.mode !== 'waived' && live.mode !== 'denied'" class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-              <p class="text-xs font-bold text-slate-300">Progress toward permanent live access</p>
+              <p class="text-xs font-bold text-slate-300">{{ $t('ui.progress_toward_permanent_live_a_7fca', 'Progress toward permanent live access') }}</p>
               <div v-for="p in liveProgress" :key="p.label">
                 <div class="flex justify-between text-[11px] text-slate-400"><span>{{ p.label }}</span><span>{{ p.have }} / {{ p.need }}</span></div>
                 <div class="h-1.5 bg-slate-800 rounded-full mt-1 overflow-hidden"><div class="h-full bg-indigo-500" :style="{ width: `${Math.min(100, p.need ? (p.have / p.need) * 100 : 100)}%` }"></div></div>
               </div>
             </div>
             <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-              <p class="text-xs font-bold text-slate-300">My live defaults</p>
-              <label class="block text-[11px] text-slate-400">Default title
+              <p class="text-xs font-bold text-slate-300">{{ $t('ui.my_live_defaults_a4f1', 'My live defaults') }}</p>
+              <label class="block text-[11px] text-slate-400">{{ $t('ui.default_title_324a', 'Default title') }}
                 <input v-model="streamDefaults.defaultTitle" maxlength="100" class="mt-1 w-full bg-slate-900 text-sm text-white border border-slate-700 rounded-lg px-3 py-2" @change="saveStream({ defaultTitle: streamDefaults.defaultTitle })">
               </label>
-              <label class="flex items-center justify-between gap-3 text-sm text-white cursor-pointer">Allow viewers to chat
+              <label class="flex items-center justify-between gap-3 text-sm text-white cursor-pointer">{{ $t('ui.allow_viewers_to_chat_2eb1', 'Allow viewers to chat') }}
                 <input type="checkbox" class="tog" :checked="streamDefaults.allowComments" @change="saveStream({ allowComments: !streamDefaults.allowComments })">
               </label>
-              <label class="flex items-center justify-between gap-3 text-sm text-white cursor-pointer">Allow PEW gifts
+              <label class="flex items-center justify-between gap-3 text-sm text-white cursor-pointer">{{ $t('ui.allow_pew_gifts_4bc3', 'Allow PEW gifts') }}
                 <input type="checkbox" class="tog" :checked="streamDefaults.allowGifts" @change="saveStream({ allowGifts: !streamDefaults.allowGifts })">
               </label>
             </div>
@@ -162,17 +162,17 @@
           <TwoFactorSettings />
           <DeviceSecurity />
           <div class="row">
-            <span class="min-w-0"><span class="block text-sm font-bold text-white">Change password</span><span class="block text-[11px] text-slate-400">We email you a secure link to set a new password</span></span>
+            <span class="min-w-0"><span class="block text-sm font-bold text-white">{{ $t('ui.change_password_8c68', 'Change password') }}</span><span class="block text-[11px] text-slate-400">{{ $t('ui.we_email_you_a_secure_link_to_se_8f95', 'We email you a secure link to set a new password') }}</span></span>
             <button class="btn-secondary flex-shrink-0" :disabled="resetSending" @click="sendPasswordReset">{{ resetSending ? 'Sending…' : 'Send link' }}</button>
           </div>
           <NuxtLink to="/settings/delete-account" class="row">
-            <span class="min-w-0"><span class="block text-sm font-bold text-rose-400">Delete account</span><span class="block text-[11px] text-slate-400">Permanently remove your account</span></span>
+            <span class="min-w-0"><span class="block text-sm font-bold text-rose-400">{{ $t('ui.delete_account_1753', 'Delete account') }}</span><span class="block text-[11px] text-slate-400">{{ $t('ui.permanently_remove_your_account_cbc8', 'Permanently remove your account') }}</span></span>
             <Icon name="chevron-right" size="16" class="text-slate-500 flex-shrink-0" />
           </NuxtLink>
         </template>
 
         <p v-if="settingsError" class="text-xs text-rose-400">{{ settingsError }}</p>
-        <p v-else-if="settingsSaving" class="text-xs text-slate-400">Saving…</p>
+        <p v-else-if="settingsSaving" class="text-xs text-slate-400">{{ $t('ui.saving_56a2', 'Saving…') }}</p>
       </div>
     </main>
 

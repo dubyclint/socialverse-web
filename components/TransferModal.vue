@@ -1,8 +1,8 @@
  // components/TransferModal.vue   
 <template>
   <div class="modal">
-    <input v-model="recipient" placeholder="Recipient ID" />
-    <input v-model="amount" type="number" placeholder="Amount" />
+    <input v-model="recipient" :placeholder="$t('ui.recipient_id_de90', 'Recipient ID')" />
+    <input v-model="amount" type="number" :placeholder="$t('ui.amount_43dc', 'Amount')" />
     <button :disabled="wallet.loading" @click="handleTransfer">
       {{ wallet.loading ? 'Sending...' : 'Confirm Transfer' }}
     </button>

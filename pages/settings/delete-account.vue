@@ -1,28 +1,27 @@
 <template>
   <div class="delete-account">
-    <h1>Delete your Viorp account</h1>
+    <h1>{{ $t('ui.delete_your_viorp_account_8db7', 'Delete your Viorp account') }}</h1>
 
     <p class="lede">
-      Deleting your account permanently removes your profile, posts, messages and connections. This
-      cannot be undone.
+      {{ $t('ui.deleting_your_account_permanentl_9308', 'Deleting your account permanently removes your profile, posts, messages and connections. This cannot be undone.') }}
     </p>
 
     <ul class="requirements">
-      <li>Your wallet balance must be zero — withdraw or spend remaining PEW first.</li>
-      <li>All P2P trades and escrows must be released or cancelled.</li>
-      <li>Deletion is immediate; you will be signed out on every device.</li>
+      <li>{{ $t('ui.your_wallet_balance_must_be_zero_265a', 'Your wallet balance must be zero — withdraw or spend remaining PEW first.') }}</li>
+      <li>{{ $t('ui.all_p2p_trades_and_escrows_must__04ad', 'All P2P trades and escrows must be released or cancelled.') }}</li>
+      <li>{{ $t('ui.deletion_is_immediate_you_will_b_d79d', 'Deletion is immediate; you will be signed out on every device.') }}</li>
     </ul>
 
     <p class="lede">
-      You can also request deletion without signing in by emailing
-      <a href="mailto:privacy@viorp.com">privacy@viorp.com</a> from your registered address.
+      {{ $t('ui.you_can_also_request_deletion_wi_5196', 'You can also request deletion without signing in by emailing') }}
+      <a href="mailto:privacy@viorp.com">privacy@viorp.com</a> {{ $t('ui.from_your_registered_address_12cd', 'from your registered address.') }}
     </p>
 
     <form class="confirm" @submit.prevent="submit">
-      <label for="confirm">Type <strong>DELETE</strong> to confirm</label>
+      <label for="confirm">{{ $t('ui.type_3deb', 'Type') }} <strong>DELETE</strong> {{ $t('ui.to_confirm_836e', 'to confirm') }}</label>
       <input id="confirm" v-model="confirm" autocomplete="off" placeholder="DELETE" />
 
-      <label for="reason">Reason (optional)</label>
+      <label for="reason">{{ $t('ui.reason_optional_f682', 'Reason (optional)') }}</label>
       <textarea id="reason" v-model="reason" rows="3" maxlength="500"></textarea>
 
       <p v-if="error" class="error">{{ error }}</p>

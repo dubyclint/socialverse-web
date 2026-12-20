@@ -240,8 +240,8 @@ onMounted(() => {
   <div class="min-h-screen bg-slate-950 text-slate-100 px-4 py-6 sm:px-6">
     <div class="max-w-3xl mx-auto space-y-5">
       <nav class="wallet-nav flex items-center gap-2 text-sm">
-        <button type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700" aria-label="Back" @click="goBack">← Back</button>
-        <NuxtLink to="/feed" prefetch class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700">🏠 Home</NuxtLink>
+        <button type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700" :aria-label="$t('ui.back_b52b', 'Back')" @click="goBack">{{ $t('ui.back_c32a', '← Back') }}</button>
+        <NuxtLink to="/feed" prefetch class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700">{{ $t('ui.home_ffd0', '🏠 Home') }}</NuxtLink>
       </nav>
       <header class="flex items-center justify-between gap-3">
         <div class="min-w-0">
@@ -255,7 +255,7 @@ onMounted(() => {
 
       <button v-if="unopenedGifts > 0" type="button" class="w-full flex items-center justify-between gap-3 text-left text-sm font-bold text-amber-100 bg-gradient-to-r from-amber-500/25 to-pink-600/25 border border-amber-400/40 rounded-xl px-4 py-3" @click="openGifts">
         <span>🎁 {{ unopenedGifts === 1 ? 'You received a new gift' : `You received ${unopenedGifts} new gifts` }}</span>
-        <span class="shrink-0 bg-amber-400 text-slate-950 text-xs px-3 py-1.5 rounded-lg">Open</span>
+        <span class="shrink-0 bg-amber-400 text-slate-950 text-xs px-3 py-1.5 rounded-lg">{{ $t('ui.open_cf9b', 'Open') }}</span>
       </button>
       <p v-if="depositNotice" class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-2">
         {{ depositNotice }}
@@ -273,49 +273,48 @@ onMounted(() => {
         <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="bg-gradient-to-br from-indigo-600/30 to-slate-900 border border-indigo-500/30 rounded-xl p-4">
             <span class="text-[11px] text-slate-300 font-semibold uppercase tracking-wide">{{ $t('wallet.totalBalance') }} <button type="button" class="ml-1 align-middle opacity-75 hover:opacity-100" :aria-label="hideBalance ? 'Show balance' : 'Hide balance'" :aria-pressed="hideBalance" @click="toggleHideBalance"><Icon :name="hideBalance ? 'eye-off' : 'eye'" size="14" /></button></span>
-            <button v-if="summary.direct && directLimitAlert && showDirectWarning" type="button" class="pew-warn open" aria-expanded="true" aria-label="Dismiss PEW withdrawal limit warning" @click="hideDirectWarning">
+            <button v-if="summary.direct && directLimitAlert && showDirectWarning" type="button" class="pew-warn open" aria-expanded="true" :aria-label="$t('ui.dismiss_pew_withdrawal_limit_war_a2b9', 'Dismiss PEW withdrawal limit warning')" @click="hideDirectWarning">
               <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z" /></svg>
-              <span>Limit</span>
+              <span>{{ $t('ui.limit_24d9', 'Limit') }}</span>
             </button>
             <Transition name="pew-note">
               <div v-if="showDirectWarning && directLimitAlert && summary.direct" class="pew-note" role="alert">
                 <p>{{ summary.direct.warning }}</p>
                 <div class="pew-meter"><span :style="{ width: `${Math.min(100, (summary.direct.allowance_pew / Math.max(1, summary.direct.limit_pew)) * 100)}%` }" /></div>
-                <small>{{ Math.round(directUsedPct) }}% used · {{ fmt(summary.direct.allowance_pew) }} / {{ fmt(summary.direct.limit_pew) }} PEW left · {{ summary.direct.window_days }}-day period</small>
+                <small>{{ Math.round(directUsedPct) }}{{ $t('ui.used_f163', '% used ·') }} {{ fmt(summary.direct.allowance_pew) }} / {{ fmt(summary.direct.limit_pew) }} {{ $t('ui.pew_left_9e88', 'PEW left ·') }} {{ summary.direct.window_days }}{{ $t('ui.day_period_0ba6', '-day period') }}</small>
               </div>
             </Transition>
-            <p class="text-2xl font-bold mt-1 font-mono">{{ hideBalance ? '••••' : fmt(summary.balance) }} <span class="text-sm text-slate-300">PEW</span></p>
+            <p class="text-2xl font-bold mt-1 font-mono">{{ hideBalance ? '••••' : fmt(summary.balance) }} <span class="text-sm text-slate-300">{{ $t('ui.pew_b56e', 'PEW') }}</span></p>
           </div>
           <div class="bg-gradient-to-br from-emerald-600/25 to-slate-900 border border-emerald-500/30 rounded-xl p-4">
             <span class="text-[11px] text-slate-300 font-semibold uppercase tracking-wide">{{ $t('wallet.withdrawableBalance') }} <button type="button" class="ml-1 align-middle opacity-75 hover:opacity-100" :aria-label="hideBalance ? 'Show balance' : 'Hide balance'" :aria-pressed="hideBalance" @click="toggleHideBalance"><Icon :name="hideBalance ? 'eye-off' : 'eye'" size="14" /></button></span>
             <p class="text-2xl font-bold mt-1 font-mono">${{ hideBalance ? '••••' : fmt(summary.withdrawable_usd) }}</p>
             <p class="text-[11px] text-slate-400 mt-1">
-              From {{ hideBalance ? '••••' : fmt(summary.withdrawable_pew) }} PEW earned, after the {{ summary.fees.withdrawal_fee_pct }}% withdrawal fee. No further fee when you withdraw<span v-if="summary.fees.withdrawal_tax_pct">; bank and crypto pay {{ summary.fees.withdrawal_tax_pct }}% local tax</span>.
+              {{ $t('ui.from_3f66', 'From') }} {{ hideBalance ? '••••' : fmt(summary.withdrawable_pew) }} {{ $t('ui.pew_earned_after_the_196d', 'PEW earned, after the') }} {{ summary.fees.withdrawal_fee_pct }}{{ $t('ui.withdrawal_fee_no_further_fee_wh_85d9', '% withdrawal fee. No further fee when you withdraw') }}<span v-if="summary.fees.withdrawal_tax_pct">{{ $t('ui.bank_and_crypto_pay_2afd', '; bank and crypto pay') }} {{ summary.fees.withdrawal_tax_pct }}{{ $t('ui.local_tax_0e72', '% local tax') }}</span>.
             </p>
           </div>
         </section>
 
         <section class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div class="bg-slate-900 border border-slate-800 rounded-lg p-3">
-            <span class="text-[10px] text-slate-400 uppercase tracking-wide">Funds added</span>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wide">{{ $t('ui.funds_added_5d2c', 'Funds added') }}</span>
             <p class="text-sm font-bold font-mono text-emerald-400">+{{ fmt(summary.totals.added_funds) }}</p>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-lg p-3">
-            <span class="text-[10px] text-slate-400 uppercase tracking-wide">Gifts received</span>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wide">{{ $t('ui.gifts_received_bf3d', 'Gifts received') }}</span>
             <p class="text-sm font-bold font-mono text-emerald-400">+{{ fmt(summary.totals.gifts_received) }}</p>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-lg p-3">
-            <span class="text-[10px] text-slate-400 uppercase tracking-wide">Other incoming</span>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wide">{{ $t('ui.other_incoming_4c1f', 'Other incoming') }}</span>
             <p class="text-sm font-bold font-mono text-emerald-400">+{{ fmt(summary.totals.other_incoming) }}</p>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-lg p-3">
-            <span class="text-[10px] text-slate-400 uppercase tracking-wide">Outgoing</span>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wide">{{ $t('ui.outgoing_bd2d', 'Outgoing') }}</span>
             <p class="text-sm font-bold font-mono text-rose-400">-{{ fmt(summary.totals.outgoing) }}</p>
           </div>
         </section>
         <p class="text-[11px] text-slate-500">
-          Fees paid: {{ fmt(summary.totals.fees) }} PEW · Add funds {{ summary.fees.deposit_fee_pct }}% · Gifts {{ summary.fees.gift_fee_pct }}% · Withdrawal {{ summary.fees.withdrawal_fee_pct }}%.
-          Funds added by card, bank or crypto can be spent but not withdrawn; gifts received, P2P and escrow earnings can.
+          {{ $t('ui.fees_paid_ee32', 'Fees paid:') }} {{ fmt(summary.totals.fees) }} {{ $t('ui.pew_add_funds_d338', 'PEW · Add funds') }} {{ summary.fees.deposit_fee_pct }}{{ $t('ui.gifts_408b', '% · Gifts') }} {{ summary.fees.gift_fee_pct }}{{ $t('ui.withdrawal_91d2', '% · Withdrawal') }} {{ summary.fees.withdrawal_fee_pct }}{{ $t('ui.funds_added_by_card_bank_or_cryp_b50d', '%. Funds added by card, bank or crypto can be spent but not withdrawn; gifts received, P2P and escrow earnings can.') }}
         </p>
 
         <nav class="flex gap-2 overflow-x-auto scrollbar-none pb-1">
@@ -369,15 +368,15 @@ onMounted(() => {
           <NuxtLink to="/p2p?mode=withdraw" class="flex items-center gap-3 p-3 rounded-xl border border-indigo-500/60 bg-indigo-600/10 hover:bg-indigo-600/20">
             <span class="text-xl flex-shrink-0">🤝</span>
             <span class="flex-1 min-w-0">
-              <span class="block text-sm font-bold text-white">Withdraw via P2P seller</span>
-              <span class="block text-[11px] text-slate-400 truncate">Any currency · seller pays your account · PEW held in escrow until you confirm</span>
+              <span class="block text-sm font-bold text-white">{{ $t('ui.withdraw_via_p2p_seller_42be', 'Withdraw via P2P seller') }}</span>
+              <span class="block text-[11px] text-slate-400 truncate">{{ $t('ui.any_currency_seller_pays_your_ac_f9e2', 'Any currency · seller pays your account · PEW held in escrow until you confirm') }}</span>
             </span>
             <span class="text-indigo-300 text-sm flex-shrink-0">→</span>
           </NuxtLink>
           <div>
             <h2 class="text-sm font-bold">{{ $t('wallet.requestWithdrawal') }}</h2>
             <p class="text-[11px] text-slate-400 mt-1">
-              Available: ${{ fmt(summary.withdrawable_usd) }} (withdrawal fee already taken). Minimum ${{ summary.fees.min_withdrawal_pew }}. An admin reviews every request.
+              {{ $t('ui.available_befa', 'Available: $') }}{{ fmt(summary.withdrawable_usd) }} {{ $t('ui.withdrawal_fee_already_taken_min_f9b5', '(withdrawal fee already taken). Minimum $') }}{{ summary.fees.min_withdrawal_pew }}{{ $t('ui.an_admin_reviews_every_request_a7b0', '. An admin reviews every request.') }}
             </p>
           </div>
 
@@ -396,43 +395,43 @@ onMounted(() => {
 
           <form class="space-y-3" @submit.prevent="submitWithdrawal">
             <template v-if="withdrawForm.method === 'bank'">
-              <input v-model.trim="withdrawForm.bank_name" required placeholder="Bank name" class="wallet-input">
-              <input v-model.trim="withdrawForm.account_number" required inputmode="numeric" placeholder="Account number / IBAN" class="wallet-input">
+              <input v-model.trim="withdrawForm.bank_name" required :placeholder="$t('ui.bank_name_6d83', 'Bank name')" class="wallet-input">
+              <input v-model.trim="withdrawForm.account_number" required inputmode="numeric" :placeholder="$t('ui.account_number_iban_68e5', 'Account number / IBAN')" class="wallet-input">
               <div class="relative">
-                <input v-model.trim="withdrawForm.account_name" required :readonly="kycLocked" placeholder="Account holder name" class="wallet-input" :class="{ 'opacity-70': kycLocked }">
-                <NuxtLink v-if="kycNeeded" :to="kycLink" class="kyc-tick absolute right-2 top-1/2 -translate-y-1/2">KYC verify</NuxtLink>
+                <input v-model.trim="withdrawForm.account_name" required :readonly="kycLocked" :placeholder="$t('ui.account_holder_name_be3e', 'Account holder name')" class="wallet-input" :class="{ 'opacity-70': kycLocked }">
+                <NuxtLink v-if="kycNeeded" :to="kycLink" class="kyc-tick absolute right-2 top-1/2 -translate-y-1/2">{{ $t('ui.kyc_verify_a2b8', 'KYC verify') }}</NuxtLink>
               </div>
-              <input v-model.trim="withdrawForm.country" placeholder="Country (optional)" class="wallet-input">
+              <input v-model.trim="withdrawForm.country" :placeholder="$t('ui.country_optional_0bf7', 'Country (optional)')" class="wallet-input">
             </template>
             <template v-else>
-              <input v-model.trim="withdrawForm.network" required placeholder="Network (e.g. USDT-TRC20, BTC)" class="wallet-input">
-              <input v-model.trim="withdrawForm.address" required placeholder="Wallet address" class="wallet-input font-mono">
+              <input v-model.trim="withdrawForm.network" required :placeholder="$t('ui.network_e_g_usdt_trc20_btc_ec01', 'Network (e.g. USDT-TRC20, BTC)')" class="wallet-input">
+              <input v-model.trim="withdrawForm.address" required :placeholder="$t('ui.wallet_address_d660', 'Wallet address')" class="wallet-input font-mono">
             </template>
-            <select v-model="withdrawForm.currency" class="wallet-input" aria-label="Payout currency">
-              <option v-if="!currencies.length" value="USD">USD · US Dollar</option>
+            <select v-model="withdrawForm.currency" class="wallet-input" :aria-label="$t('ui.payout_currency_03a7', 'Payout currency')">
+              <option v-if="!currencies.length" value="USD">{{ $t('ui.usd_us_dollar_4450', 'USD · US Dollar') }}</option>
               <option v-for="c in currencies" :key="c.code" :value="c.code">{{ c.code }} · {{ c.display_name }}</option>
             </select>
-            <input v-model.number="withdrawForm.amount" type="number" min="0" step="0.01" required placeholder="Amount in USD" class="wallet-input font-mono">
+            <input v-model.number="withdrawForm.amount" type="number" min="0" step="0.01" required :placeholder="$t('ui.amount_in_usd_87fe', 'Amount in USD')" class="wallet-input font-mono">
             <Transition name="pew-note">
               <p v-if="overDirectLimit && showDirectWarning && summary.direct" class="pew-inline" role="alert">
-                Above your PEW withdrawal limit: at most ${{ fmt(summary.withdrawable_usd + summary.direct.usd) }} right now ({{ fmt(summary.direct.allowance_pew) }} of {{ fmt(summary.direct.limit_pew) }} PEW left this {{ summary.direct.window_days }}-day period).
+                {{ $t('ui.above_your_pew_withdrawal_limit__20ab', 'Above your PEW withdrawal limit: at most $') }}{{ fmt(summary.withdrawable_usd + summary.direct.usd) }} {{ $t('ui.right_now_2b79', 'right now (') }}{{ fmt(summary.direct.allowance_pew) }} {{ $t('ui.of_de04', 'of') }} {{ fmt(summary.direct.limit_pew) }} {{ $t('ui.pew_left_this_434e', 'PEW left this') }} {{ summary.direct.window_days }}{{ $t('ui.day_period_45a6', '-day period).') }}
               </p>
             </Transition>
-            <textarea v-model="withdrawForm.note" maxlength="500" rows="2" placeholder="Note (optional): any other information for the payout" class="wallet-input" />
+            <textarea v-model="withdrawForm.note" maxlength="500" rows="2" :placeholder="$t('ui.note_optional_any_other_informat_172a', 'Note (optional): any other information for the payout')" class="wallet-input" />
             <label v-if="summary.direct && summary.direct.usd > 0" class="flex items-start gap-2 text-[11px] text-amber-300 leading-snug">
               <input v-model="withdrawForm.usePew" type="checkbox" class="tiny-check">
-              <span>Also use my PEW balance (up to ${{ fmt(summary.direct.usd) }} after the {{ summary.fees.gift_fee_pct }}% gift and {{ summary.fees.withdrawal_fee_pct }}% withdrawal fees).</span>
+              <span>{{ $t('ui.also_use_my_pew_balance_up_to_4c7c', 'Also use my PEW balance (up to $') }}{{ fmt(summary.direct.usd) }} {{ $t('ui.after_the_1064', 'after the') }} {{ summary.fees.gift_fee_pct }}{{ $t('ui.gift_and_854c', '% gift and') }} {{ summary.fees.withdrawal_fee_pct }}{{ $t('ui.withdrawal_fees_ae13', '% withdrawal fees).') }}</span>
             </label>
 
             <div v-if="withdrawForm.amount" class="text-[11px] text-slate-400 bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-1">
-              <p>No further withdrawal fee: your withdrawable balance already has it taken off.</p>
-              <p v-if="summary.fees.withdrawal_tax_pct">Local tax ({{ summary.fees.withdrawal_tax_pct }}%): -${{ fmt(withdrawPreview.tax) }}</p>
-              <p class="text-slate-200 font-semibold">You receive: ${{ fmt(withdrawPreview.usd) }}<span v-if="localPayout !== null && withdrawForm.currency !== 'USD'"> ≈ {{ fmt(localPayout) }} {{ withdrawForm.currency }}</span></p>
+              <p>{{ $t('ui.no_further_withdrawal_fee_your_w_2565', 'No further withdrawal fee: your withdrawable balance already has it taken off.') }}</p>
+              <p v-if="summary.fees.withdrawal_tax_pct">{{ $t('ui.local_tax_19a1', 'Local tax (') }}{{ summary.fees.withdrawal_tax_pct }}%): -${{ fmt(withdrawPreview.tax) }}</p>
+              <p class="text-slate-200 font-semibold">{{ $t('ui.you_receive_33a7', 'You receive: $') }}{{ fmt(withdrawPreview.usd) }}<span v-if="localPayout !== null && withdrawForm.currency !== 'USD'"> ≈ {{ fmt(localPayout) }} {{ withdrawForm.currency }}</span></p>
             </div>
 
             <label class="flex items-start gap-2 text-[11px] text-slate-400 leading-snug">
               <input v-model="withdrawForm.agree" type="checkbox" class="tiny-check">
-              <span>I agree to the <NuxtLink to="/terms-and-policy" class="text-indigo-400 underline">Terms &amp; Conditions</NuxtLink>. Viorp is not liable for any damage or loss resulting from wrong information I provide.</span>
+              <span>{{ $t('ui.i_agree_to_the_fdd9', 'I agree to the') }} <NuxtLink to="/terms-and-policy" class="text-indigo-400 underline">{{ $t('ui.terms_conditions_d35f', 'Terms & Conditions') }}</NuxtLink>{{ $t('ui.viorp_is_not_liable_for_any_dama_f99f', '. Viorp is not liable for any damage or loss resulting from wrong information I provide.') }}</span>
             </label>
             <p v-if="withdrawError" class="text-xs text-red-400">{{ withdrawError }}</p>
             <p v-if="withdrawNotice" class="text-xs text-emerald-400">{{ withdrawNotice }}</p>

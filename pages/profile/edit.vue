@@ -4,24 +4,24 @@
       <div class="mb-8">
         <NuxtLink to="/profile" class="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors mb-4">
           <Icon name="mdi:arrow-left" class="w-5 h-5" />
-          Back to Profile
+          {{ $t('ui.back_to_profile_a858', 'Back to Profile') }}
         </NuxtLink>
-        <h1 class="text-4xl font-bold text-white">Edit Profile</h1>
-        <p class="text-slate-400 mt-2">Update your profile information and preferences</p>
+        <h1 class="text-4xl font-bold text-white">{{ $t('ui.edit_profile_cd28', 'Edit Profile') }}</h1>
+        <p class="text-slate-400 mt-2">{{ $t('ui.update_your_profile_information__7e18', 'Update your profile information and preferences') }}</p>
       </div>
 
       <div v-if="isLoadingProfile" class="bg-slate-800 rounded-lg p-8 text-center border border-slate-700">
         <div class="inline-block">
           <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
         </div>
-        <p class="text-slate-400 mt-4">Loading your profile...</p>
+        <p class="text-slate-400 mt-4">{{ $t('ui.loading_your_profile_f146', 'Loading your profile...') }}</p>
       </div>
 
       <div v-else-if="formError" class="bg-red-900/20 border border-red-500/50 rounded-lg p-4 mb-6">
         <div class="flex items-start gap-3">
           <Icon name="mdi:alert-circle" class="w-6 h-6 text-red-500 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 class="text-red-400 font-semibold">Error Loading Profile</h3>
+            <h3 class="text-red-400 font-semibold">{{ $t('ui.error_loading_profile_197b', 'Error Loading Profile') }}</h3>
             <p class="text-red-300 text-sm mt-1">{{ formError }}</p>
           </div>
         </div>
@@ -29,7 +29,7 @@
 
       <form v-else @submit.prevent="handleSubmit" class="space-y-6" ref="formRef">
         <div class="bg-slate-800 rounded-lg p-6 border border-slate-700">
-          <h2 class="text-xl font-semibold text-white mb-4">Profile Picture</h2>
+          <h2 class="text-xl font-semibold text-white mb-4">{{ $t('ui.profile_picture_ea91', 'Profile Picture') }}</h2>
           <div class="flex items-center gap-6">
             <div class="flex-shrink-0">
               <div class="relative">
@@ -58,88 +58,88 @@
               </div>
             </div>
             <div class="flex-1">
-              <p class="text-slate-300 text-sm mb-2"><strong>Supported formats:</strong> JPEG, PNG, GIF, WebP</p>
-              <p class="text-slate-400 text-sm mb-4"><strong>Max size:</strong> 5MB</p>
+              <p class="text-slate-300 text-sm mb-2"><strong>{{ $t('ui.supported_formats_f0ce', 'Supported formats:') }}</strong> {{ $t('ui.jpeg_png_gif_webp_a6a1', 'JPEG, PNG, GIF, WebP') }}</p>
+              <p class="text-slate-400 text-sm mb-4"><strong>{{ $t('ui.max_size_e401', 'Max size:') }}</strong> {{ $t('ui.5mb_ff40', '5MB') }}</p>
               <div v-if="isUploadingAvatar" class="space-y-2">
                 <div class="w-full bg-slate-700 rounded-full h-2">
                   <div class="bg-blue-500 h-2 rounded-full" style="width: 50%"></div>
                 </div>
-                <p class="text-blue-400 text-sm">Uploading avatar...</p>
+                <p class="text-blue-400 text-sm">{{ $t('ui.uploading_avatar_dd3d', 'Uploading avatar...') }}</p>
               </div>
               <div v-else-if="avatarError" class="text-red-400 text-sm">{{ avatarError }}</div>
-              <div v-else-if="avatarPreview" class="text-green-400 text-sm">✓ New avatar selected</div>
+              <div v-else-if="avatarPreview" class="text-green-400 text-sm">{{ $t('ui.new_avatar_selected_a1dc', '✓ New avatar selected') }}</div>
             </div>
           </div>
         </div>
 
         <div class="bg-slate-800 rounded-lg p-6 border border-slate-700 space-y-4">
-          <h2 class="text-xl font-semibold text-white mb-4">Basic Information</h2>
+          <h2 class="text-xl font-semibold text-white mb-4">{{ $t('ui.basic_information_b0d5', 'Basic Information') }}</h2>
 
           <div ref="fullNameFieldRef">
-            <label class="block text-sm font-medium text-slate-300 mb-2">Full Name <span class="text-red-500">*</span></label>
+            <label class="block text-sm font-medium text-slate-300 mb-2">{{ $t('ui.full_name_6434', 'Full Name') }} <span class="text-red-500">*</span></label>
             <input
               v-model="formData.full_name"
               type="text"
-              placeholder="Enter your full name"
+              :placeholder="$t('ui.enter_your_full_name_5c4c', 'Enter your full name')"
               :disabled="!!nextNameChange"
               class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             />
             <p v-if="nextNameChange" class="text-slate-400 text-sm mt-1">
-              You can change your full name again on {{ nextNameChange.toDateString() }}.
+              {{ $t('ui.you_can_change_your_full_name_ag_e4e7', 'You can change your full name again on') }} {{ nextNameChange.toDateString() }}.
             </p>
-            <p v-else class="text-slate-500 text-sm mt-1">After a change, your full name is locked for 4 months.</p>
+            <p v-else class="text-slate-500 text-sm mt-1">{{ $t('ui.after_a_change_your_full_name_is_a375', 'After a change, your full name is locked for 4 months.') }}</p>
             <p v-if="fieldErrors.full_name" class="text-red-400 text-sm mt-1">{{ fieldErrors.full_name }}</p>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">Username</label>
+            <label class="block text-sm font-medium text-slate-300 mb-2">{{ $t('ui.username_84c2', 'Username') }}</label>
             <div class="relative">
               <span class="absolute left-4 top-2 text-slate-500">@</span>
               <input
                 v-model="formData.username"
                 type="text"
-                placeholder="username"
+                :placeholder="$t('ui.username_249b', 'username')"
                 class="w-full pl-8 pr-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
               />
             </div>
             <p class="text-slate-500 text-xs mt-1">
-              One change every 6 months, approved by Viorp staff. Your previous username stays reserved for you for 90 days.
+              {{ $t('ui.one_change_every_6_months_approv_28f4', 'One change every 6 months, approved by Viorp staff. Your previous username stays reserved for you for 90 days.') }}
             </p>
             <p v-if="pendingUsername" class="text-amber-400 text-xs mt-1">
-              Waiting for admin approval: @{{ pendingUsername }}
+              {{ $t('ui.waiting_for_admin_approval_8dc7', 'Waiting for admin approval: @') }}{{ pendingUsername }}
             </p>
             <div v-if="usernameChanged" class="mt-3">
-              <label class="block text-sm font-medium text-slate-300 mb-2">Current password</label>
+              <label class="block text-sm font-medium text-slate-300 mb-2">{{ $t('ui.current_password_19df', 'Current password') }}</label>
               <input
                 v-model="currentPassword"
                 type="password"
                 autocomplete="current-password"
-                placeholder="Confirm it's you"
+                :placeholder="$t('ui.confirm_it_s_you_6619', 'Confirm it\'s you')"
                 class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
               />
             </div>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
+            <label class="block text-sm font-medium text-slate-300 mb-2">{{ $t('ui.email_address_09ba', 'Email Address') }}</label>
             <input
               :value="profile?.email"
               type="email"
               disabled
               class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-slate-400 cursor-not-allowed opacity-75"
             />
-            <p class="text-slate-500 text-xs mt-1">Email cannot be changed</p>
+            <p class="text-slate-500 text-xs mt-1">{{ $t('ui.email_cannot_be_changed_dfa8', 'Email cannot be changed') }}</p>
           </div>
         </div>
 
         <div class="bg-slate-800 rounded-lg p-6 border border-slate-700 space-y-4">
-          <h2 class="text-xl font-semibold text-white mb-4">About You</h2>
+          <h2 class="text-xl font-semibold text-white mb-4">{{ $t('ui.about_you_821d', 'About You') }}</h2>
 
           <div ref="bioFieldRef">
-            <label class="block text-sm font-medium text-slate-300 mb-2">Bio <span class="text-red-500">*</span></label>
+            <label class="block text-sm font-medium text-slate-300 mb-2">{{ $t('ui.bio_b31f', 'Bio') }} <span class="text-red-500">*</span></label>
             <textarea
               v-model="formData.bio"
-              placeholder="Tell us about yourself..."
+              :placeholder="$t('ui.tell_us_about_yourself_157a', 'Tell us about yourself...')"
               rows="4"
               class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             />
@@ -150,21 +150,21 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">Location</label>
+            <label class="block text-sm font-medium text-slate-300 mb-2">{{ $t('ui.location_d219', 'Location') }}</label>
             <input
               v-model="formData.location"
               type="text"
-              placeholder="City, Country"
+              :placeholder="$t('ui.city_country_4b98', 'City, Country')"
               class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             />
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">Phone number</label>
+            <label class="block text-sm font-medium text-slate-300 mb-2">{{ $t('ui.phone_number_8961', 'Phone number') }}</label>
             <div class="flex gap-2">
               <select
                 v-model="formData.phone_country"
-                aria-label="Country code"
+                :aria-label="$t('ui.country_code_2eb6', 'Country code')"
                 class="w-28 shrink-0 px-2 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:border-blue-500"
               >
                 <option v-for="country in callingCountries" :key="country.code" :value="country.code">
@@ -200,7 +200,7 @@
                 {{ isVerifying ? 'Waiting…' : 'Verify' }}
               </button>
               <span v-else-if="phoneStatus?.phone_verified" class="self-center text-emerald-400 text-sm inline-flex items-center gap-1">
-                <Icon name="mdi:check-decagram" class="w-4 h-4" /> Verified
+                <Icon name="mdi:check-decagram" class="w-4 h-4" /> {{ $t('ui.verified_aed3', 'Verified') }}
               </span>
               <button
                 v-if="phoneStatus?.revert_until"
@@ -208,25 +208,25 @@
                 class="px-3 py-2 rounded-lg text-sm text-slate-300 hover:text-white"
                 @click="revertPhone"
               >
-                Undo change
+                {{ $t('ui.undo_change_4fb8', 'Undo change') }}
               </button>
             </div>
             <p v-if="phoneMessage" :class="['text-xs mt-1', phoneState === 'error' ? 'text-red-400' : 'text-slate-400']">
               {{ phoneMessage }}
             </p>
             <p v-if="phoneStatus?.pending_phone" class="text-amber-400 text-xs mt-1">
-              {{ phoneStatus.pending_phone }} is waiting for verification.
+              {{ phoneStatus.pending_phone }} {{ $t('ui.is_waiting_for_verification_1f38', 'is waiting for verification.') }}
             </p>
             <p v-if="!profile?.phone && !phoneStatus?.pending_phone" class="text-amber-400 text-xs mt-1">
-              Add your phone number so friends who have it can find you.
+              {{ $t('ui.add_your_phone_number_so_friends_2523', 'Add your phone number so friends who have it can find you.') }}
             </p>
             <p class="text-slate-500 text-sm mt-1">
-              Lets people who already have your number find you in Chat and PAL. Never shown on your profile.
+              {{ $t('ui.lets_people_who_already_have_you_5d71', 'Lets people who already have your number find you in Chat and PAL. Never shown on your profile.') }}
             </p>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">Website</label>
+            <label class="block text-sm font-medium text-slate-300 mb-2">{{ $t('ui.website_2e8a', 'Website') }}</label>
             <input
               v-model="formData.website"
               type="url"
@@ -236,7 +236,7 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">Date of birth (DD/MM/YY)</label>
+            <label class="block text-sm font-medium text-slate-300 mb-2">{{ $t('ui.date_of_birth_dd_mm_yy_31a7', 'Date of birth (DD/MM/YY)') }}</label>
             <input
               v-model="formData.birth_date"
               type="text"
@@ -249,56 +249,56 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">Gender</label>
+            <label class="block text-sm font-medium text-slate-300 mb-2">{{ $t('ui.gender_8a75', 'Gender') }}</label>
             <select
               v-model="formData.gender"
               class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             >
-              <option value="">Not specified</option>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="other">Other</option>
-              <option value="prefer-not-to-say">Prefer not to say</option>
+              <option value="">{{ $t('ui.not_specified_60f1', 'Not specified') }}</option>
+              <option value="male">{{ $t('ui.male_3f3a', 'Male') }}</option>
+              <option value="female">{{ $t('ui.female_b7c1', 'Female') }}</option>
+              <option value="other">{{ $t('ui.other_6e6a', 'Other') }}</option>
+              <option value="prefer-not-to-say">{{ $t('ui.prefer_not_to_say_0e4b', 'Prefer not to say') }}</option>
             </select>
           </div>
         </div>
 
         <div class="bg-slate-800 rounded-lg p-6 border border-slate-700 space-y-4">
-          <h2 class="text-xl font-semibold text-white mb-1">Personal Info</h2>
-          <p class="text-slate-500 text-sm mb-2">Tick "Public" to show a detail on your profile. Unticked details are only visible to you.</p>
+          <h2 class="text-xl font-semibold text-white mb-1">{{ $t('ui.personal_info_87a4', 'Personal Info') }}</h2>
+          <p class="text-slate-500 text-sm mb-2">{{ $t('ui.tick_public_to_show_a_detail_on__4c8e', 'Tick "Public" to show a detail on your profile. Unticked details are only visible to you.') }}</p>
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">Marital status</label>
+            <label class="block text-sm font-medium text-slate-300 mb-2">{{ $t('ui.marital_status_c2f8', 'Marital status') }}</label>
             <div class="flex items-center gap-3">
               <select v-model="formData.marital_status" class="flex-1 min-w-0 px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
-                <option value="">Not specified</option>
+                <option value="">{{ $t('ui.not_specified_60f1', 'Not specified') }}</option>
                 <option v-for="status in maritalStatuses" :key="status" :value="status">{{ status }}</option>
               </select>
-              <label class="vis-toggle"><input v-model="formData.field_visibility.marital_status" type="checkbox" /> Public</label>
+              <label class="vis-toggle"><input v-model="formData.field_visibility.marital_status" type="checkbox" /> {{ $t('ui.public_dc5e', 'Public') }}</label>
             </div>
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">University / school</label>
+            <label class="block text-sm font-medium text-slate-300 mb-2">{{ $t('ui.university_school_1cbb', 'University / school') }}</label>
             <div class="flex items-center gap-3">
-              <input v-model="formData.university" type="text" maxlength="120" placeholder="e.g. University of Lagos" class="flex-1 min-w-0 px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
-              <label class="vis-toggle"><input v-model="formData.field_visibility.university" type="checkbox" /> Public</label>
+              <input v-model="formData.university" type="text" maxlength="120" :placeholder="$t('ui.e_g_university_of_lagos_1085', 'e.g. University of Lagos')" class="flex-1 min-w-0 px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              <label class="vis-toggle"><input v-model="formData.field_visibility.university" type="checkbox" /> {{ $t('ui.public_dc5e', 'Public') }}</label>
             </div>
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">Work / business</label>
+            <label class="block text-sm font-medium text-slate-300 mb-2">{{ $t('ui.work_business_723c', 'Work / business') }}</label>
             <div class="flex items-center gap-3">
-              <input v-model="formData.work" type="text" maxlength="120" placeholder="e.g. Designer at Viorp" class="flex-1 min-w-0 px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
-              <label class="vis-toggle"><input v-model="formData.field_visibility.work" type="checkbox" /> Public</label>
+              <input v-model="formData.work" type="text" maxlength="120" :placeholder="$t('ui.e_g_designer_at_viorp_4bf2', 'e.g. Designer at Viorp')" class="flex-1 min-w-0 px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              <label class="vis-toggle"><input v-model="formData.field_visibility.work" type="checkbox" /> {{ $t('ui.public_dc5e', 'Public') }}</label>
             </div>
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">Religion / denomination</label>
+            <label class="block text-sm font-medium text-slate-300 mb-2">{{ $t('ui.religion_denomination_13d5', 'Religion / denomination') }}</label>
             <div class="flex items-center gap-3">
-              <input v-model="formData.religion" type="text" maxlength="120" placeholder="e.g. Christianity — Catholic" class="flex-1 min-w-0 px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
-              <label class="vis-toggle"><input v-model="formData.field_visibility.religion" type="checkbox" /> Public</label>
+              <input v-model="formData.religion" type="text" maxlength="120" :placeholder="$t('ui.e_g_christianity_catholic_7f44', 'e.g. Christianity — Catholic')" class="flex-1 min-w-0 px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              <label class="vis-toggle"><input v-model="formData.field_visibility.religion" type="checkbox" /> {{ $t('ui.public_dc5e', 'Public') }}</label>
             </div>
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-2">Interests</label>
+            <label class="block text-sm font-medium text-slate-300 mb-2">{{ $t('ui.interests_3fc5', 'Interests') }}</label>
             <div class="flex flex-wrap gap-2 mb-2">
               <span v-for="tag in formData.interest_tags" :key="tag" class="inline-flex items-center gap-1 bg-blue-900/40 border border-blue-500/40 text-blue-200 text-sm rounded-full px-3 py-1">
                 {{ tag }}
@@ -310,17 +310,17 @@
                 v-model="interestDraft"
                 type="text"
                 maxlength="40"
-                placeholder="Type an interest and press Enter"
+                :placeholder="$t('ui.type_an_interest_and_press_enter_90fb', 'Type an interest and press Enter')"
                 class="flex-1 min-w-0 px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
                 @keydown.enter.prevent="addInterest"
                 @keydown.,.prevent="addInterest"
               />
-              <label class="vis-toggle"><input v-model="formData.field_visibility.interests" type="checkbox" /> Public</label>
+              <label class="vis-toggle"><input v-model="formData.field_visibility.interests" type="checkbox" /> {{ $t('ui.public_dc5e', 'Public') }}</label>
             </div>
             <p class="text-slate-500 text-xs mt-1">{{ formData.interest_tags.length }}/20</p>
           </div>
           <div class="border-t border-slate-700 pt-4">
-            <h3 class="text-sm font-semibold text-slate-300 mb-2">Show these on my profile</h3>
+            <h3 class="text-sm font-semibold text-slate-300 mb-2">{{ $t('ui.show_these_on_my_profile_fe20', 'Show these on my profile') }}</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <label v-for="key in basicVisibilityFields" :key="key" class="vis-toggle justify-between bg-slate-900/50 rounded-lg px-3 py-2">
                 <span>{{ fieldLabels[key] }}</span>
@@ -331,7 +331,7 @@
         </div>
 
         <div class="bg-slate-800 rounded-lg p-6 border border-slate-700 space-y-4">
-          <h2 class="text-xl font-semibold text-white mb-4">Privacy & Notifications</h2>
+          <h2 class="text-xl font-semibold text-white mb-4">{{ $t('ui.privacy_notifications_756d', 'Privacy & Notifications') }}</h2>
 
           <label class="flex items-center gap-3 cursor-pointer">
             <input
@@ -341,8 +341,8 @@
               :disabled="isSubmitting"
             />
             <span class="text-slate-300">
-              Lock my profile
-              <p class="text-slate-500 text-sm">People who aren't your PALs only see your name, photo, bio and counts — no personal info or posts.</p>
+              {{ $t('ui.lock_my_profile_d239', 'Lock my profile') }}
+              <p class="text-slate-500 text-sm">{{ $t('ui.people_who_aren_t_your_pals_only_8003', 'People who aren\'t your PALs only see your name, photo, bio and counts — no personal info or posts.') }}</p>
             </span>
           </label>
 
@@ -354,8 +354,8 @@
               :disabled="isSubmitting"
             />
             <span class="text-slate-300">
-              Show when I'm online
-              <p class="text-slate-500 text-sm">When off, nobody sees you as online or your last-seen time, on your profile or in chat.</p>
+              {{ $t('ui.show_when_i_m_online_1b9e', 'Show when I\'m online') }}
+              <p class="text-slate-500 text-sm">{{ $t('ui.when_off_nobody_sees_you_as_onli_8888', 'When off, nobody sees you as online or your last-seen time, on your profile or in chat.') }}</p>
             </span>
           </label>
 
@@ -367,8 +367,8 @@
               :disabled="isSubmitting"
             />
             <span class="text-slate-300">
-              Make my profile private
-              <p class="text-slate-500 text-sm">Only approved followers can see your profile</p>
+              {{ $t('ui.make_my_profile_private_c2a8', 'Make my profile private') }}
+              <p class="text-slate-500 text-sm">{{ $t('ui.only_approved_followers_can_see__6454', 'Only approved followers can see your profile') }}</p>
             </span>
           </label>
 
@@ -380,8 +380,8 @@
               :disabled="isSubmitting"
             />
             <span class="text-slate-300">
-              Hide the accounts I follow
-              <p class="text-slate-500 text-sm">Others still see your following count, but not the list. Your followers stay public.</p>
+              {{ $t('ui.hide_the_accounts_i_follow_3b89', 'Hide the accounts I follow') }}
+              <p class="text-slate-500 text-sm">{{ $t('ui.others_still_see_your_following__d662', 'Others still see your following count, but not the list. Your followers stay public.') }}</p>
             </span>
           </label>
 
@@ -393,8 +393,8 @@
               :disabled="isSubmitting"
             />
             <span class="text-slate-300">
-              Receive email notifications
-              <p class="text-slate-500 text-sm">Get updates about your account activity</p>
+              {{ $t('ui.receive_email_notifications_5614', 'Receive email notifications') }}
+              <p class="text-slate-500 text-sm">{{ $t('ui.get_updates_about_your_account_a_da1a', 'Get updates about your account activity') }}</p>
             </span>
           </label>
         </div>
@@ -403,7 +403,7 @@
           <div class="flex items-start gap-3">
             <Icon name="mdi:alert-circle" class="w-6 h-6 text-red-500 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 class="text-red-400 font-semibold">Error Saving Profile</h3>
+              <h3 class="text-red-400 font-semibold">{{ $t('ui.error_saving_profile_ab34', 'Error Saving Profile') }}</h3>
               <p class="text-red-300 text-sm mt-1">{{ formError }}</p>
             </div>
           </div>
@@ -413,7 +413,7 @@
           <div class="flex items-start gap-3">
             <Icon name="mdi:check-circle" class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 class="text-green-400 font-semibold">Profile Updated</h3>
+              <h3 class="text-green-400 font-semibold">{{ $t('ui.profile_updated_0662', 'Profile Updated') }}</h3>
               <p class="text-green-300 text-sm mt-1">{{ successText }}</p>
             </div>
           </div>
@@ -436,7 +436,7 @@
             class="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
           >
             <Icon name="mdi:close" class="w-5 h-5" />
-            <span>Cancel</span>
+            <span>{{ $t('ui.cancel_77df', 'Cancel') }}</span>
           </NuxtLink>
         </div>
       </form>

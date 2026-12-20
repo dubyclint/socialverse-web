@@ -21,7 +21,7 @@
       <!-- Post Content -->
       <textarea 
         v-model="postContent" 
-        placeholder="What's on your mind?"
+        :placeholder="$t('ui.what_s_on_your_mind_1a5b', 'What\'s on your mind?')"
         class="post-textarea"
         rows="4"
         maxlength="2000"
@@ -36,7 +36,7 @@
 
       <!-- Media Preview with Upload Progress -->
       <div v-if="previewUrl" class="media-preview">
-        <img :src="previewUrl" alt="Preview" class="preview-image" />
+        <img :src="previewUrl" :alt="$t('ui.preview_f1fb', 'Preview')" class="preview-image" />
         <button @click="removeMedia" class="remove-media">✕</button>
         
         <!-- Upload Progress Bar -->
@@ -51,12 +51,12 @@
       <!-- Music track + trimmer for photo/video posts -->
       <div v-if="previewUrl && showMusic" class="music-panel">
         <div class="music-tabs">
-          <button type="button" :class="{ on: musicTab === 'catalog' }" @click="musicTab = 'catalog'">Royalty-free</button>
-          <button type="button" :class="{ on: musicTab === 'device' }" @click="musicTab = 'device'">From device</button>
-          <button type="button" class="music-close" @click="clearMusic">Remove music</button>
+          <button type="button" :class="{ on: musicTab === 'catalog' }" @click="musicTab = 'catalog'">{{ $t('ui.royalty_free_9897', 'Royalty-free') }}</button>
+          <button type="button" :class="{ on: musicTab === 'device' }" @click="musicTab = 'device'">{{ $t('ui.from_device_f831', 'From device') }}</button>
+          <button type="button" class="music-close" @click="clearMusic">{{ $t('ui.remove_music_17e5', 'Remove music') }}</button>
         </div>
         <div v-if="musicTab === 'catalog'" class="music-catalog">
-          <input v-model.trim="musicQuery" class="music-search" placeholder="Search music" @keyup.enter="loadTracks" />
+          <input v-model.trim="musicQuery" class="music-search" :placeholder="$t('ui.search_music_f985', 'Search music')" @keyup.enter="loadTracks" />
           <p v-if="tracksError" class="error-message">{{ tracksError }}</p>
           <button v-for="t in tracks" :key="t.id" type="button" class="music-track" :class="{ on: selectedAudio?.id === t.id }" @click="pickTrack(t)">
             <img v-if="t.artwork" :src="t.artwork" alt="" />
@@ -85,24 +85,24 @@
       <!-- Action Buttons -->
       <div class="post-actions">
         <div class="action-buttons">
-          <button @click="toggleEmojiPicker" class="action-btn" title="Add emoji">
+          <button @click="toggleEmojiPicker" class="action-btn" :title="$t('ui.add_emoji_826b', 'Add emoji')">
             😊
           </button>
           <button 
             @click="triggerFileInput" 
             class="action-btn" 
-            title="Add photo/video"
+            :title="$t('ui.add_photo_video_d35c', 'Add photo/video')"
             :disabled="uploading"
           >
             🖼️
           </button>
-          <button v-if="previewUrl" type="button" class="action-btn" title="Add music" @click="openMusic">
+          <button v-if="previewUrl" type="button" class="action-btn" :title="$t('ui.add_music_634d', 'Add music')" @click="openMusic">
             🎵
           </button>
-          <button @click="addGif" class="action-btn" title="Add GIF">
-            GIF
+          <button @click="addGif" class="action-btn" :title="$t('ui.add_gif_c609', 'Add GIF')">
+            {{ $t('ui.gif_758f', 'GIF') }}
           </button>
-          <button @click="togglePrivacy" class="action-btn" title="Privacy">
+          <button @click="togglePrivacy" class="action-btn" :title="$t('ui.privacy_cf01', 'Privacy')">
             {{ privacyIcon }}
           </button>
         </div>

@@ -11,35 +11,35 @@
 
     <!-- A: request statement -->
     <div v-if="option === 'A'" class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-      <label class="block text-xs text-slate-400">Transactions
+      <label class="block text-xs text-slate-400">{{ $t('ui.transactions_1e32', 'Transactions') }}
         <select v-model="form.filter" class="field">
           <option v-for="(label, key) in FILTERS" :key="key" :value="key">{{ label }}</option>
         </select>
       </label>
       <div class="grid grid-cols-2 gap-3">
-        <label class="block text-xs text-slate-400">From<input v-model="form.start" type="date" :min="minDate" :max="today" class="field"></label>
-        <label class="block text-xs text-slate-400">To<input v-model="form.end" type="date" :min="form.start || minDate" :max="today" class="field"></label>
+        <label class="block text-xs text-slate-400">{{ $t('ui.from_3f66', 'From') }}<input v-model="form.start" type="date" :min="minDate" :max="today" class="field"></label>
+        <label class="block text-xs text-slate-400">{{ $t('ui.to_ae79', 'To') }}<input v-model="form.end" type="date" :min="form.start || minDate" :max="today" class="field"></label>
       </div>
-      <label class="block text-xs text-slate-400">Document
-        <select v-model="form.format" class="field"><option value="pdf">PDF</option><option value="word">Word</option></select>
+      <label class="block text-xs text-slate-400">{{ $t('ui.document_e214', 'Document') }}
+        <select v-model="form.format" class="field"><option value="pdf">{{ $t('ui.pdf_d613', 'PDF') }}</option><option value="word">{{ $t('ui.word_4436', 'Word') }}</option></select>
       </label>
-      <p class="text-[11px] text-slate-500">Up to 7 years per statement. History is kept 7 years. Fee: {{ fees.statement }} PEW.</p>
+      <p class="text-[11px] text-slate-500">{{ $t('ui.up_to_7_years_per_statement_hist_be8e', 'Up to 7 years per statement. History is kept 7 years. Fee:') }} {{ fees.statement }} {{ $t('ui.pew_5cb6', 'PEW.') }}</p>
       <button class="btn-primary" :disabled="busy" @click="requestStatement">{{ busy ? 'Preparing…' : `Get statement (${fees.statement} PEW)` }}</button>
     </div>
 
     <!-- B: my statements & codes -->
     <div v-if="option === 'B'" class="space-y-3">
-      <p v-if="!statements.length" class="text-sm text-slate-400 text-center p-6 bg-slate-900 border border-slate-800 rounded-xl">No statements yet.</p>
+      <p v-if="!statements.length" class="text-sm text-slate-400 text-center p-6 bg-slate-900 border border-slate-800 rounded-xl">{{ $t('ui.no_statements_yet_e99e', 'No statements yet.') }}</p>
       <article v-for="s in statements" :key="s.id" class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
         <div class="flex flex-wrap justify-between gap-2">
           <b class="font-mono text-white">{{ s.statement_code }}</b>
           <span class="text-xs text-slate-400">{{ FILTERS[s.filter] || s.filter }} · {{ s.period_start }} → {{ s.period_end }}</span>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button class="btn" :disabled="busy" @click="download(s, 'pdf')">Download PDF</button>
-          <button class="btn" :disabled="busy" @click="download(s, 'word')">Download Word</button>
-          <button class="btn" @click="openDoc(s, 'pdf')">Print</button>
-          <button class="btn" :disabled="busy" @click="createCode(s)">New verification code ({{ fees.verify_code }} PEW per 30 days)</button>
+          <button class="btn" :disabled="busy" @click="download(s, 'pdf')">{{ $t('ui.download_pdf_98e5', 'Download PDF') }}</button>
+          <button class="btn" :disabled="busy" @click="download(s, 'word')">{{ $t('ui.download_word_f98e', 'Download Word') }}</button>
+          <button class="btn" @click="openDoc(s, 'pdf')">{{ $t('ui.print_5b22', 'Print') }}</button>
+          <button class="btn" :disabled="busy" @click="createCode(s)">{{ $t('ui.new_verification_code_baac', 'New verification code (') }}{{ fees.verify_code }} {{ $t('ui.pew_per_30_days_5c18', 'PEW per 30 days)') }}</button>
           <select v-model="durations[s.id]" class="field !w-auto !mt-0">
             <option v-for="d in DURATIONS" :key="d.ms" :value="d.ms">{{ d.label }}</option>
           </select>
@@ -47,37 +47,37 @@
         <div v-for="c in s.codes" :key="c.id" class="flex flex-wrap items-center gap-2 text-xs border-t border-slate-800 pt-2">
           <span class="font-mono text-white">{{ c.code }}</span>
           <span :class="codeLive(c) ? 'text-emerald-400' : 'text-slate-500'">{{ codeLive(c) ? `valid until ${new Date(c.expires_at).toLocaleString()}` : (c.is_active ? 'expired' : 'deactivated') }}</span>
-          <span class="text-slate-400">{{ c.uses }}/{{ c.max_uses }} uses</span>
-          <button v-if="c.is_active" class="btn" :disabled="busy" @click="codeAction(s, c, 'extend')">Extend ({{ fees.extend }} PEW)</button>
-          <button v-if="c.is_active" class="btn" :disabled="busy" @click="codeAction(s, c, 'deactivate')">Deactivate</button>
+          <span class="text-slate-400">{{ c.uses }}/{{ c.max_uses }} {{ $t('ui.uses_a7e2', 'uses') }}</span>
+          <button v-if="c.is_active" class="btn" :disabled="busy" @click="codeAction(s, c, 'extend')">{{ $t('ui.extend_4f23', 'Extend (') }}{{ fees.extend }} {{ $t('ui.pew_25d8', 'PEW)') }}</button>
+          <button v-if="c.is_active" class="btn" :disabled="busy" @click="codeAction(s, c, 'deactivate')">{{ $t('ui.deactivate_d65d', 'Deactivate') }}</button>
         </div>
-        <p class="text-[11px] text-slate-500">Externally verified {{ s.verifications.filter(v => v.outcome === 'verified').length }}/{{ maxExternal }} times.</p>
+        <p class="text-[11px] text-slate-500">{{ $t('ui.externally_verified_6e32', 'Externally verified') }} {{ s.verifications.filter(v => v.outcome === 'verified').length }}/{{ maxExternal }} {{ $t('ui.times_11a5', 'times.') }}</p>
       </article>
     </div>
 
     <!-- C: verify someone's statement -->
     <div v-if="option === 'C'" class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-      <p class="text-xs text-slate-400">Requires KYC or a verified badge. Each code works 3 times; a statement can be verified by 2 external parties.</p>
-      <input v-model="verifyForm.statementCode" class="field font-mono uppercase" placeholder="Statement ID" maxlength="24">
-      <input v-model="verifyForm.code" class="field font-mono uppercase" placeholder="Verification code" maxlength="24">
-      <button class="btn-primary" :disabled="busy" @click="verify">Verify statement</button>
+      <p class="text-xs text-slate-400">{{ $t('ui.requires_kyc_or_a_verified_badge_a119', 'Requires KYC or a verified badge. Each code works 3 times; a statement can be verified by 2 external parties.') }}</p>
+      <input v-model="verifyForm.statementCode" class="field font-mono uppercase" :placeholder="$t('ui.statement_id_a0ff', 'Statement ID')" maxlength="24">
+      <input v-model="verifyForm.code" class="field font-mono uppercase" :placeholder="$t('ui.verification_code_80f2', 'Verification code')" maxlength="24">
+      <button class="btn-primary" :disabled="busy" @click="verify">{{ $t('ui.verify_statement_3124', 'Verify statement') }}</button>
       <div v-if="verified" class="border border-emerald-600/50 bg-emerald-600/10 rounded-xl p-3 text-sm space-y-1">
-        <b class="text-emerald-400">Genuine Viorp statement</b>
+        <b class="text-emerald-400">{{ $t('ui.genuine_viorp_statement_786a', 'Genuine Viorp statement') }}</b>
         <p>{{ verified.holder?.name }} · {{ verified.period_start }} → {{ verified.period_end }}</p>
-        <p v-if="verified.totals?.opening_balance != null">Opening {{ fmt(verified.totals.opening_balance) }} · Closing {{ fmt(verified.totals.closing_balance) }} PEW</p>
-        <p>Credits {{ fmt(verified.totals?.credit) }} · Debits {{ fmt(verified.totals?.debit) }} · Net {{ fmt(verified.totals?.net) }} PEW · {{ verified.totals?.count }} lines</p>
+        <p v-if="verified.totals?.opening_balance != null">{{ $t('ui.opening_56e4', 'Opening') }} {{ fmt(verified.totals.opening_balance) }} {{ $t('ui.closing_e65e', '· Closing') }} {{ fmt(verified.totals.closing_balance) }} {{ $t('ui.pew_b56e', 'PEW') }}</p>
+        <p>{{ $t('ui.credits_bfac', 'Credits') }} {{ fmt(verified.totals?.credit) }} {{ $t('ui.debits_974f', '· Debits') }} {{ fmt(verified.totals?.debit) }} {{ $t('ui.net_6585', '· Net') }} {{ fmt(verified.totals?.net) }} {{ $t('ui.pew_2716', 'PEW ·') }} {{ verified.totals?.count }} {{ $t('ui.lines_8525', 'lines') }}</p>
       </div>
     </div>
 
     <!-- D: verification queue -->
     <div v-if="option === 'D'" class="bg-slate-900 border border-slate-800 rounded-xl divide-y divide-slate-800">
-      <p v-if="!queue.verifiedByMe.length && !queue.checksOnMine.length" class="text-sm text-slate-400 p-6 text-center">No verifications in the last 6 months.</p>
+      <p v-if="!queue.verifiedByMe.length && !queue.checksOnMine.length" class="text-sm text-slate-400 p-6 text-center">{{ $t('ui.no_verifications_in_the_last_6_m_d239', 'No verifications in the last 6 months.') }}</p>
       <div v-for="v in queue.checksOnMine" :key="v.id" class="px-4 py-3 text-xs">
         <b class="text-white">{{ v.verifier_name || 'Someone' }}</b> {{ v.outcome === 'verified' ? 'verified' : 'failed to verify' }} <span class="font-mono">{{ v.statement_code }}</span>
         <span class="text-slate-500"> · {{ new Date(v.created_at).toLocaleString() }}{{ v.reason ? ` · ${v.reason}` : '' }}</span>
       </div>
       <div v-for="v in queue.verifiedByMe" :key="v.id" class="px-4 py-3 text-xs">
-        You {{ v.outcome === 'verified' ? 'verified' : 'tried' }} <span class="font-mono">{{ v.wallet_statements?.statement_code }}</span>
+        {{ $t('ui.you_905c', 'You') }} {{ v.outcome === 'verified' ? 'verified' : 'tried' }} <span class="font-mono">{{ v.wallet_statements?.statement_code }}</span>
         <span class="text-slate-500"> · {{ v.wallet_statements?.holder?.name }} · {{ new Date(v.created_at).toLocaleString() }}</span>
       </div>
     </div>

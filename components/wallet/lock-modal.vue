@@ -2,12 +2,12 @@
   <div v-if="open" class="wl-backdrop" role="dialog" aria-modal="true" aria-labelledby="wl-title">
     <form class="wl-card" @submit.prevent="submit">
       <div class="wl-icon">🔒</div>
-      <h2 id="wl-title" class="wl-title">Wallet locked</h2>
-      <p class="wl-text">For your security, enter your password to open your wallet, withdraw or trade P2P.</p>
-      <input v-model="password" type="password" autocomplete="current-password" class="wl-input" placeholder="Password" required>
+      <h2 id="wl-title" class="wl-title">{{ $t('ui.wallet_locked_247d', 'Wallet locked') }}</h2>
+      <p class="wl-text">{{ $t('ui.for_your_security_enter_your_pas_28c0', 'For your security, enter your password to open your wallet, withdraw or trade P2P.') }}</p>
+      <input v-model="password" type="password" autocomplete="current-password" class="wl-input" :placeholder="$t('ui.password_8be3', 'Password')" required>
       <p v-if="error" class="wl-error">{{ error }}</p>
       <button type="submit" class="wl-btn" :disabled="busy || !password">{{ busy ? 'Checking…' : 'Unlock' }}</button>
-      <button type="button" class="wl-link" @click="leave">Not now</button>
+      <button type="button" class="wl-link" @click="leave">{{ $t('ui.not_now_e457', 'Not now') }}</button>
     </form>
   </div>
 </template>

@@ -5,7 +5,7 @@
         <NuxtLink to="/feed" class="sidebar-logo">
           <Logo size="md" text="Viorp" />
         </NuxtLink>
-        <button @click="closeSidebar" class="sidebar-close md:hidden" aria-label="Close Navigation Menu">
+        <button @click="closeSidebar" class="sidebar-close md:hidden" :aria-label="$t('ui.close_navigation_menu_ab8d', 'Close Navigation Menu')">
           <Icon name="x" size="24" />
         </button>
       </div>
@@ -93,7 +93,7 @@
             v-if="!isNative"
             @click="toggleSidebar"
             class="sidebar-toggle md:hidden"
-            aria-label="Open Navigation Menu"
+            :aria-label="$t('ui.open_navigation_menu_58eb', 'Open Navigation Menu')"
           >
             <Icon name="menu" size="24" />
           </button>
@@ -105,19 +105,19 @@
 
         <div class="header-right">
           <slot name="header-actions">
-            <button class="icon-btn hidden sm:flex" @click="toggleSearch" aria-label="Search">
+            <button class="icon-btn hidden sm:flex" @click="toggleSearch" :aria-label="$t('ui.search_bce0', 'Search')">
               <Icon name="search" size="20" />
             </button>
             
             <ClientOnly>
-              <button class="icon-btn" @click="toggleNotifications" aria-label="View Notifications">
+              <button class="icon-btn" @click="toggleNotifications" :aria-label="$t('ui.view_notifications_2628', 'View Notifications')">
                 <Icon name="bell" size="20" />
                 <span v-if="unreadCount > 0" class="badge">{{ unreadCount }}</span>
               </button>
             </ClientOnly>
             
             <ClientOnly>
-              <button class="icon-btn" @click="toggleUserMenu" aria-label="User Menu">
+              <button class="icon-btn" @click="toggleUserMenu" :aria-label="$t('ui.user_menu_34e6', 'User Menu')">
                 <Icon name="user" size="20" />
               </button>
             </ClientOnly>
