@@ -7,14 +7,21 @@ import { ref, computed } from 'vue'
 import { useUserSettings } from '~/composables/use-user-settings'
 
 const STANDARD_MAX_EDGE = 1600
+const HD_MAX_EDGE = 2560
+const webpSupported = (() => {
+  try { return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp') } catch { return false }
+})
 
-/** Downsize a photo in the browser; returns the original when it is already small or not a raster image. */
-const downscaleImage = async (file: File): Promise<File> => {
+/**
+ * Re-encodes photos in the browser (WebP where supported, else JPEG) and caps their size, which typically
+ * turns a 4 MB phone photo into a few hundred KB. Returns the original when that would not be smaller.
+ */
+const downscaleImage = async (file: File, maxEdge = STANDARD_MAX_EDGE): Promise<File> => {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file
   const bitmap = await createImageBitmap(file).catch(() => null)
   if (!bitmap) return file
-  const scale = Math.min(1, STANDARD_MAX_EDGE / Math.max(bitmap.width, bitmap.height))
-  if (scale === 1) {
+  const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height))
+  if (scale === 1 && file.size < 400 * 1024) {
     bitmap.close()
     return file
   }
@@ -23,10 +30,34 @@ const downscaleImage = async (file: File): Promise<File> => {
   canvas.height = Math.round(bitmap.height * scale)
   canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
   bitmap.close()
-  const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85))
+  const type = webpSupported() ? 'image/webp' : 'image/jpeg'
+  const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, 0.82))
   if (!blob || blob.size >= file.size) return file
-  return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' })
+  return new File([blob], file.name.replace(/\.\w+$/, '') + (type === 'image/webp' ? '.webp' : '.jpg'), { type })
 }
+
+/** First clear frame of a video as a small JPEG, for grids and posters (no <video> needed to show it). */
+const captureVideoFrame = (file: File): Promise<Blob | null> => new Promise((resolve) => {
+  const url = URL.createObjectURL(file)
+  const video = document.createElement('video')
+  const done = (blob: Blob | null) => { URL.revokeObjectURL(url); video.removeAttribute('src'); resolve(blob) }
+  const timer = setTimeout(() => done(null), 8000)
+  video.muted = true
+  video.playsInline = true
+  video.preload = 'auto'
+  video.onloadeddata = () => { video.currentTime = Math.min(1, (video.duration || 2) / 3) }
+  video.onseeked = () => {
+    clearTimeout(timer)
+    const scale = Math.min(1, 540 / Math.max(video.videoWidth, video.videoHeight))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(video.videoWidth * scale))
+    canvas.height = Math.max(1, Math.round(video.videoHeight * scale))
+    canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height)
+    canvas.toBlob(done, 'image/jpeg', 0.75)
+  }
+  video.onerror = () => { clearTimeout(timer); done(null) }
+  video.src = url
+})
 
 interface UploadProgress {
   loaded: number
@@ -96,6 +127,19 @@ export const useFileUpload = () => {
     xhr.send(body)
   })
 
+  /** Best effort: a missing poster only means grids show a placeholder. */
+  const uploadPoster = async (video: File, bucket: string, videoPath: string) => {
+    try {
+      const blob = await captureVideoFrame(video)
+      if (!blob) return
+      const ticket = await $fetch<{ signedUrl: string }>('/api/upload/sign', {
+        method: 'POST',
+        body: { bucket, filename: 'poster.jpg', mimeType: 'image/jpeg', size: blob.size, posterFor: videoPath }
+      })
+      await fetch(ticket.signedUrl, { method: 'PUT', body: blob, headers: { 'content-type': 'image/jpeg', 'cache-control': 'max-age=31536000', 'x-upsert': 'true' } })
+    } catch { /* no poster */ }
+  }
+
   /** Browser → storage via a signed URL, so big files skip the web servers entirely. */
   const uploadDirect = async (file: File, bucket: string): Promise<UploadedFile | 'unsupported'> => {
     let ticket: { bucket: string, path: string, signedUrl: string, publicUrl: string }
@@ -120,6 +164,8 @@ export const useFileUpload = () => {
       method: 'POST',
       body: { bucket: ticket.bucket, path: ticket.path, filename: file.name }
     })
+
+    if (file.type.startsWith('video/')) void uploadPoster(file, ticket.bucket, ticket.path)
 
     return {
       url: ticket.publicUrl,
@@ -156,7 +202,7 @@ export const useFileUpload = () => {
 
       if (options.optimize) {
         await loadUserSettings()
-        if (userSettings.value.storage_data.uploadQuality === 'standard') file = await downscaleImage(file)
+        file = await downscaleImage(file, userSettings.value.storage_data.uploadQuality === 'standard' ? STANDARD_MAX_EDGE : HD_MAX_EDGE)
       }
 
       const direct = await uploadDirect(file, bucket)

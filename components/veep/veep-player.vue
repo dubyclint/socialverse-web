@@ -1,5 +1,7 @@
 <template>
-  <div ref="root" class="vp" @click="togglePlay">
+  <div ref="root" class="vp" :class="{ fit: !portrait }" @click="togglePlay" @contextmenu.prevent>
+    <!-- Landscape/square media is shown whole (no cropped text) over a blurred fill, like TikTok/Reels. -->
+    <img v-if="!portrait && !fillFailed && (fill || !video)" class="vp-fill" :src="fill || src" alt="" aria-hidden="true" draggable="false" @error="fillFailed = true">
     <video
       v-if="video"
       ref="el"
@@ -15,12 +17,13 @@
       disableremoteplayback
       controlslist="nodownload noplaybackrate noremoteplayback"
       @contextmenu.prevent
+      @loadedmetadata="e => measure((e.target as HTMLVideoElement).videoWidth, (e.target as HTMLVideoElement).videoHeight)"
       @timeupdate="onTime"
       @ended="loops++"
       @waiting="stalled = true"
       @playing="stalled = false"
     />
-    <img v-else class="vp-media" :src="src" :loading="near ? 'eager' : 'lazy'" alt="" decoding="async">
+    <img v-else class="vp-media" :src="src" :loading="near ? 'eager' : 'lazy'" alt="" decoding="async" draggable="false" @load="e => measure((e.target as HTMLImageElement).naturalWidth, (e.target as HTMLImageElement).naturalHeight)">
     <div v-if="video && stalled && active" class="vp-spin" />
     <div v-if="video && paused && active" class="vp-play" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
@@ -32,6 +35,11 @@
 import { acquireMediaBlob, releaseMediaBlob } from '~/composables/useMediaBlob'
 /** One full-screen Veep media canvas: pre-buffers when near, plays when active, crossfades audio, reports watch time. */
 const props = defineProps<{ src: string, video: boolean, active: boolean, near: boolean, muted: boolean, lowData: boolean, poster?: string, engagedSeconds?: number, trackId?: string }>()
+/** Tall media (≤ 0.75 wide per 1 high) fills the screen; anything wider is letterboxed instead of cropped. */
+const portrait = ref(true)
+const measure = (w: number, h: number) => { if (w && h) portrait.value = w / h <= 0.75 }
+const fill = computed(() => props.poster || null)
+const fillFailed = ref(false)
 const emit = defineEmits<{ watched: [{ watchMs: number, completed: boolean, loops: number }], engaged: [seconds: number], viewed: [id: string] }>()
 const root = ref<HTMLElement | null>(null)
 // Organic Veeps count a view after 1.5 s at 60% visibility (ads pass no trackId).
@@ -120,8 +128,11 @@ onBeforeUnmount(() => { if (props.active) flush(); if (fade) clearInterval(fade)
 </script>
 
 <style scoped>
-.vp { position: absolute; inset: 0; background: #000; }
-.vp-media { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vp { position: absolute; inset: 0; background: #000; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.vp-media { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+video.vp-media { pointer-events: auto; }
+.vp.fit .vp-media { object-fit: contain; }
+.vp-fill { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) brightness(.55); transform: scale(1.1); pointer-events: none; }
 .vp-spin { position: absolute; top: 50%; left: 50%; width: 36px; height: 36px; margin: -18px; border: 3px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: vps .8s linear infinite; }
 .vp-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: rgba(0,0,0,.35); color: rgba(255,255,255,.9); pointer-events: none; }
 @keyframes vps { to { transform: rotate(360deg) } }

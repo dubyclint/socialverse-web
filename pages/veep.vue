@@ -17,11 +17,15 @@
             :muted="muted"
             :low-data="lowData"
             :track-id="it.post.id"
+            :poster="posterOf(mediaOf(it.post)) || undefined"
             @watched="w => track(it.post.id, w)"
             @viewed="countView(it.post)"
             :engaged-seconds="adEngagedSeconds"
             @engaged="sec => requestViewAd(it.post.id, sec)"
           />
+          <div v-else class="veep-textcard" :style="{ background: quoteBg(it.post) }" @contextmenu.prevent>
+            <p :class="{ long: (it.post.content || '').length > 120 }">{{ it.post.content }}</p>
+          </div>
           <div v-if="viewAd && viewAd.postId === it.post.id" class="veep-view-ad" @click="viewAdClick">
             <img v-if="viewAd.ad.creativeUrl" :src="viewAd.ad.creativeUrl" alt="" @load="viewAdRendered" @error="settleViewAd('rendered_failed')">
             <div><small>Sponsored</small><b>{{ viewAd.ad.headline || viewAd.ad.title }}</b></div>
@@ -33,7 +37,7 @@
               <VerifiedBadge v-if="it.post.author.verified" :type="it.post.author.verified_type" :size="15" />
               <small class="veep-author-user">@{{ it.post.author.username }}</small>
             </NuxtLink>
-            <p class="veep-text" :class="{ open: openText === it.post.id }" @click="openText = openText === it.post.id ? null : it.post.id">{{ it.post.content }}</p>
+            <p v-if="mediaOf(it.post)" class="veep-text" :class="{ open: openText === it.post.id }" @click="openText = openText === it.post.id ? null : it.post.id">{{ it.post.content }}</p>
             <p v-if="it.post.hashtags?.length" class="veep-tags">{{ it.post.hashtags.map(h => '#' + h).join(' ') }}</p>
           </div>
           <div class="veep-actions">
@@ -129,8 +133,12 @@
         <div class="lib-tabs"><button v-for="k in libKinds" :key="k" :class="{ on: libKind === k }" @click="loadLibrary(k)">{{ k }}</button></div>
         <div class="lib-grid">
           <NuxtLink v-for="p in library" :key="p.id" :to="`/veep?start=${p.id}`" class="lib-cell" @click="libOpen = false">
-            <video v-if="p.media_urls?.[0] && isVideo(p.media_urls[0])" :src="p.media_urls[0]" preload="metadata" muted />
-            <img v-else-if="p.media_urls?.[0]" :src="p.media_urls[0]" alt="" loading="lazy">
+            <template v-if="p.media_urls?.[0] && isVideo(p.media_urls[0])">
+              <img v-if="!noPoster.has(p.id)" :src="posterOf(p.media_urls[0])!" alt="" loading="lazy" draggable="false" @error="noPoster.add(p.id)">
+              <div v-else class="lib-video-ph">▶</div>
+            </template>
+            <img v-else-if="p.media_urls?.[0]" :src="p.media_urls[0]" alt="" loading="lazy" draggable="false">
+            <div v-else class="lib-text" :style="{ background: QUOTE_BACKGROUNDS[parsePostStyle(p.post_style)?.bg ?? 'night'] }">{{ (p.content || '').slice(0, 80) }}</div>
             <span>▶ {{ n(p.views_count || 0) }}</span>
           </NuxtLink>
           <p v-if="!library.length" class="muted">Nothing here yet</p>
@@ -144,6 +152,8 @@
 import VerifiedBadge from '~/components/VerifiedBadge.vue'
 import { useStatusRings } from '~/composables/useStatusRings'
 import VeepPlayer from '~/components/veep/veep-player.vue'
+import { posterOf } from '~/shared/media-poster'
+import { QUOTE_BACKGROUNDS, parsePostStyle } from '~/shared/post-style'
 import type { FeedItem, RankedPost } from '~/server/utils/feed-ranker'
 import { usePublicOrigin } from '~/composables/usePublicOrigin'
 const publicOrigin = usePublicOrigin()
@@ -325,7 +335,9 @@ const hide = (p: RankedPost) => {
 const libKinds = ['watched', 'liked', 'saved', 'shared'] as const
 const libOpen = ref(false)
 const libKind = ref<typeof libKinds[number]>('watched')
-const library = ref<{ id: string, media_urls: string[] | null, views_count: number }[]>([])
+const library = ref<{ id: string, media_urls: string[] | null, views_count: number, content?: string | null, post_style?: unknown }[]>([])
+const noPoster = reactive(new Set<string>())
+const quoteBg = (p: RankedPost) => QUOTE_BACKGROUNDS[parsePostStyle((p as { post_style?: unknown }).post_style)?.bg ?? 'night']
 const loadLibrary = async (k: typeof libKinds[number]) => {
   libKind.value = k
   try { library.value = (await $fetch<{ items: typeof library.value }>('/api/veep/library', { query: { kind: k } })).items } catch { library.value = [] }
@@ -382,7 +394,11 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.veep { position: fixed; inset: 0; background: #000; color: #fff; z-index: 50; }
+.veep { position: fixed; inset: 0; background: #000; color: #fff; z-index: 50; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.veep input, .veep textarea { user-select: text; -webkit-user-select: text; }
+.veep-textcard { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 80px 28px 140px; text-align: center; }
+.veep-textcard p { margin: 0; font-size: 26px; line-height: 1.35; font-weight: 800; color: #fff; white-space: pre-wrap; word-break: break-word; text-shadow: 0 1px 4px rgba(0,0,0,.35); max-height: 100%; overflow-y: auto; }
+.veep-textcard p.long { font-size: 20px; }
 .veep-scroll { height: 100dvh; overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; }
 .veep-scroll::-webkit-scrollbar { display: none; }
 .veep-card { position: relative; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; }
@@ -418,7 +434,7 @@ onMounted(() => {
 .veep-bottom small { font-size: 10px; }
 .veep-empty { height: 100dvh; display: flex; align-items: center; justify-content: center; color: #aaa; }
 .sheet-bg { position: absolute; inset: 0; z-index: 40; background: rgba(0,0,0,.4); display: flex; align-items: flex-end; }
-.sheet { width: 100%; max-height: 70dvh; background: #111827; border-radius: 14px 14px 0 0; display: flex; flex-direction: column; animation: up .2s ease-out; }
+.sheet { width: 100%; max-height: 70dvh; min-height: 0; overflow: hidden; background: #111827; border-radius: 14px 14px 0 0; display: flex; flex-direction: column; animation: up .2s ease-out; }
 .sheet.small { max-height: 50dvh; }
 .sheet header { display: flex; justify-content: space-between; padding: 12px 14px; font-weight: 700; border-bottom: 1px solid #1f2937; }
 .sheet header button { background: none; border: 0; color: #fff; }
@@ -435,9 +451,12 @@ onMounted(() => {
 .lib-tabs { display: flex; gap: 6px; padding: 8px 14px; }
 .lib-tabs button { text-transform: capitalize; background: #1f2937; color: #ccc; border: 0; border-radius: 14px; padding: 4px 12px; font-size: 13px; }
 .lib-tabs button.on { background: #fff; color: #000; }
-.lib-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; overflow-y: auto; padding: 0 2px 10px; }
-.lib-cell { position: relative; aspect-ratio: 9/16; background: #1f2937; overflow: hidden; }
-.lib-cell img, .lib-cell video { width: 100%; height: 100%; object-fit: cover; }
+.lib-grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 2px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 2px calc(env(safe-area-inset-bottom) + 10px); }
+.lib-cell { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; height: auto; background: #1f2937; overflow: hidden; }
+.lib-cell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lib-video-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 28px; color: rgba(255,255,255,.7); background: linear-gradient(160deg, #1f2937, #0f172a); }
+.lib-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8px; font-size: 11px; font-weight: 700; text-align: center; color: #fff; overflow: hidden; }
+.lib-grid .muted { grid-column: 1 / -1; text-align: center; padding: 24px 0; }
 .lib-cell span { position: absolute; left: 4px; bottom: 4px; font-size: 11px; color: #fff; text-shadow: 0 1px 2px #000; }
 @keyframes up { from { transform: translateY(100%) } }
 .veep-actions { bottom: calc(env(safe-area-inset-bottom) + 76px) !important; max-height: 66dvh; gap: 10px !important; justify-content: flex-end; }

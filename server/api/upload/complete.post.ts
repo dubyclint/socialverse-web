@@ -1,6 +1,7 @@
 import { requireUser } from '~/server/utils/auth'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { trackUpload, getFileTypeCategory } from '~/server/utils/storage'
+import { signatureMatches } from '~/server/utils/file-signature'
 
 /** Records a direct-to-storage upload once the object really exists. */
 export default defineEventHandler(async (event) => {
@@ -22,6 +23,18 @@ export default defineEventHandler(async (event) => {
 
   const size = Number(object.metadata?.size) || 0
   const type = String(object.metadata?.mimetype || 'application/octet-stream')
+
+  // The browser only declared a type; read the first bytes and drop anything that isn't what it claims.
+  const storage = getServiceClient().storage.from(bucket)
+  const { data: signed } = await storage.createSignedUrl(path, 60)
+  if (signed?.signedUrl) {
+    const head = await fetch(signed.signedUrl, { headers: { Range: 'bytes=0-63' } })
+      .then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)
+    if (head && !signatureMatches(new Uint8Array(head), type)) {
+      await storage.remove([path])
+      throw createError({ statusCode: 415, statusMessage: 'This file is not a valid ' + (type.split('/')[0] || 'file') })
+    }
+  }
   const tracked = await trackUpload(user.id, path, size, type, bucket, {
     originalFilename: body?.filename,
     category: getFileTypeCategory(type),

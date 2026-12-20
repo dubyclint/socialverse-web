@@ -3,7 +3,7 @@
     <DotVLoader v-if="isHydrating" fullscreen :size="112" label="Viorp" />
 
     <div v-else class="app-content">
-      <NuxtPage />
+      <NuxtPage :page-key="r => `${r.fullPath}#${pageKey}`" />
     </div>
 
     <ClientOnly>
@@ -13,6 +13,7 @@
       <CelebrateLayer />
       <GiftRain v-if="supabaseUser" />
       <OfflineBanner />
+      <PullToRefresh />
       <AppUpdatePrompt />
       <GlobalAnnouncement v-if="route.path !== '/feed'" />
     </ClientOnly>
@@ -31,12 +32,15 @@ import GiftRain from '~/components/gift-rain.vue'
 import OfflineBanner from '~/components/offline-banner.vue'
 import AppUpdatePrompt from '~/components/app-update-prompt.vue'
 import GlobalAnnouncement from '~/components/global-announcement.vue'
+import PullToRefresh from '~/components/pull-to-refresh.vue'
+import { useAppRefresh } from '~/composables/use-app-refresh'
 
 const isHydrating = ref(true)
 const route = useRoute()
 const supabaseUser = useSupabaseUser()
 const userStore = useUserStore()
 const discoveryStore = useDiscoveryStore()
+const { pageKey } = useAppRefresh()
 
 // Initialize heartbeat
 usePresence()
