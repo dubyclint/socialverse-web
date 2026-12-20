@@ -16,8 +16,22 @@ const webpSupported = (() => {
  * Re-encodes photos in the browser (WebP where supported, else JPEG) and caps their size, which typically
  * turns a 4 MB phone photo into a few hundred KB. Returns the original when that would not be smaller.
  */
+/** Animated PNG (acTL before IDAT) or WebP (VP8X animation flag): a canvas would keep only the first frame. */
+const isAnimated = async (file: File) => {
+  const b = new Uint8Array(await file.slice(0, 512 * 1024).arrayBuffer())
+  if (file.type === 'image/webp') return b.length > 20 && String.fromCharCode(b[12]!, b[13]!, b[14]!, b[15]!) === 'VP8X' && (b[20]! & 0x02) !== 0
+  if (file.type === 'image/png') {
+    const s = new TextDecoder('latin1').decode(b)
+    const anim = s.indexOf('acTL')
+    const data = s.indexOf('IDAT')
+    return anim >= 0 && (data < 0 || anim < data)
+  }
+  return false
+}
+
 const downscaleImage = async (file: File, maxEdge = STANDARD_MAX_EDGE): Promise<File> => {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file
+  if (await isAnimated(file).catch(() => true)) return file
   const bitmap = await createImageBitmap(file).catch(() => null)
   if (!bitmap) return file
   const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height))
