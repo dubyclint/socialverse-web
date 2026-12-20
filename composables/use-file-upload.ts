@@ -146,11 +146,13 @@ export const useFileUpload = () => {
     try {
       const blob = await captureVideoFrame(video)
       if (!blob) return
-      const ticket = await $fetch<{ signedUrl: string }>('/api/upload/sign', {
+      const ticket = await $fetch<{ signedUrl: string, path: string, bucket: string }>('/api/upload/sign', {
         method: 'POST',
         body: { bucket, filename: 'poster.jpg', mimeType: 'image/jpeg', size: blob.size, posterFor: videoPath }
       })
-      await fetch(ticket.signedUrl, { method: 'PUT', body: blob, headers: { 'content-type': 'image/jpeg', 'cache-control': 'max-age=31536000', 'x-upsert': 'true' } })
+      const put = await fetch(ticket.signedUrl, { method: 'PUT', body: blob, headers: { 'content-type': 'image/jpeg', 'cache-control': 'max-age=31536000', 'x-upsert': 'true' } })
+      // Recorded like any upload, so posters count toward the user's storage quota.
+      if (put.ok) await $fetch('/api/upload/complete', { method: 'POST', body: { bucket: ticket.bucket, path: ticket.path, filename: 'poster.jpg' } })
     } catch { /* no poster */ }
   }
 
