@@ -15,6 +15,10 @@
     <div class="status-box">
       <p><strong>Active now:</strong> {{ activeLabel }}</p>
       <p>Cloudflare Stream: <strong :class="status.cloudflareConfigured ? 'ok-t' : 'bad-t'">{{ status.cloudflareConfigured ? 'ready' : 'not ready' }}</strong><br><small>{{ status.cloudflareMessage }}</small></p>
+      <ul v-if="status.cloudflareChecks.length" class="checks">
+        <li v-for="c in status.cloudflareChecks" :key="c.variable"><code>{{ c.variable }}</code>: {{ c.result }}</li>
+      </ul>
+      <button type="button" class="recheck" :disabled="checking" @click="recheck">{{ checking ? 'Checking…' : 'Re-check Cloudflare' }}</button>
       <p>TURN relay (needed for peer-to-peer on mobile networks): <strong :class="status.turnConfigured ? 'ok-t' : 'bad-t'">{{ status.turnConfigured ? 'configured' : 'missing' }}</strong></p>
       <p v-if="saved === 'cloudflare' && !status.cloudflareConfigured" class="hint">Cloudflare is saved but not ready, so new LIVEs run peer-to-peer until it is fixed.</p>
     </div>
@@ -30,9 +34,10 @@
       </label>
 
       <p v-if="form.provider === 'cloudflare'" class="hint">
-        Each broadcast gets its own Cloudflare live input automatically. Uses
-        <code>CLOUDFLARE_ACCOUNT_API_TOKEN</code> (or <code>CLOUDFLARE_STREAM_TOKEN</code>) with Stream: Edit;
-        <code>CLOUDFLARE_ACCOUNT_ID</code> is optional. Saving checks the credentials with Cloudflare first.
+        Each broadcast gets its own Cloudflare live input automatically. Needs
+        <code>CLOUDFLARE_STREAM_TOKEN</code> (an API token with Account → Stream → Edit) and
+        <code>CLOUDFLARE_ACCOUNT_ID</code>. Every Cloudflare variable is tried and the first that works is used.
+        Saving checks with Cloudflare first.
       </p>
 
       <template v-if="form.provider === 'whip'">
@@ -91,7 +96,8 @@ const form = reactive<StreamingConfig>({
   bearer_token: ''
 })
 
-const status = reactive({ cloudflareConfigured: false, cloudflareMessage: '', turnConfigured: false })
+const status = reactive({ cloudflareConfigured: false, cloudflareMessage: '', cloudflareChecks: [] as { variable: string, result: string }[], turnConfigured: false })
+const checking = ref(false)
 const saved = ref<StreamingConfig['provider']>('mesh')
 const activeLabel = computed(() => {
   if (saved.value === 'cloudflare') return status.cloudflareConfigured ? 'Cloudflare Stream' : 'Peer-to-peer (Cloudflare not ready)'
@@ -105,16 +111,27 @@ const notice = ref('')
 const message = (err: unknown, fallback: string) =>
   (err as { data?: { statusMessage?: string } })?.data?.statusMessage || fallback
 
+type StatusReply = { data: StreamingConfig, status?: { cloudflareConfigured: boolean, cloudflareMessage: string, cloudflareChecks?: { variable: string, result: string }[], turnConfigured: boolean } }
+const loadStatus = async (recheck = false) => {
+  const res = await $fetch<StatusReply>('/api/admin/streaming-config', { query: recheck ? { recheck: '1' } : undefined })
+  if (res.status) Object.assign(status, { ...res.status, cloudflareChecks: res.status.cloudflareChecks ?? [] })
+  return res
+}
+
 onMounted(async () => {
   try {
-    const res = await $fetch<{ data: StreamingConfig, status?: { cloudflareConfigured: boolean, cloudflareMessage: string, turnConfigured: boolean } }>('/api/admin/streaming-config')
+    const res = await loadStatus()
     Object.assign(form, res.data)
     saved.value = res.data.provider
-    if (res.status) Object.assign(status, res.status)
   } catch (err) {
     error.value = message(err, 'Failed to load streaming configuration')
   }
 })
+
+const recheck = async () => {
+  checking.value = true
+  try { await loadStatus(true) } catch (err) { error.value = message(err, 'Re-check failed') } finally { checking.value = false }
+}
 
 const save = async () => {
   saving.value = true
@@ -134,6 +151,9 @@ const save = async () => {
 </script>
 
 <style scoped>
+.checks { margin: 0.25rem 0 0.5rem; padding-left: 1.1rem; font-size: 0.85rem; }
+.checks li { margin: 0.15rem 0; word-break: break-word; }
+.recheck { margin: 0.25rem 0 0.5rem; padding: 0.35rem 0.8rem; border-radius: 6px; border: 1px solid #475569; background: transparent; color: inherit; }
 .streaming-admin {
   padding: 1.5rem;
   max-width: 720px;

@@ -20,8 +20,11 @@ export default defineEventHandler(async (event): Promise<{ success: boolean }> =
   }
 
   if (provider === 'cloudflare') {
-    const check = await verifyCloudflareStream()
-    if (!check.ok) throw createError({ statusCode: 400, statusMessage: check.message })
+    const check = await verifyCloudflareStream(true)
+    if (!check.ok) {
+      const detail = check.checks.map(c => `${c.variable}: ${c.result}`).join(' · ')
+      throw createError({ statusCode: 400, statusMessage: detail ? `${check.message} (${detail})` : check.message })
+    }
   }
 
   const values: StreamingConfig = {

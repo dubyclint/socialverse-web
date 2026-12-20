@@ -19,10 +19,16 @@ export default defineNuxtPlugin(() => {
   let lastCheck = 0
   let pendingId: string | null = null
 
-  const load = () => import('@capgo/capacitor-updater').then(m => m.CapacitorUpdater)
+  // A Capacitor plugin proxy answers every property, including `then`, so it must never be the
+  // value a promise resolves to: that rejects with "CapacitorUpdater.then() is not implemented".
+  let updaterRef: { current: typeof import('@capgo/capacitor-updater').CapacitorUpdater } | null = null
+  const loadRef = async () => {
+    if (!updaterRef) updaterRef = { current: (await import('@capgo/capacitor-updater')).CapacitorUpdater }
+    return updaterRef
+  }
 
   const stage = async (url: string, version: string, checksum: string) => {
-    const updater = await load()
+    const updater = (await loadRef()).current
     const { bundle: current } = await updater.current()
     if (current.version === version) return true
     const { bundles } = await updater.list().catch(() => ({ bundles: [] as { id: string, version: string, status: string }[] }))
@@ -34,7 +40,7 @@ export default defineNuxtPlugin(() => {
   }
 
   const isNewer = async (version: string) => {
-    const { bundle, native } = await (await load()).current()
+    const { bundle, native } = await (await loadRef()).current.current()
     const running = bundle.id === 'builtin' || !bundle.version || bundle.version === 'builtin' ? native : bundle.version
     return compareVersions(version, running) > 0 && compareVersions(version, native) >= 0
   }
@@ -44,7 +50,7 @@ export default defineNuxtPlugin(() => {
     running = true
     lastCheck = Date.now()
     try {
-      const updater = await load()
+      const updater = (await loadRef()).current
       try {
         const latest = await updater.getLatest({ channel })
         if (latest?.url && latest.version && latest.checksum && !latest.error && await isNewer(latest.version)) {
@@ -67,7 +73,7 @@ export default defineNuxtPlugin(() => {
     }
   }
 
-  void load().then(updater => updater.notifyAppReady()).catch(() => {})
+  void loadRef().then(ref => ref.current.notifyAppReady()).catch(() => {})
   void check()
   App.addListener('appStateChange', ({ isActive }) => {
     if (isActive) { void check(); return }
@@ -75,7 +81,7 @@ export default defineNuxtPlugin(() => {
     if (pendingId) {
       const id = pendingId
       pendingId = null
-      void load().then(updater => updater.set({ id })).catch(() => {})
+      void loadRef().then(ref => ref.current.set({ id })).catch(() => {})
     }
   })
 })
