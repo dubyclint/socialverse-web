@@ -3,7 +3,7 @@
     <DotVLoader v-if="isHydrating" fullscreen :size="112" label="Viorp" />
 
     <div v-else class="app-content">
-      <NuxtPage :page-key="r => `${r.fullPath}#${pageKey}`" />
+      <NuxtPage :page-key="r => `${r.path}#${pageKey}`" />
     </div>
 
     <ClientOnly>
