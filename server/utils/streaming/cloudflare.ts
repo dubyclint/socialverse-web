@@ -34,12 +34,20 @@ const shape = (v: string): string => {
   return v.length >= 37 ? 'looks like an API token' : `unexpected format (${v.length} characters)`
 }
 
+/** Stream access that can actually publish: list, then create and delete a throwaway live input. */
 const tryStream = async (accountId: string, headers: Headers): Promise<string | null> => {
+  const base = `${API}/accounts/${accountId}/stream/live_inputs`
   try {
-    await $fetch(`${API}/accounts/${accountId}/stream/live_inputs`, { headers, query: { per_page: 1 } })
-    return null
+    await $fetch(base, { headers, query: { per_page: 1 } })
   } catch (err) {
     return cloudflareErrorMessage(err)
+  }
+  try {
+    const res = await $fetch<CloudflareResponse>(base, { method: 'POST', headers, body: { meta: { name: 'viorp-permission-check' } } })
+    if (res.result?.uid) await $fetch(`${base}/${res.result.uid}`, { method: 'DELETE', headers }).catch(() => undefined)
+    return null
+  } catch (err) {
+    return `can read Stream but cannot create live inputs (needs Stream → Edit): ${cloudflareErrorMessage(err)}`
   }
 }
 
@@ -94,22 +102,34 @@ export const resolveCloudflareStream = async (force = false): Promise<{ creds: C
     else checks.push({ variable: 'CLOUDFLARE_GLOBAL_API_KEY', result: `${shape(vars.CLOUDFLARE_GLOBAL_API_KEY)}; it only works together with CLOUDFLARE_EMAIL (your Cloudflare login email), which is not set` })
   }
 
+  // Every credential is checked so the report is complete; one that works on the configured
+  // CLOUDFLARE_ACCOUNT_ID beats one that only works on an account it discovered by itself.
   let creds: CloudflareStreamCredentials | null = null
+  let credsExplicit = false
   for (const c of candidates) {
-    const ids = new Set(accountIds)
-    for (const id of await accountsFor(c.headers)) ids.add(id)
-    if (!ids.size) {
+    const discovered = (await accountsFor(c.headers)).filter(id => !accountIds.has(id))
+    const ids = [...accountIds, ...discovered]
+    if (!ids.length) {
       checks.push({ variable: c.source, result: `${shape(c.source.startsWith('CLOUDFLARE_GLOBAL') ? 'cfk_' : vars[c.source] ?? '')}; Cloudflare rejected it or it cannot see any account (set CLOUDFLARE_ACCOUNT_ID)` })
       continue
     }
+    let found: string | null = null
     let last = ''
     for (const id of ids) {
       const err = await tryStream(id, c.headers)
-      if (!err) { creds = { accountId: id, headers: c.headers, source: c.source }; break }
+      if (!err) { found = id; break }
       last = err
     }
-    checks.push({ variable: c.source, result: creds ? 'works with Cloudflare Stream' : `rejected by Cloudflare Stream: ${last}` })
-    if (creds) break
+    if (!found) {
+      checks.push({ variable: c.source, result: `rejected by Cloudflare Stream: ${last}` })
+      continue
+    }
+    const explicit = accountIds.has(found)
+    checks.push({ variable: c.source, result: explicit || !accountIds.size ? 'works with Cloudflare Stream' : 'works with Cloudflare Stream, but only on a different account than CLOUDFLARE_ACCOUNT_ID' })
+    if (!creds || (explicit && !credsExplicit)) {
+      creds = { accountId: found, headers: c.headers, source: c.source }
+      credsExplicit = explicit
+    }
   }
   if (!candidates.length && !checks.length) checks.push({ variable: 'CLOUDFLARE_STREAM_TOKEN', result: 'not set' })
 
