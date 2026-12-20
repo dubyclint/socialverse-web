@@ -456,6 +456,12 @@ export type Database = {
           },
         ]
       }
+      chat_message_views: {
+        Row: { message_id: string, user_id: string, viewed_at: string }
+        Insert: { message_id: string, user_id: string, viewed_at?: string }
+        Update: { message_id?: string, user_id?: string, viewed_at?: string }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           attachment_urls: string[]
@@ -464,6 +470,10 @@ export type Database = {
           deleted_for_everyone: boolean
           edited_at: string | null
           expires_at: string | null
+          is_view_once: boolean
+          view_once_burn_at: string | null
+          view_once_burned_at: string | null
+          viewed_at: string | null
           id: string
           message_text: string | null
           message_type: string
@@ -479,6 +489,10 @@ export type Database = {
           deleted_for_everyone?: boolean
           edited_at?: string | null
           expires_at?: string | null
+          is_view_once?: boolean
+          view_once_burn_at?: string | null
+          view_once_burned_at?: string | null
+          viewed_at?: string | null
           id?: string
           message_text?: string | null
           message_type?: string
@@ -494,6 +508,10 @@ export type Database = {
           deleted_for_everyone?: boolean
           edited_at?: string | null
           expires_at?: string | null
+          is_view_once?: boolean
+          view_once_burn_at?: string | null
+          view_once_burned_at?: string | null
+          viewed_at?: string | null
           id?: string
           message_text?: string | null
           message_type?: string

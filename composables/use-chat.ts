@@ -12,6 +12,7 @@ interface ChatMessagePayload {
   replyToId?: string
   messageType?: string
   forwarded?: boolean
+  viewOnce?: { path: string, kind: 'image' | 'video' }
 }
 
 export interface IncomingChatMessage {
@@ -31,6 +32,7 @@ export interface IncomingChatMessage {
   gift?: { name: string, quantity: number }
   forwarded?: boolean
   expiresAt?: string | null
+  viewOnce?: { kind: 'image' | 'video', openedByMe?: boolean, openedCount?: number }
 }
 
 export interface ChatEditEvent {
@@ -214,6 +216,14 @@ export const useChat = () => {
     listen('chat:reaction', handler)
   }
 
+  const onViewOnceOpened = (handler: (event: { chatId: string, messageId: string, userId: string }) => void) => {
+    listen('chat:view-once-opened', handler)
+  }
+
+  const onDisappearing = (handler: (event: { chatId: string, seconds: number }) => void) => {
+    listen('chat:disappearing', handler)
+  }
+
   const disconnect = () => {
     void socket.disconnect()
   }
@@ -238,6 +248,8 @@ export const useChat = () => {
     onEdited,
     onDeleted,
     onReaction,
+    onViewOnceOpened,
+    onDisappearing,
     disconnect
   }
 }

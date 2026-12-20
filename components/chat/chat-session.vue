@@ -22,6 +22,23 @@
           </div>
         </form>
       </div>
+      <div v-if="disappearingOpen" class="restrict-backdrop" @click.self="disappearingOpen = false">
+        <div class="restrict-sheet">
+          <h3>{{ $t('chat.disappearingTitle', 'Disappearing messages') }}</h3>
+          <p class="restrict-hint">{{ $t('chat.disappearingHint', 'Applies to new messages in this chat only. Everyone in the chat sees the change.') }}</p>
+          <label v-for="o in DISAPPEARING_CHOICES" :key="o.seconds" class="restrict-row">
+            <input type="radio" name="disappearing" :checked="(chat.disappearingSeconds || 0) === o.seconds" :disabled="disappearingBusy" @change="setDisappearing(o.seconds)">
+            {{ o.label }}
+          </label>
+          <p v-if="disappearingError" class="restrict-error">{{ disappearingError }}</p>
+        </div>
+      </div>
+      <ViewOnceViewer
+        v-if="viewOnceMessage"
+        :message-id="viewOnceMessage.id"
+        :watermark="currentUser?.username ? '@' + currentUser.username : ''"
+        @close="onViewOnceClosed"
+      />
     </Teleport>
 
     <!-- Chat Header -->
@@ -117,6 +134,10 @@
               <icon name="pin" />
               {{ chat.isPinned ? 'Unpin chat' : 'Pin chat' }}
             </button>
+            <button @click="openDisappearing" class="menu-item">
+              <icon name="clock" />
+              {{ $t('chat.disappearingTitle', 'Disappearing messages') }}: {{ disappearingLabel }}
+            </button>
             <button @click="toggleMute" class="menu-item">
               <icon :name="chat.isMuted ? 'volume-2' : 'volume-x'" />
               {{ chat.isMuted ? 'Unmute' : 'Mute' }}
@@ -187,6 +208,7 @@
               @reply="replyToMessage"
               @forward="message => emit('forwardMessage', message)"
               @react="reactToMessage"
+              @open-view-once="m => (viewOnceMessage = m)"
             />
           </div>
         </div>
@@ -377,6 +399,7 @@
       v-if="showAttachmentMenu"
       @close="showAttachmentMenu = false"
       @selectFile="handleFileSelect"
+      @selectViewOnce="sendViewOnce"
       @selectCamera="openCamera"
       @selectLocation="shareLocation"
       @selectContact="shareContact"
@@ -402,6 +425,7 @@ import { formatDistanceToNow, format, isToday, isYesterday } from 'date-fns'
 import Icon from '@/components/ui/icon.vue'
 import MessageBubble from './message-bubble.vue'
 import AttachmentMenu from './attachment-menu.vue'
+import ViewOnceViewer from './view-once-viewer.vue'
 import EmojiPicker from './emoji-picker.vue'
 import { useUserSettings } from '@/composables/use-user-settings'
 import { Capacitor } from '@capacitor/core'
@@ -890,6 +914,60 @@ const uploadBlob = async (blob, filename) => {
     return null
   } finally {
     isUploading.value = false
+  }
+}
+
+/** View Once goes to the private bucket via a one-time signed upload, then is sent straight away. */
+const sendViewOnce = async (file) => {
+  showAttachmentMenu.value = false
+  uploadError.value = ''
+  isUploading.value = true
+  try {
+    const slot = await $fetch('/api/chat/view-once/upload', { method: 'POST', body: { chatId: props.chat.id, mime: file.type, size: file.size } })
+    const { error } = await useSupabaseClient().storage.from(slot.bucket).uploadToSignedUrl(slot.path, slot.token, file, { contentType: file.type })
+    if (error) throw error
+    await emit('sendMessage', { chatId: props.chat.id, content: '', viewOnce: { path: slot.path, kind: slot.kind } })
+    scrollToBottom()
+  } catch (error) {
+    uploadError.value = error?.data?.statusMessage || error?.statusMessage || error?.message || 'Could not send view once media'
+  } finally {
+    isUploading.value = false
+  }
+}
+
+const viewOnceMessage = ref(null)
+const onViewOnceClosed = (opened) => {
+  const m = viewOnceMessage.value
+  viewOnceMessage.value = null
+  if (opened && m?.viewOnce) Object.assign(m, { viewOnce: { ...m.viewOnce, openedByMe: true } })
+}
+
+const DISAPPEARING_CHOICES = [
+  { seconds: 0, label: 'Off' },
+  { seconds: 86_400, label: '24 hours' },
+  { seconds: 604_800, label: '7 days' },
+  { seconds: 5_184_000, label: '60 days' }
+]
+const disappearingOpen = ref(false)
+const disappearingBusy = ref(false)
+const disappearingError = ref('')
+const disappearingLabel = computed(() => DISAPPEARING_CHOICES.find(o => o.seconds === (props.chat?.disappearingSeconds || 0))?.label ?? 'Off')
+const openDisappearing = () => {
+  showMoreMenu.value = false
+  disappearingError.value = ''
+  disappearingOpen.value = true
+}
+const setDisappearing = async (seconds) => {
+  disappearingBusy.value = true
+  disappearingError.value = ''
+  try {
+    await $fetch(`/api/chat/${props.chat.id}/disappearing`, { method: 'POST', body: { seconds } })
+    Object.assign(props.chat, { disappearingSeconds: seconds })
+    disappearingOpen.value = false
+  } catch (error) {
+    disappearingError.value = error?.data?.statusMessage || 'Could not change the timer'
+  } finally {
+    disappearingBusy.value = false
   }
 }
 
