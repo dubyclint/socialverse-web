@@ -1,3 +1,4 @@
+import { signatureMatches } from '~/server/utils/file-signature'
 // FILE: /server/api/upload.post.ts - FIXED
 // ============================================================================
 // FILE UPLOAD ENDPOINT - PRODUCTION READY
@@ -104,7 +105,9 @@ export default defineEventHandler(async (event): Promise<UploadResponse> => {
       })
     }
 
-    console.log('[Upload API] ✅ File validation passed')
+    if (!signatureMatches(new Uint8Array(file.data.subarray(0, 64)), file.type || 'application/octet-stream')) {
+      throw createError({ statusCode: 415, statusMessage: 'File content does not match its type' })
+    }
 
     // ============================================================================
     // STEP 4: Check storage quota

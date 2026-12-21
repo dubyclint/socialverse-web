@@ -7,6 +7,7 @@ import { actingPageId } from '~/server/utils/actor'
 import { DEFAULT_ADS, DEFAULT_RANKING, interleave, rankPosts, viewerLocale } from '~/server/utils/feed-ranker'
 import type { AdServingConfig, FeedRankingWeights, FeedTab } from '~/server/utils/feed-ranker'
 import type { Database } from '~/types/database.types'
+import { parsePostStyle } from '~/shared/post-style'
 
 const TABS: Record<string, FeedTab> = { veep: 'for-you', global: 'global', trend: 'trending', hood: 'hood' }
 
@@ -22,9 +23,9 @@ export default defineEventHandler(async (event) => {
     loadConfig<FeedRankingWeights>(supabase, 'feed_ranking', DEFAULT_RANKING),
     loadConfig<AdServingConfig>(supabase, 'ad_serving', DEFAULT_ADS)
   ])
-  // Over-fetch, then keep posts that have media.
+  // Over-fetch, then keep posts with media plus coloured text (quote) posts, which render as full-screen cards.
   const ranked = await rankPosts(supabase, user.id, limit * 3, page * limit * 3, weights, tab, actingPageId(event), viewerLocale(event), { veepGlobal: true })
-  const posts = ranked.filter(p => p.media.length > 0).slice(0, limit)
+  const posts = ranked.filter(p => p.media.length > 0 || parsePostStyle((p as { post_style?: unknown }).post_style)).slice(0, limit)
   if (posts.length) {
     const { data: flags } = await supabase.from('posts').select('id, allow_download' as never).in('id', posts.map(p => p.id))
     const allow = new Map(((flags ?? []) as unknown as { id: string, allow_download: boolean | null }[]).map(f => [f.id, f.allow_download !== false]))

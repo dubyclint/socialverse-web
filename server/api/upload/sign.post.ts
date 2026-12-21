@@ -10,7 +10,7 @@ import { validateFile, generateUniqueFilename, getUserStorageUsage } from '~/ser
  */
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
-  const body = await readBody<{ bucket?: string, filename?: string, mimeType?: string, size?: number }>(event)
+  const body = await readBody<{ bucket?: string, filename?: string, mimeType?: string, size?: number, posterFor?: string }>(event)
 
   const bucket = String(body?.bucket || 'posts')
   const filename = String(body?.filename || 'file')
@@ -30,7 +30,12 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 413, statusMessage: 'Storage quota exceeded' })
   }
 
-  const path = generateUniqueFilename(user.id, filename)
+  // A video's still frame lives next to it (`<video>.poster.jpg`) so any viewer can derive its URL.
+  const posterFor = typeof body?.posterFor === 'string' ? body.posterFor : ''
+  if (posterFor && (!posterFor.startsWith(`${user.id}/`) || posterFor.includes('..') || mimeType !== 'image/jpeg' || size > 2 * 1024 * 1024)) {
+    throw createError({ statusCode: 400, statusMessage: 'Invalid poster upload' })
+  }
+  const path = posterFor ? `${posterFor}.poster.jpg` : generateUniqueFilename(user.id, filename)
   const { data, error } = await getServiceClient().storage.from(bucket).createSignedUploadUrl(path)
   if (error || !data) {
     throw createError({ statusCode: 500, statusMessage: 'Could not prepare upload: ' + (error?.message || 'unknown error') })
