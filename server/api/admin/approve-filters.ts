@@ -2,7 +2,7 @@
 // 1. server/api/admin/approve-filters.ts - CORRECTED FOR SUPABASE
 // ============================================================================
 import { sendNotification } from '~/server/utils/send-notification'
-import { sendPushAlert } from '~/server/utils/send-push-alert'
+import { queuePushAlert } from '~/server/utils/job-queue'
 import { getSupabaseAdminClient } from '~/server/utils/database'
 
 import { requireRole } from '~/server/utils/rbac'
@@ -33,7 +33,7 @@ export default defineEventHandler(async (event) => {
     if (userError) throw userError
 
     await sendNotification(event, userId, 'filter', 'Your match filters were approved.')
-    await sendPushAlert(userId, 'Match Filters Approved', 'Your filters are now active.')
+    await queuePushAlert(userId, 'Match Filters Approved', 'Your filters are now active.')
 
     return { success: true }
   } catch (err) {

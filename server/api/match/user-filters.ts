@@ -5,7 +5,7 @@
 
 import { getSupabaseClient } from '~/server/utils/database'
 import { sendNotification } from '~/server/utils/send-notification'
-import { sendPushAlert } from '~/server/utils/send-push-alert'
+import { queuePushAlert } from '~/server/utils/job-queue'
 import { evaluateTrust } from '~/server/utils/evaluate-trust'
 
 interface UserFilters {
@@ -92,7 +92,7 @@ export default defineEventHandler(async (event): Promise<FilterResponse> => {
         'filter',
         'Your match filters have been auto-approved.'
       )
-      await sendPushAlert(
+      await queuePushAlert(
         userId,
         'Filters Activated',
         'Your trusted filters are now live.'
@@ -145,7 +145,7 @@ export default defineEventHandler(async (event): Promise<FilterResponse> => {
       'filter',
       `${(userData as any).username} submitted a new match filter request.`
     )
-    await sendPushAlert(
+    await queuePushAlert(
       'admin',
       'New Filter Request',
       `${userData.username} submitted filters for review.`

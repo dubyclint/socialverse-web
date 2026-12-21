@@ -1,6 +1,6 @@
 import { computeMatchScore } from '~/server/utils/match-score'
 import { sendNotification } from '~/server/utils/send-notification'
-import { sendPushAlert } from '~/server/utils/send-push-alert'
+import { queuePushAlert } from '~/server/utils/job-queue'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
   if (improved.length > 0) {
     // sendNotification(event, userId, type, message)
     await sendNotification(event, user.id, 'rematch', 'New re-match suggestions are ready.')
-    await sendPushAlert(user.id, 'New Re-Match Available', 'Tap to view your updated suggestions.')
+    await queuePushAlert(user.id, 'New Re-Match Available', 'Tap to view your updated suggestions.')
   }
 
   return improved.map((u: any) => ({
