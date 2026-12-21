@@ -401,20 +401,20 @@ const publishPost = async () => {
     }
 
     // One id per publish: a retry after a dropped response returns the same post instead of a duplicate.
-    const clientId = crypto.randomUUID()
-    const response = await withRetry(() => $fetch<{ success: boolean, data?: { id: string } }>('/api/posts/create', {
-      method: 'POST',
-      body: {
-        clientId,
-        content: postContent.value.trim(),
-        privacy: selectedPrivacy.value,
-        tags: hashtags,
-        media,
-        style: quoteActive.value ? { type: 'quote', bg: quoteBg.value } : undefined,
-        scheduledAt: scheduleAt.value || undefined,
-        languageTag: languageTag.value || undefined
-      }
-    }))
+    const clientId = typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0]! & (15 >> (+c / 4)))).toString(16))
+    const body = {
+      clientId,
+      content: postContent.value.trim(),
+      privacy: selectedPrivacy.value,
+      tags: hashtags,
+      media,
+      style: quoteActive.value ? { type: 'quote', bg: quoteBg.value } : undefined,
+      scheduledAt: scheduleAt.value || undefined,
+      languageTag: languageTag.value || undefined
+    }
+    const response = await withRetry(() => $fetch<{ success: boolean, data?: { id: string } }>('/api/posts/create', { method: 'POST', body }))
 
     if (!response?.data) throw new Error('Your post could not be published. Please try again.')
 
