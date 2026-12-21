@@ -536,3 +536,7 @@ Since your project runs as a web/Capacitor app (Nuxt/Vue), caching data on the u
 3. Ongoing: Keep your Postgres database size under 400 MB (check Settings → Billing / Usage in Supabase) so downgrading to Free is always seamless with zero data migration needed.
 
 Note: some task instructions are already done , some needs improvement, while some are missing. So be guided.
+
+
+Client Fallback (View Once / Uploads)
+	Add automatic retry logic (e.g., 2 retries with a 3-second delay) on upload endpoints so transient network hiccups never fail a user's upload.
