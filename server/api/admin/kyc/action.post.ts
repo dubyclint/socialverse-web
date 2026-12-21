@@ -25,7 +25,7 @@ export default defineEventHandler(async (event) => {
       const { data, error } = await db.rpc('kyc_approve' as never, { p_request: r.id, p_reviewer: staff.id, p_waive: false } as never)
       if (error) throw createError({ statusCode: 409, statusMessage: error.message })
       await logStaffAction(staff.id, 'kyc_approve', 'user', r.user_id, { request: r.id, ...(data as object) })
-      await sendNotification(event, r.user_id, 'system', 'Your identity (KYC) is verified.', staff.id)
+      if (!(data as { already_verified?: boolean } | null)?.already_verified) await sendNotification(event, r.user_id, 'system', 'Your identity (KYC) is verified.', staff.id)
       return { success: true, charge: data }
     }
     if (!note) throw createError({ statusCode: 400, statusMessage: 'Write a reason for rejecting' })
