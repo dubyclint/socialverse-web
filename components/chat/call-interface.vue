@@ -1,5 +1,5 @@
 <template>
-  <div v-if="call" ref="root" class="call-interface" :class="{ minimized }" @click="resumePlayback">
+  <div v-if="call" ref="root" class="call-interface" :class="{ minimized }" :data-no-ptr="minimized ? undefined : ''" @click="resumePlayback">
     <button v-if="minimized" type="button" class="call-pill" title="Return to call" @click.stop="minimized = false">
       <Icon name="phone" size="16" />
       <span>{{ headline }} · {{ connectedAt ? formatCallDuration(callDuration) : getCallStatus() }}</span>

@@ -2,7 +2,7 @@
 <!-- All imports fixed: ~ changed to @, kebab-case component names -->
 
 <template>
-  <div class="chat-session" :style="themeStyle">
+  <div class="chat-session" :style="themeStyle" data-no-ptr data-keep-mounted>
     <Teleport to="body">
       <div v-if="restrictOpen" class="restrict-backdrop" @click.self="restrictOpen = false">
         <form class="restrict-sheet" @submit.prevent="saveRestrict()">
