@@ -46,6 +46,11 @@ export default defineNuxtPlugin(() => {
 
   if (!Capacitor.isNativePlatform()) return
 
+  // Builds up to 1062 shipped the privacy screen on by default, which blocked screenshots everywhere; only View Once turns it on.
+  if (Capacitor.isPluginAvailable('PrivacyScreen')) {
+    void import('@capacitor-community/privacy-screen').then(({ PrivacyScreen }) => PrivacyScreen.disable()).catch(() => {})
+  }
+
   CapacitorApp.addListener('appUrlOpen', (event) => routeDeepLink(event.url))
   void CapacitorApp.getLaunchUrl().then(launch => launch?.url && routeDeepLink(launch.url)).catch(() => {})
 

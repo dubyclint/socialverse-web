@@ -17,6 +17,9 @@ const hasUnsavedInput = () => {
   return [...document.querySelectorAll<HTMLElement>('[contenteditable="true"]')].some(el => !!el.textContent?.trim())
 }
 
+const withTimeout = (p: Promise<unknown>, ms = 8000) =>
+  Promise.race([p.catch(() => undefined), new Promise(resolve => setTimeout(resolve, ms))])
+
 /**
  * Soft refresh like Facebook's pull-down: renews the Supabase session if needed, tells listening screens
  * to reload (`viorp:refresh`), re-runs Nuxt data and, when nothing unsaved is on screen, remounts the page
@@ -35,10 +38,11 @@ export const useAppRefresh = () => {
       const supabase = useSupabaseClient()
       // getSession() refreshes an expired access token with the stored refresh token; errors are ignored
       // so a flaky network never logs anyone out.
-      await supabase.auth.getSession().catch(() => undefined)
+      // Each step is capped so a slow server or a held auth lock can never leave the pull gesture stuck.
+      await withTimeout(supabase.auth.getSession())
       window.dispatchEvent(new CustomEvent('viorp:refresh', { detail: { remount } }))
-      await refreshNuxtData().catch(() => undefined)
       if (remount) pageKey.value++
+      await withTimeout(refreshNuxtData())
     } finally {
       setTimeout(() => { refreshing.value = false }, 400)
     }

@@ -195,6 +195,7 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '~/stores/user'
 import { usePostsStore } from '~/stores/posts'
 import { useFileUpload } from '~/composables/use-file-upload'
+import { withRetry } from '~/utils/retry'
 import AudioTrimmer, { type TrimChange } from '~/components/AudioTrimmer.vue'
 import {
   POST_MEDIA_ACCEPT,
@@ -399,18 +400,21 @@ const publishPost = async () => {
       }
     }
 
-    const response = await $fetch<{ success: boolean, data?: { id: string } }>('/api/posts/create', {
-      method: 'POST',
-      body: {
-        content: postContent.value.trim(),
-        privacy: selectedPrivacy.value,
-        tags: hashtags,
-        media,
-        style: quoteActive.value ? { type: 'quote', bg: quoteBg.value } : undefined,
-        scheduledAt: scheduleAt.value || undefined,
-        languageTag: languageTag.value || undefined
-      }
-    })
+    // One id per publish: a retry after a dropped response returns the same post instead of a duplicate.
+    const clientId = typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0]! & (15 >> (+c / 4)))).toString(16))
+    const body = {
+      clientId,
+      content: postContent.value.trim(),
+      privacy: selectedPrivacy.value,
+      tags: hashtags,
+      media,
+      style: quoteActive.value ? { type: 'quote', bg: quoteBg.value } : undefined,
+      scheduledAt: scheduleAt.value || undefined,
+      languageTag: languageTag.value || undefined
+    }
+    const response = await withRetry(() => $fetch<{ success: boolean, data?: { id: string } }>('/api/posts/create', { method: 'POST', body }))
 
     if (!response?.data) throw new Error('Your post could not be published. Please try again.')
 

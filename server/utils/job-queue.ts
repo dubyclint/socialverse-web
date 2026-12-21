@@ -18,11 +18,9 @@ export const enqueueJob = async (kind: keyof typeof HANDLERS, payload: Record<st
   return !error
 }
 
-/** Push that doesn't hold up the request; falls back to sending inline if the queue table is missing. */
-export const queuePushAlert = async (userId: string, title: string, body: string, options: Record<string, unknown> = {}) => {
-  if (await enqueueJob('push', { userId, title, body, options })) return true
-  return sendPushAlert(userId, title, body, options)
-}
+/** Sends the push inline, as before the job queue existed (no worker drains the queue on a single instance). */
+export const queuePushAlert = async (userId: string, title: string, body: string, options: Record<string, unknown> = {}) =>
+  sendPushAlert(userId, title, body, options)
 
 /** Claims a batch (FOR UPDATE SKIP LOCKED, so several workers never take the same job) and runs it with retry + backoff. */
 export const processJobQueue = async (batch = 20): Promise<number> => {

@@ -214,8 +214,11 @@ watch(content, () => nextTick(measureText))
 const media = ref<string[]>([...(props.post.media ?? [])])
 const { hasUnseen } = useStatusRings()
 
-watch(() => props.post, (post) => {
+// Counters are watched too: the feed updates them in place on the same post object after a sync or refresh.
+watch(() => [props.post, props.post.likes_count, props.post.comments_count, props.post.shares_count, props.post.views_count, props.post.liked_by_me], () => {
+  const post = props.post
   const counts = countsFor(post)
+  viewsCount.value = Math.max(viewsCount.value, post.views_count ?? 0)
   liked.value = counts.liked
   likesCount.value = counts.likes
   commentsCount.value = counts.comments

@@ -228,14 +228,6 @@ export default defineNuxtConfig({
     // Required for the Socket.IO bridge in server/gateway/socket/plugin.ts.
     experimental: {
       websocket: true,
-      openAPI: true,
-    },
-    // Generated from the server/api routes. Served in production, but server/middleware/api-docs.ts requires API_DOCS_KEY there.
-    openAPI: {
-      meta: { title: 'Viorp API', version: '1.0.0' },
-      production: 'runtime',
-      route: '/_openapi.json',
-      ui: { scalar: { route: '/_docs' }, swagger: false },
     },
     plugins: isCapacitorBuild ? [] : ['~/server/gateway/socket/plugin.ts'],
     prerender: isCapacitorBuild

@@ -20,10 +20,10 @@ export default defineEventHandler(async (event) => {
     let queryBuilder = _supabase
       .from('notifications')
       .select('*')
-      .eq('user_id', user.id)
+      .eq('recipient_id', user.id)
 
     if (unreadOnly) {
-      queryBuilder = queryBuilder.eq('read', false)
+      queryBuilder = queryBuilder.eq('is_read', false)
     }
 
     const { data: notifications, error } = await queryBuilder

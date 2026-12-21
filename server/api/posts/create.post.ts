@@ -34,6 +34,8 @@ interface CreatePostRequest {
   saveAsDraft?: boolean
   /** Text-on-colour quote post: { type: 'quote', bg: <QUOTE_BACKGROUNDS key> }. */
   style?: unknown
+  /** Client-generated post id, so a retried publish after a network/deploy error never creates a duplicate. */
+  clientId?: string
 }
 
 interface CreatePostResponse {
@@ -143,9 +145,19 @@ export default defineEventHandler(async (event): Promise<CreatePostResponse> => 
       const { data: author } = await getServiceClient().from('user').select('phone_country').eq('user_id', userId).maybeSingle()
       postCountry = author?.phone_country && /^[A-Z]{2}$/.test(author.phone_country) ? author.phone_country : null
     }
+    const clientId = typeof body.clientId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.clientId) ? body.clientId : null
+    if (clientId) {
+      // The first attempt already went through (its response was lost): return that post instead of a copy.
+      const { data: existing } = await getServiceClient().from('posts').select('*').eq('id', clientId).maybeSingle()
+      if (existing) {
+        if (existing.user_id !== userId) throw createError({ statusCode: 409, statusMessage: 'Post id already in use' })
+        return { success: true, data: existing, message: 'Post created successfully' }
+      }
+    }
     const { data: post, error: postError } = await writer
       .from('posts')
       .insert({
+        ...(clientId ? { id: clientId } : {}),
         user_id: userId,
         page_id: pageId,
         content: body.content?.trim() ?? '',
