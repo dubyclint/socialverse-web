@@ -15,7 +15,8 @@ export default defineEventHandler((event: any) => {
   }
   
   // API routes - no cache
-  if (url.pathname && url.pathname.startsWith('/api/')) {
+  // Public endpoints given an edge-cacheable header in nuxt.config routeRules keep it.
+  if (url.pathname && url.pathname.startsWith('/api/') && !/s-maxage/.test(String(getResponseHeader(event, 'Cache-Control') || ''))) {
     setHeader(event, 'Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
     setHeader(event, 'Pragma', 'no-cache')
     setHeader(event, 'Expires', '0')
