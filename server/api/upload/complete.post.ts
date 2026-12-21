@@ -2,16 +2,34 @@ import { requireUser } from '~/server/utils/auth'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { trackUpload, getFileTypeCategory } from '~/server/utils/storage'
 import { signatureMatches } from '~/server/utils/file-signature'
+import { r2Delete, r2Enabled, r2FirstBytes, r2Head } from '~/server/utils/r2'
 
 /** Records a direct-to-storage upload once the object really exists. */
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
-  const body = await readBody<{ bucket?: string, path?: string, filename?: string }>(event)
+  const body = await readBody<{ bucket?: string, path?: string, filename?: string, storage?: string }>(event)
   const bucket = String(body?.bucket || '')
   const path = String(body?.path || '')
 
   if (!bucket || !path.startsWith(`${user.id}/`) || path.includes('..')) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid upload path' })
+  }
+
+  if (body?.storage === 'r2') {
+    if (!r2Enabled()) throw createError({ statusCode: 400, statusMessage: 'R2 storage is not configured' })
+    const meta = await r2Head(bucket, path)
+    if (!meta) throw createError({ statusCode: 404, statusMessage: 'Uploaded file not found' })
+    const head = await r2FirstBytes(bucket, path).catch(() => null)
+    if (!head || !signatureMatches(head, meta.type)) {
+      await r2Delete(bucket, path)
+      throw createError({ statusCode: 415, statusMessage: 'This file is not a valid ' + (meta.type.split('/')[0] || 'file') })
+    }
+    const tracked = await trackUpload(user.id, path, meta.size, meta.type, `r2:${bucket}`, {
+      originalFilename: body?.filename,
+      category: getFileTypeCategory(meta.type),
+      direct: true
+    })
+    return { id: tracked?.id, size: meta.size, type: meta.type, uploadedAt: tracked?.uploaded_at || new Date().toISOString() }
   }
 
   const slash = path.lastIndexOf('/')

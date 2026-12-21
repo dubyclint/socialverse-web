@@ -11,6 +11,7 @@ import { randomUUID } from 'node:crypto'
 
 import { getSupabaseAdmin } from '~/server/utils/supabase'
 import { POST_IMAGE_MAX_BYTES, POST_VIDEO_MAX_BYTES } from '~/utils/post-media'
+import { r2Delete } from '~/server/utils/r2'
 
 // Accounting runs with the service-role client: quota and cleanup read rows
 // across users, which RLS deliberately hides from a request-scoped client.
@@ -273,7 +274,14 @@ export async function deleteFile(
     })
 
     const supabase = await serverSupabaseClient()
-    
+
+    if (bucket.startsWith('r2:')) {
+      if (!path.startsWith(`${userId}/`) || path.includes('..')) throw new Error('Not your file')
+      if (!(await r2Delete(bucket.slice(3), path))) throw new Error('Could not delete the file')
+      await supabase.from('file_uploads').delete().eq('user_id', userId).eq('bucket', bucket).eq('filename', path)
+      return { success: true, fileSize: 0 }
+    }
+
     // Get file info before deletion
     const { data: fileInfo, error: infoError } = await supabase
       .from('file_uploads')

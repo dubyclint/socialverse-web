@@ -142,52 +142,61 @@ export const useFileUpload = () => {
   })
 
   /** Best effort: a missing poster only means grids show a placeholder. */
-  const uploadPoster = async (video: File, bucket: string, videoPath: string) => {
+  const uploadPoster = async (video: File, bucket: string, videoPath: string, storage: 'supabase' | 'r2') => {
     try {
       const blob = await captureVideoFrame(video)
       if (!blob) return
       const ticket = await $fetch<{ signedUrl: string, path: string, bucket: string }>('/api/upload/sign', {
         method: 'POST',
-        body: { bucket, filename: 'poster.jpg', mimeType: 'image/jpeg', size: blob.size, posterFor: videoPath }
+        body: { bucket, filename: 'poster.jpg', mimeType: 'image/jpeg', size: blob.size, posterFor: videoPath, storage }
       })
-      const put = await fetch(ticket.signedUrl, { method: 'PUT', body: blob, headers: { 'content-type': 'image/jpeg', 'cache-control': 'max-age=31536000', 'x-upsert': 'true' } })
+      const put = await fetch(ticket.signedUrl, { method: 'PUT', body: blob, headers: storage === 'r2' ? { 'content-type': 'image/jpeg' } : { 'content-type': 'image/jpeg', 'cache-control': 'max-age=31536000', 'x-upsert': 'true' } })
       // Recorded like any upload, so posters count toward the user's storage quota.
-      if (put.ok) await $fetch('/api/upload/complete', { method: 'POST', body: { bucket: ticket.bucket, path: ticket.path, filename: 'poster.jpg' } })
+      if (put.ok) await $fetch('/api/upload/complete', { method: 'POST', body: { bucket: ticket.bucket, path: ticket.path, filename: 'poster.jpg', storage } })
     } catch { /* no poster */ }
   }
 
   /** Browser → storage via a signed URL, so big files skip the web servers entirely. */
   const uploadDirect = async (file: File, bucket: string): Promise<UploadedFile | 'unsupported'> => {
-    let ticket: { bucket: string, path: string, signedUrl: string, publicUrl: string }
+    type Ticket = { bucket: string, path: string, signedUrl: string, publicUrl: string, storage?: 'supabase' | 'r2', fallback?: 'r2' | null }
+    let ticket: Ticket
+    const sign = (storage?: 'r2') => $fetch<Ticket>('/api/upload/sign', {
+      method: 'POST',
+      body: { bucket, filename: file.name, mimeType: file.type, size: file.size, storage }
+    })
     try {
-      ticket = await $fetch('/api/upload/sign', {
-        method: 'POST',
-        body: { bucket, filename: file.name, mimeType: file.type, size: file.size }
-      })
+      ticket = await sign()
     } catch (err: any) {
       const status = err?.statusCode ?? err?.response?.status
       if (status === 404 || status === 405) return 'unsupported'
       throw new Error(err?.data?.statusMessage || err?.statusMessage || 'Could not start the upload. Please try again.')
     }
 
-    await sendWithProgress('PUT', ticket.signedUrl, file, {
-      'content-type': file.type || 'application/octet-stream',
-      'cache-control': 'max-age=31536000',
-      'x-upsert': 'false'
-    }, () => null)
+    const put = (t: Ticket) => sendWithProgress('PUT', t.signedUrl, file, t.storage === 'r2'
+      ? { 'content-type': file.type || 'application/octet-stream' }
+      : { 'content-type': file.type || 'application/octet-stream', 'cache-control': 'max-age=31536000', 'x-upsert': 'false' }, () => null)
+    try {
+      await put(ticket)
+    } catch (err) {
+      // Supabase refused it (size cap, quota, outage): retry once on the R2 fallback store when the server has one.
+      if (ticket.storage === 'r2' || ticket.fallback !== 'r2') throw err
+      ticket = await sign('r2')
+      await put(ticket)
+    }
+    const storage = ticket.storage ?? 'supabase'
 
     const done = await $fetch<{ id?: string, size: number, type: string, uploadedAt: string }>('/api/upload/complete', {
       method: 'POST',
-      body: { bucket: ticket.bucket, path: ticket.path, filename: file.name }
+      body: { bucket: ticket.bucket, path: ticket.path, filename: file.name, storage }
     })
 
-    if (file.type.startsWith('video/')) void uploadPoster(file, ticket.bucket, ticket.path)
+    if (file.type.startsWith('video/')) void uploadPoster(file, ticket.bucket, ticket.path, storage)
 
     return {
       url: ticket.publicUrl,
       path: ticket.path,
       size: done.size || file.size,
-      bucket: ticket.bucket,
+      bucket: storage === 'r2' ? `r2:${ticket.bucket}` : ticket.bucket,
       filename: file.name,
       mimeType: done.type || file.type,
       uploadedAt: done.uploadedAt
