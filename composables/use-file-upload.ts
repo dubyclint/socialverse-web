@@ -5,6 +5,7 @@
 
 import { ref, computed } from 'vue'
 import { useUserSettings } from '~/composables/use-user-settings'
+import { withRetry } from '~/utils/retry'
 
 const STANDARD_MAX_EDGE = 1600
 const HD_MAX_EDGE = 2560
@@ -132,9 +133,9 @@ export const useFileUpload = () => {
           reject(new Error('Invalid upload response'))
         }
       } else if (xhr.status === 413 || /EntityTooLarge|maximum allowed size/i.test(xhr.responseText)) {
-        reject(new Error('This file is larger than storage currently allows. Try a shorter or compressed video.'))
+        reject(Object.assign(new Error('This file is larger than storage currently allows. Try a shorter or compressed video.'), { statusCode: 413 }))
       } else {
-        reject(new Error(`Upload failed with status ${xhr.status}`))
+        reject(Object.assign(new Error(`Upload failed with status ${xhr.status}`), { statusCode: xhr.status }))
       }
     })
     xhr.addEventListener('error', () => reject(new Error('Network error during upload. Check your connection and try again.')))
@@ -165,7 +166,7 @@ export const useFileUpload = () => {
       body: { bucket, filename: file.name, mimeType: file.type, size: file.size, storage }
     })
     try {
-      ticket = await sign()
+      ticket = await withRetry(() => sign())
     } catch (err: any) {
       const status = err?.statusCode ?? err?.response?.status
       if (status === 404 || status === 405) return 'unsupported'
@@ -175,20 +176,24 @@ export const useFileUpload = () => {
     const put = (t: Ticket) => sendWithProgress('PUT', t.signedUrl, file, t.storage === 'r2'
       ? { 'content-type': file.type || 'application/octet-stream' }
       : { 'content-type': file.type || 'application/octet-stream', 'cache-control': 'max-age=31536000', 'x-upsert': 'false' }, () => null)
+    // Transient failures get a fresh signed URL each attempt (a half-written object would refuse a second PUT).
+    const putFresh = (storage?: 'r2') => withRetry(async (attempt) => {
+      if (attempt > 0 || storage) ticket = await sign(storage)
+      await put(ticket)
+    })
     try {
-      await put(ticket)
+      await putFresh()
     } catch (err) {
-      // Supabase refused it (size cap, quota, outage): retry once on the R2 fallback store when the server has one.
+      // Supabase refused it (size cap, quota, outage): retry on the R2 fallback store when the server has one.
       if (ticket.storage === 'r2' || ticket.fallback !== 'r2') throw err
-      ticket = await sign('r2')
-      await put(ticket)
+      await putFresh('r2')
     }
     const storage = ticket.storage ?? 'supabase'
 
-    const done = await $fetch<{ id?: string, size: number, type: string, uploadedAt: string }>('/api/upload/complete', {
+    const done = await withRetry(() => $fetch<{ id?: string, size: number, type: string, uploadedAt: string }>('/api/upload/complete', {
       method: 'POST',
       body: { bucket: ticket.bucket, path: ticket.path, filename: file.name, storage }
-    })
+    }))
 
     if (file.type.startsWith('video/')) void uploadPoster(file, ticket.bucket, ticket.path, storage)
 

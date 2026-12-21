@@ -442,6 +442,7 @@ import ChatGiftSheet from './chat-gift-sheet.vue'
 import MediaLightbox from './media-lightbox.vue'
 import PresenceDot from '~/components/presence-dot.vue'
 import VerifiedBadge from '~/components/VerifiedBadge.vue'
+import { withRetry } from '~/utils/retry'
 
 // Props
 const props = defineProps({
@@ -935,9 +936,13 @@ const sendViewOnce = async (picked) => {
     })
     if (/^image\/hei[cf]$/i.test(file.type)) throw new Error('This photo format is not supported for view once. Choose a JPEG or PNG.')
     stillHere()
-    const slot = await $fetch('/api/chat/view-once/upload', { method: 'POST', body: { chatId, mime: file.type, size: file.size } })
-    const { error } = await useSupabaseClient().storage.from(slot.bucket).uploadToSignedUrl(slot.path, slot.token, file, { contentType: file.type })
-    if (error) throw error
+    // A deploy restart or network blip gets two more tries, each with a fresh one-time upload slot.
+    const slot = await withRetry(async () => {
+      const s = await $fetch('/api/chat/view-once/upload', { method: 'POST', body: { chatId, mime: file.type, size: file.size } })
+      const { error } = await useSupabaseClient().storage.from(s.bucket).uploadToSignedUrl(s.path, s.token, file, { contentType: file.type })
+      if (error) throw error
+      return s
+    })
     stillHere()
     await emit('sendMessage', { chatId, content: '', viewOnce: { path: slot.path, kind: slot.kind } })
     scrollToBottom()
