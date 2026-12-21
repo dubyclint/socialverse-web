@@ -7,6 +7,9 @@ begin
   select * into r from kyc_requests where id = p_request for update;
   if not found then raise exception 'Request not found' using errcode = 'P0002'; end if;
   if r.status = 'approved' then raise exception 'Already approved' using errcode = '23505'; end if;
+  if exists (select 1 from user_kyc where user_id = r.user_id and status = 'verified') then
+    raise exception 'This user is already KYC verified' using errcode = '23505';
+  end if;
   v_fee := case when p_waive then 0 else coalesce(r.fee_pew, 1.4) end;
   if v_fee > 0 then
     insert into wallets (user_id, currency) values (r.user_id, 'PEW') on conflict (user_id) do nothing;
