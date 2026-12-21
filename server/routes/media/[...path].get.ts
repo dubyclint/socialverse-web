@@ -21,7 +21,10 @@ export default defineEventHandler(async (event) => {
   const upstreamUrl = resize
     ? `${base.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/')}${objectPath}?width=${width}&quality=75&resize=contain`
     : base + objectPath
-  const upstream = await fetch(upstreamUrl, { headers: range ? { range } : {} })
+  // Stop the upstream download when the viewer leaves (e.g. scrolls past a video), so storage sockets are freed.
+  const ac = new AbortController()
+  event.node.res.once('close', () => { if (!event.node.res.writableFinished) ac.abort() })
+  const upstream = await fetch(upstreamUrl, { headers: range ? { range } : {}, signal: ac.signal })
   if (!upstream.ok && upstream.status !== 206) {
     throw createError({ statusCode: upstream.status === 400 ? 404 : upstream.status, statusMessage: 'Not found' })
   }
