@@ -505,9 +505,15 @@ onMounted(() => {
     if (Array.isArray(stored) && stored.length) outbox.value = [...stored, ...outbox.value]
   } catch { /* corrupt entry */ }
   window.addEventListener('online', onBackOnline)
+  window.addEventListener('viorp:refresh', onAppRefresh)
   void flushOutbox()
 })
-onUnmounted(() => window.removeEventListener('online', onBackOnline))
+// Pull-to-refresh with a conversation open keeps it mounted, so reload the chat list in place.
+const onAppRefresh = (e: Event) => { if (!(e as CustomEvent<{ remount?: boolean }>).detail?.remount) void loadChats() }
+onUnmounted(() => {
+  window.removeEventListener('online', onBackOnline)
+  window.removeEventListener('viorp:refresh', onAppRefresh)
+})
 
 const editMessage = async (messageId: string, content: string) => {
   if (!chatStore.currentChatId) return
