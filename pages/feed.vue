@@ -450,7 +450,7 @@
 </template>
           
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useRoute, navigateTo } from '#app';
 import { useSocialFeed } from '~/composables/useSocialFeed';
 import { useContextStore } from '~/stores/context';
@@ -617,10 +617,6 @@ const handleEmailVerified = () => { /* Logic from authStore */ };
 onMounted(async () => {
   await initPipeline();
 });
-// A pull-down that keeps the page mounted (e.g. a search is typed) still reloads the feed in place.
-const onAppRefresh = (e) => { if (!e.detail?.remount) void Promise.allSettled([refreshFeed(), refreshSuggestedUsers(), refreshTrending()]); };
-onMounted(() => window.addEventListener('viorp:refresh', onAppRefresh));
-onBeforeUnmount(() => window.removeEventListener('viorp:refresh', onAppRefresh));
 </script>
 
 <style scoped>
