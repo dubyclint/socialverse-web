@@ -24,6 +24,13 @@
           <span>Gallery</span>
         </button>
         
+        <button class="menu-option" @click="selectOption('viewonce')">
+          <div class="option-icon viewonce">
+            <span class="vo-badge">1</span>
+          </div>
+          <span>View once</span>
+        </button>
+
         <button class="menu-option" @click="selectOption('document')">
           <div class="option-icon document">
             <Icon name="file-text" />
@@ -63,6 +70,13 @@
         style="display: none"
       />
       <input
+        ref="viewOnceInput"
+        type="file"
+        accept="image/*,video/*"
+        @change="handleViewOnce"
+        style="display: none"
+      />
+      <input
         ref="documentInput"
         type="file"
         accept=".pdf,.doc,.docx,.txt,.zip,.rar"
@@ -85,12 +99,13 @@ import { ref } from 'vue'
 import Icon from '@/components/ui/icon.vue'
 
 // Emits
-const emit = defineEmits(['close', 'selectFile', 'selectCamera', 'selectLocation', 'selectContact'])
+const emit = defineEmits(['close', 'selectFile', 'selectCamera', 'selectLocation', 'selectContact', 'selectViewOnce'])
 
 // Refs
 const imageInput = ref(null)
 const documentInput = ref(null)
 const audioInput = ref(null)
+const viewOnceInput = ref(null)
 
 // Methods
 const selectOption = (type) => {
@@ -100,6 +115,9 @@ const selectOption = (type) => {
       break
     case 'gallery':
       imageInput.value?.click()
+      break
+    case 'viewonce':
+      viewOnceInput.value?.click()
       break
     case 'document':
       documentInput.value?.click()
@@ -114,6 +132,12 @@ const selectOption = (type) => {
       emit('selectContact')
       break
   }
+}
+
+const handleViewOnce = (event) => {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (file) emit('selectViewOnce', file)
 }
 
 const handleFileSelect = (type, event) => {
@@ -275,4 +299,6 @@ const handleFileSelect = (type, event) => {
     }
   }
 }
+.option-icon.viewonce { background: #0f172a; border: 2px dashed #22d3ee; }
+.vo-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #22d3ee; color: #22d3ee; font-weight: 800; font-size: 12px; }
 </style>

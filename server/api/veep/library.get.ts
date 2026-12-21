@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
   const { data: rows } = await db.from('veep_library' as never).select('post_id, created_at').eq('user_id', user.id).eq('kind', kind).order('created_at', { ascending: false }).limit(60)
   const ids = ((rows ?? []) as { post_id: string }[]).map(r => r.post_id)
   if (!ids.length) return { items: [] }
-  const { data: posts } = await db.from('posts').select('id, media_urls, content, views_count' as never).in('id', ids)
+  const { data: posts } = await db.from('posts').select('id, media_urls, content, views_count, post_style' as never).in('id', ids)
   const byId = new Map(((posts ?? []) as unknown as { id: string, media_urls: string[] | null, content: string | null, views_count: number }[]).map(p => [p.id, p]))
   return { items: ids.map(id => byId.get(id)).filter(Boolean) }
 })

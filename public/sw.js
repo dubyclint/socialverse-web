@@ -2,7 +2,7 @@
 // Handles caching, offline support, and background sync
 
 const CACHE_NAME = 'socialverse-v3';
-const RUNTIME_CACHE = 'socialverse-runtime-v3';
+const RUNTIME_CACHE = 'socialverse-runtime-v4';
 const MEDIA_CACHE = 'socialverse-media-v1';
 const MEDIA_CACHE_MAX = 400;
 const STATIC_ASSETS = [
@@ -88,6 +88,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // The feed keeps its own newer offline snapshot in the page; a stale worker copy must never replace it.
+  if (url.pathname === '/api/feed' || url.pathname.startsWith('/api/feed/')) {
+    return;
+  }
+
   // Handle API requests (network first, fallback to cache)
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(networkFirstStrategy(request));
@@ -162,8 +167,8 @@ function cacheFirstStrategy(request) {
 function networkFirstStrategy(request, fallbackUrl = null) {
   return fetch(request)
     .then((response) => {
-      // Don't cache non-successful responses
-      if (!response || response.status !== 200) {
+      // Don't cache non-successful responses, or responses the server marked as not storable
+      if (!response || response.status !== 200 || /no-store|private/i.test(response.headers.get('Cache-Control') || '')) {
         return response;
       }
 

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 // FILE: /server/utils/storage.ts - COMPLETE FIXED VERSION
 // ============================================================================
 // STORAGE UTILITIES - FIXED: Complete file management and tracking
@@ -396,10 +397,9 @@ export function getFileTypeCategory(mimeType: string): string {
  * Generate unique filename
  */
 export function generateUniqueFilename(userId: string, originalFilename: string): string {
-  const timestamp = Date.now()
-  const random = Math.random().toString(36).substring(2, 8)
-  const extension = originalFilename.split('.').pop() || ''
-  return `${userId}/${timestamp}-${random}.${extension}`
+  // Random UUID name: nothing from the user's filename reaches the storage path except a cleaned extension.
+  const extension = (originalFilename.includes('.') ? originalFilename.split('.').pop() : '')?.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) || 'bin'
+  return `${userId}/${randomUUID()}.${extension}`
 }
 
 /**

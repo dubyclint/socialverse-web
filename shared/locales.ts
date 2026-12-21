@@ -50,3 +50,33 @@ export function resolveLocale(tag?: string | null): string {
 }
 
 export const isRtlLocale = (code: string) => APP_LOCALES.some(l => l.code === code && l.rtl)
+
+const COUNTRY_GROUPS: Record<string, string> = {
+  fr: 'FR LU MC SN CI CM ML BF NE TG BJ GN CD CG GA MG HT TD CF DJ KM BI',
+  es: 'ES MX AR CO CL PE VE EC GT CU BO DO HN PY SV NI CR PA UY GQ PR',
+  pt: 'BR PT AO MZ CV GW ST TL',
+  de: 'DE AT LI',
+  it: 'IT SM VA',
+  nl: 'NL SR',
+  ru: 'RU BY KG',
+  tr: 'TR',
+  pl: 'PL',
+  ar: 'SA AE EG IQ JO KW LB LY MA DZ TN OM QA BH YE SY SD MR PS',
+  ur: 'PK',
+  fa: 'IR AF',
+  he: 'IL',
+  bn: 'BD',
+  'zh-CN': 'CN TW HK MO SG',
+  ja: 'JP',
+  ko: 'KR',
+  id: 'ID',
+  ms: 'MY BN',
+  vi: 'VN',
+  th: 'TH',
+  am: 'ET',
+  sw: 'TZ'
+}
+const BY_COUNTRY = new Map(Object.entries(COUNTRY_GROUPS).flatMap(([code, list]) => list.split(' ').map(c => [c, code] as const)))
+
+/** Main app language for a country (ISO 3166 alpha-2); English where English is official or the country is mixed. */
+export const localeForCountry = (country?: string | null): string => BY_COUNTRY.get(String(country ?? '').toUpperCase()) ?? 'en'

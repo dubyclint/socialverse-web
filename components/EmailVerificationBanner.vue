@@ -25,10 +25,9 @@
 
       <!-- Text Content -->
       <div class="banner-text">
-        <h3 class="banner-title">Verify Your Email</h3>
+        <h3 class="banner-title">{{ $t('ui.verify_your_email_05fd', 'Verify Your Email') }}</h3>
         <p class="banner-description">
-          We sent a verification link to <strong>{{ userEmail }}</strong>. 
-          Click the link in your email or request a new one below.
+          {{ $t('ui.we_sent_a_verification_link_to_fe4e', 'We sent a verification link to') }} <strong>{{ userEmail }}</strong>{{ $t('ui.click_the_link_in_your_email_or__594f', '. Click the link in your email or request a new one below.') }}
         </p>
       </div>
 
@@ -43,10 +42,10 @@
         >
           <span v-if="isLoading" class="button-spinner"></span>
           <span v-else-if="resendCooldown > 0">
-            Resend in {{ resendCooldown }}s
+            {{ $t('ui.resend_in_bd4b', 'Resend in') }} {{ resendCooldown }}s
           </span>
           <span v-else>
-            Resend Email
+            {{ $t('ui.resend_email_c5aa', 'Resend Email') }}
           </span>
         </button>
 
@@ -54,7 +53,7 @@
         <button 
           @click="handleDismiss"
           class="btn-dismiss"
-          title="Dismiss banner"
+          :title="$t('ui.dismiss_banner_bb7c', 'Dismiss banner')"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>

@@ -69,7 +69,7 @@
             />
             <settings-item
               icon="clock"
-              title="Disappearing Messages"
+              title="Default disappearing timer"
               :subtitle="disappearingLabel"
               @click="currentSection = 'disappearingMessages'"
             />
@@ -614,7 +614,7 @@ const sectionTitles: Record<string, string> = {
   security: 'Security Notice',
   email: 'Email Address',
   statusPrivacy: 'Status Privacy',
-  disappearingMessages: 'Disappearing Messages',
+  disappearingMessages: 'Default timer for new chats',
   groupPrivacy: 'Group Privacy',
   blockedContacts: 'Blocked Contacts',
   appLock: 'App Lock',

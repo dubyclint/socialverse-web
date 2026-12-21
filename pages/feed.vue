@@ -6,7 +6,7 @@
     <header class="feed-header">
       <div class="header-top">
         <div class="header-left">
-          <button @click="toggleSidebar" class="menu-btn" aria-label="Toggle menu">
+          <button @click="toggleSidebar" class="menu-btn" :aria-label="$t('ui.toggle_menu_5209', 'Toggle menu')">
             <Icon name="menu" size="20" />
           </button>
           <NuxtLink to="/feed" class="logo">
@@ -14,36 +14,36 @@
           </NuxtLink>
         </div>
         <nav class="header-center">
-          <NuxtLink to="/feed" class="nav-icon" :class="{ active: route.path === '/feed' }" aria-label="Feed">
-            <Icon name="home" size="24" /> <span class="nav-label">Feed</span>
+          <NuxtLink to="/feed" class="nav-icon" :class="{ active: route.path === '/feed' }" :aria-label="$t('ui.feed_ff19', 'Feed')">
+            <Icon name="home" size="24" /> <span class="nav-label">{{ $t('ui.feed_ff19', 'Feed') }}</span>
           </NuxtLink>
-          <NuxtLink to="/notifications" class="nav-icon" :class="{ active: route.path === '/notifications' }" aria-label="Notifications">
-            <Icon name="bell" size="24" /> <span class="nav-label">Notifications</span>
+          <NuxtLink to="/notifications" class="nav-icon" :class="{ active: route.path === '/notifications' }" :aria-label="$t('ui.notifications_753a', 'Notifications')">
+            <Icon name="bell" size="24" /> <span class="nav-label">{{ $t('ui.notifications_753a', 'Notifications') }}</span>
             <ClientOnly><span v-if="unreadNotifications > 0" class="count-badge">{{ unreadLabel(unreadNotifications) }}</span></ClientOnly>
           </NuxtLink>
-          <NuxtLink to="/chat" class="nav-icon" :class="{ active: route.path === '/chat' }" aria-label="Chat">
-            <Icon name="message-circle" size="24" /> <span class="nav-label">Chat</span>
+          <NuxtLink to="/chat" class="nav-icon" :class="{ active: route.path === '/chat' }" :aria-label="$t('ui.chat_2ced', 'Chat')">
+            <Icon name="message-circle" size="24" /> <span class="nav-label">{{ $t('ui.chat_2ced', 'Chat') }}</span>
             <ClientOnly><span v-if="unreadMessages > 0" class="count-badge">{{ unreadLabel(unreadMessages) }}</span></ClientOnly>
           </NuxtLink>
-          <NuxtLink to="/stream" class="nav-icon" :class="{ active: route.path === '/stream' }" aria-label="Live Stream">
-            <Icon name="aperture" size="24" /> <span class="nav-label">Live</span>
-            <span v-if="isLiveStreaming" class="notification-badge live">LIVE</span>
+          <NuxtLink to="/stream" class="nav-icon" :class="{ active: route.path === '/stream' }" :aria-label="$t('ui.live_stream_f571', 'Live Stream')">
+            <Icon name="aperture" size="24" /> <span class="nav-label">{{ $t('ui.live_65c8', 'Live') }}</span>
+            <span v-if="isLiveStreaming" class="notification-badge live">{{ $t('ui.live_6990', 'LIVE') }}</span>
           </NuxtLink>
-          <NuxtLink to="/wallet" class="nav-icon" :class="{ active: route.path === '/wallet' }" aria-label="Wallet">
-            <Icon name="wallet" size="24" /> <span class="nav-label">Wallet</span>
-            <span v-if="unreadGifts > 0" class="gift-dot" aria-label="New gifts" />
+          <NuxtLink to="/wallet" class="nav-icon" :class="{ active: route.path === '/wallet' }" :aria-label="$t('ui.wallet_b608', 'Wallet')">
+            <Icon name="wallet" size="24" /> <span class="nav-label">{{ $t('ui.wallet_b608', 'Wallet') }}</span>
+            <span v-if="unreadGifts > 0" class="gift-dot" :aria-label="$t('ui.new_gifts_2427', 'New gifts')" />
           </NuxtLink>
         </nav>
         <div class="header-right">
-          <NuxtLink to="/veep" class="header-search header-veep" aria-label="Veep">
+          <NuxtLink to="/veep" class="header-search header-veep" :aria-label="$t('ui.veep_a0dc', 'Veep')">
             <Icon name="play" size="22" />
           </NuxtLink>
-          <NuxtLink to="/search" class="header-search" aria-label="Search people">
+          <NuxtLink to="/search" class="header-search" :aria-label="$t('ui.search_people_b565', 'Search people')">
             <Icon name="search" size="22" />
           </NuxtLink>
-          <NuxtLink to="/pal" class="header-search header-pals" aria-label="My PALs">
+          <NuxtLink to="/pal" class="header-search header-pals" :aria-label="$t('ui.my_pals_41a7', 'My PALs')">
             <Icon name="users" size="22" />
-            <ClientOnly><span v-if="pendingPalRequests > 0" class="dot-indicator" aria-label="New PAL requests"></span></ClientOnly>
+            <ClientOnly><span v-if="pendingPalRequests > 0" class="dot-indicator" :aria-label="$t('ui.new_pal_requests_61e4', 'New PAL requests')"></span></ClientOnly>
           </NuxtLink>
           <ClientOnly><ContextSwitcher v-if="contextStore.managedPages.length" /></ClientOnly>
           <div v-if="!contextStore.managedPages.length" class="user-avatar-wrapper">
@@ -62,8 +62,8 @@
       <aside :class="['sidebar', { open: sidebarOpen }]">
         <!-- Sidebar Header -->
         <div class="sidebar-header">
-          <h3 class="sidebar-header-title">Menu</h3>
-          <button class="close-btn" @click="toggleSidebar" aria-label="Close menu">
+          <h3 class="sidebar-header-title">{{ $t('ui.menu_57f5', 'Menu') }}</h3>
+          <button class="close-btn" @click="toggleSidebar" :aria-label="$t('ui.close_menu_6c9f', 'Close menu')">
             <Icon name="lucide:x" size="20" />
           </button>
         </div>
@@ -81,149 +81,149 @@
             </div>
             <div class="sidebar-user-actions">
               <button class="sidebar-quick-btn" @click="goToProfilePage(); toggleSidebar()">
-                <Icon name="user" size="14" /> Profile
+                <Icon name="user" size="14" /> {{ $t('ui.profile_ff4f', 'Profile') }}
               </button>
               <NuxtLink to="/ads" class="sidebar-quick-btn outline" @click="toggleSidebar">
-                <Icon name="megaphone" size="14" /> Ads Manager
+                <Icon name="megaphone" size="14" /> {{ $t('ui.ads_manager_57dc', 'Ads Manager') }}
               </NuxtLink>
             </div>
           </div>
 
           <!-- Section: YOU -->
           <div class="sidebar-group">
-            <p class="sidebar-section-title">YOU</p>
-            <div v-if="!currentUser?.id" class="sidebar-item disabled-info" title="Not authenticated">
+            <p class="sidebar-section-title">{{ $t('ui.you_af31', 'YOU') }}</p>
+            <div v-if="!currentUser?.id" class="sidebar-item disabled-info" :title="$t('ui.not_authenticated_0c91', 'Not authenticated')">
               <Icon name="user" class="item-icon" size="18" />
-              <span class="item-label">Profile</span>
+              <span class="item-label">{{ $t('ui.profile_ff4f', 'Profile') }}</span>
               <span class="warning-badge">!</span>
             </div>
-            <button v-else class="sidebar-item" @click="goToProfilePage(); toggleSidebar()" title="Go to your profile">
+            <button v-else class="sidebar-item" @click="goToProfilePage(); toggleSidebar()" :title="$t('ui.go_to_your_profile_73f4', 'Go to your profile')">
               <Icon name="user" class="item-icon" size="18" />
-              <span class="item-label">Profile</span>
+              <span class="item-label">{{ $t('ui.profile_ff4f', 'Profile') }}</span>
             </button>
             <NuxtLink to="/notifications" class="sidebar-item" @click="toggleSidebar">
               <Icon name="bell" class="item-icon" size="18" />
-              <span class="item-label">Notifications</span>
+              <span class="item-label">{{ $t('ui.notifications_753a', 'Notifications') }}</span>
               <span v-if="unreadNotifications > 0" class="badge">{{ unreadNotifications }}</span>
             </NuxtLink>
             <NuxtLink to="/pal" class="sidebar-item" @click="toggleSidebar">
               <Icon name="users" class="item-icon" size="18" />
-              <span class="item-label">My PALs</span>
+              <span class="item-label">{{ $t('ui.my_pals_41a7', 'My PALs') }}</span>
             </NuxtLink>
           </div>
 
           <!-- Section: SOCIAL -->
           <div class="sidebar-group">
-            <p class="sidebar-section-title">SOCIAL</p>
+            <p class="sidebar-section-title">{{ $t('ui.social_eb16', 'SOCIAL') }}</p>
             <NuxtLink to="/chat" class="sidebar-item" @click="toggleSidebar">
               <Icon name="message-circle" class="item-icon" size="18" />
-              <span class="item-label">Chat</span>
+              <span class="item-label">{{ $t('ui.chat_2ced', 'Chat') }}</span>
               <span v-if="unreadMessages > 0" class="badge">{{ unreadMessages }}</span>
             </NuxtLink>
             <NuxtLink v-if="isAdmin" to="/universe" class="sidebar-item sub" @click="toggleSidebar">
               <Icon name="globe" class="item-icon" size="16" />
-              <span class="item-label">Universe chat</span>
+              <span class="item-label">{{ $t('ui.universe_chat_46cb', 'Universe chat') }}</span>
             </NuxtLink>
             <NuxtLink to="/status" class="sidebar-item" @click="toggleSidebar">
               <Icon name="layers" class="item-icon" size="18" />
-              <span class="item-label">Statuses</span>
+              <span class="item-label">{{ $t('ui.statuses_e92a', 'Statuses') }}</span>
             </NuxtLink>
             <NuxtLink v-if="isAdmin" to="/match" class="sidebar-item" @click="toggleSidebar">
               <Icon name="heart" class="item-icon" size="18" />
-              <span class="item-label">Match</span>
+              <span class="item-label">{{ $t('ui.match_0335', 'Match') }}</span>
             </NuxtLink>
           </div>
 
           <!-- Section: CREATE -->
           <div class="sidebar-group">
-            <p class="sidebar-section-title">CREATE</p>
+            <p class="sidebar-section-title">{{ $t('ui.create_cabc', 'CREATE') }}</p>
             <NuxtLink to="/posts/create" class="sidebar-item" @click="toggleSidebar">
               <Icon name="plus-square" class="item-icon" size="18" />
-              <span class="item-label">Create post</span>
+              <span class="item-label">{{ $t('ui.create_post_a7cb', 'Create post') }}</span>
             </NuxtLink>
             <NuxtLink to="/posts" class="sidebar-item sub" @click="toggleSidebar">
               <Icon name="file-text" class="item-icon" size="16" />
-              <span class="item-label">My posts</span>
+              <span class="item-label">{{ $t('ui.my_posts_dbf3', 'My posts') }}</span>
             </NuxtLink>
             <NuxtLink to="/pages" class="sidebar-item" @click="toggleSidebar">
               <Icon name="flag" class="item-icon" size="18" />
-              <span class="item-label">My Pages</span>
+              <span class="item-label">{{ $t('ui.my_pages_df83', 'My Pages') }}</span>
             </NuxtLink>
             <NuxtLink to="/stream" class="sidebar-item" @click="toggleSidebar">
               <Icon name="aperture" class="item-icon" size="18" />
-              <span class="item-label">Live streaming</span>
+              <span class="item-label">{{ $t('ui.live_streaming_4389', 'Live streaming') }}</span>
             </NuxtLink>
             <NuxtLink to="/stream/broadcast" class="sidebar-item sub" @click="toggleSidebar">
               <Icon name="radio" class="item-icon" size="16" />
-              <span class="item-label">Go live</span>
+              <span class="item-label">{{ $t('ui.go_live_b8d1', 'Go live') }}</span>
             </NuxtLink>
           </div>
 
           <!-- Section: EARN -->
           <div class="sidebar-group">
-            <p class="sidebar-section-title">EARN</p>
+            <p class="sidebar-section-title">{{ $t('ui.earn_e5bb', 'EARN') }}</p>
             <NuxtLink to="/wallet" class="sidebar-item" @click="toggleSidebar">
               <Icon name="wallet" class="item-icon" size="18" />
-              <span class="item-label">Wallet</span>
+              <span class="item-label">{{ $t('ui.wallet_b608', 'Wallet') }}</span>
             </NuxtLink>
             <NuxtLink to="/monetization" class="sidebar-item" @click="toggleSidebar">
               <Icon name="dollar-sign" class="item-icon" size="18" />
-              <span class="item-label">Monetization</span>
+              <span class="item-label">{{ $t('ui.monetization_71b4', 'Monetization') }}</span>
             </NuxtLink>
             <NuxtLink v-if="creator?.studio" :to="`/profile/${creator.userId}?tab=studio`" class="sidebar-item" @click="toggleSidebar">
               <Icon name="bar-chart-2" class="item-icon" size="18" />
-              <span class="item-label">Creator Studio</span>
+              <span class="item-label">{{ $t('ui.creator_studio_90d5', 'Creator Studio') }}</span>
             </NuxtLink>
             <NuxtLink to="/p2p" class="sidebar-item" @click="toggleSidebar">
               <Icon name="trending-up" class="item-icon" size="18" />
-              <span class="item-label">P2P Network</span>
+              <span class="item-label">{{ $t('ui.p2p_network_8e6b', 'P2P Network') }}</span>
               <span v-if="activeTrades" class="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center">{{ activeTrades }}</span>
             </NuxtLink>
             <NuxtLink v-if="isAdmin" to="/escrow" class="sidebar-item sub" @click="toggleSidebar">
               <Icon name="shield" class="item-icon" size="16" />
-              <span class="item-label">Escrow</span>
+              <span class="item-label">{{ $t('ui.escrow_b333', 'Escrow') }}</span>
             </NuxtLink>
             <NuxtLink to="/ads" class="sidebar-item" @click="toggleSidebar">
               <Icon name="megaphone" class="item-icon" size="18" />
-              <span class="item-label">Ads Manager</span>
+              <span class="item-label">{{ $t('ui.ads_manager_57dc', 'Ads Manager') }}</span>
             </NuxtLink>
           </div>
 
           <!-- Section: HELP & ACCOUNT -->
           <div class="sidebar-group">
-            <p class="sidebar-section-title">HELP &amp; ACCOUNT</p>
+            <p class="sidebar-section-title">{{ $t('ui.help_account_3c80', 'HELP & ACCOUNT') }}</p>
             <NuxtLink to="/settings?tab=security" class="sidebar-item" @click="toggleSidebar">
               <Icon name="shield" class="item-icon" size="18" />
-              <span class="item-label">Security &amp; 2FA</span>
+              <span class="item-label">{{ $t('ui.security_2fa_6d78', 'Security & 2FA') }}</span>
             </NuxtLink>
             <NuxtLink to="/support" class="sidebar-item" @click="toggleSidebar">
               <Icon name="life-buoy" class="item-icon" size="18" />
-              <span class="item-label">Support</span>
+              <span class="item-label">{{ $t('ui.support_f32d', 'Support') }}</span>
             </NuxtLink>
             <NuxtLink v-if="isAdmin" to="/support-chat" class="sidebar-item sub" @click="toggleSidebar">
               <Icon name="headphones" class="item-icon" size="16" />
-              <span class="item-label">Agent support</span>
+              <span class="item-label">{{ $t('ui.agent_support_2451', 'Agent support') }}</span>
             </NuxtLink>
             <NuxtLink v-if="isStaff" to="/admin" class="sidebar-item staff-item" @click="toggleSidebar">
               <Icon name="shield" class="item-icon" size="18" />
-              <span class="item-label">Control dashboard</span>
+              <span class="item-label">{{ $t('ui.control_dashboard_498b', 'Control dashboard') }}</span>
               <span class="badge staff-role">{{ staff?.role === 'admin' ? 'Admin' : 'Manager' }}</span>
             </NuxtLink>
             <NuxtLink v-if="canStaff('announcements')" to="/admin/announcements" class="sidebar-item sub" @click="toggleSidebar">
               <Icon name="megaphone" class="item-icon" size="16" />
-              <span class="item-label">Global announcement</span>
+              <span class="item-label">{{ $t('ui.global_announcement_bcb2', 'Global announcement') }}</span>
             </NuxtLink>
             <NuxtLink to="/settings" class="sidebar-item" @click="toggleSidebar">
               <Icon name="settings" class="item-icon" size="18" />
-              <span class="item-label">Settings</span>
+              <span class="item-label">{{ $t('ui.settings_c7f7', 'Settings') }}</span>
             </NuxtLink>
             <NuxtLink to="/terms-and-policy" class="sidebar-item sub" @click="toggleSidebar">
               <Icon name="file-text" class="item-icon" size="16" />
-              <span class="item-label">Policy &amp; terms</span>
+              <span class="item-label">{{ $t('ui.policy_terms_d816', 'Policy & terms') }}</span>
             </NuxtLink>
             <NuxtLink to="/settings/delete-account" class="sidebar-item sub danger" @click="toggleSidebar">
               <Icon name="trash-2" class="item-icon" size="16" />
-              <span class="item-label">Delete account</span>
+              <span class="item-label">{{ $t('ui.delete_account_1753', 'Delete account') }}</span>
             </NuxtLink>
           </div>
 
@@ -231,7 +231,7 @@
           <div class="sidebar-footer">
             <button class="logout-btn" @click="handleLogout">
               <Icon name="log-out" size="18" />
-              <span>Logout</span>
+              <span>{{ $t('ui.logout_e43d', 'Logout') }}</span>
             </button>
           </div>
         </nav>
@@ -245,8 +245,8 @@
             <div class="skeleton-avatar"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div>
           </div>
           <div v-else-if="profileError" class="profile-card error">
-            <Icon name="alert-circle" size="32" /><p>Failed to load profile</p>
-            <button @click="retryProfileLoad" class="btn-retry"><Icon name="refresh-cw" size="14" /> Retry</button>
+            <Icon name="alert-circle" size="32" /><p>{{ $t('ui.failed_to_load_profile_8fc0', 'Failed to load profile') }}</p>
+            <button @click="retryProfileLoad" class="btn-retry"><Icon name="refresh-cw" size="14" /> {{ $t('ui.retry_9f5c', 'Retry') }}</button>
           </div>
           <div v-else-if="currentUser?.id" class="profile-card">
             <div class="profile-header">
@@ -260,17 +260,17 @@
               </div>
             </div>
             <div class="profile-stats">
-              <div class="stat" @click="goToFollowers"><span class="stat-value">{{ userFollowers }}</span><span class="stat-label">Followers</span></div>
-              <div class="stat" @click="goToFollowing"><span class="stat-value">{{ userFollowing }}</span><span class="stat-label">Following</span></div>
-              <div class="stat" @click="goToUserPosts"><span class="stat-value">{{ userPosts }}</span><span class="stat-label">Posts</span></div>
+              <div class="stat" @click="goToFollowers"><span class="stat-value">{{ userFollowers }}</span><span class="stat-label">{{ $t('ui.followers_78ea', 'Followers') }}</span></div>
+              <div class="stat" @click="goToFollowing"><span class="stat-value">{{ userFollowing }}</span><span class="stat-label">{{ $t('ui.following_90ee', 'Following') }}</span></div>
+              <div class="stat" @click="goToUserPosts"><span class="stat-value">{{ userPosts }}</span><span class="stat-label">{{ $t('ui.posts_a0ca', 'Posts') }}</span></div>
             </div>
             <div class="profile-actions">
-              <button class="btn-edit-profile" @click="goToSettingsProfile"><Icon name="settings" size="16" /> Profile Settings</button>
+              <button class="btn-edit-profile" @click="goToSettingsProfile"><Icon name="settings" size="16" /> {{ $t('ui.profile_settings_df4b', 'Profile Settings') }}</button>
               <button class="btn-share-profile" @click="shareProfile"><Icon name="share-2" size="16" /></button>
             </div>
             <div class="quick-stats">
-              <div class="quick-stat"><span class="label">Wallet Balance <button type="button" class="balance-eye" :aria-label="hideBalance ? 'Show balance' : 'Hide balance'" :aria-pressed="hideBalance" @click="toggleHideBalance"><Icon :name="hideBalance ? 'eye-off' : 'eye'" size="14" /></button></span><span class="value">{{ hideBalance ? '•••• PEW' : walletBalance }}</span></div>
-              <div class="quick-stat"><span class="label">KYC</span><span :class="['value', kycStatus === 'verified' ? 'verified' : 'pending']">{{ kycStatus === 'verified' ? '✓ Verified' : kycStatus === 'pending' ? '⏳ Pending' : 'Not verified' }}</span></div>
+              <div class="quick-stat"><span class="label">{{ $t('ui.wallet_balance_3b5c', 'Wallet Balance') }} <button type="button" class="balance-eye" :aria-label="hideBalance ? 'Show balance' : 'Hide balance'" :aria-pressed="hideBalance" @click="toggleHideBalance"><Icon :name="hideBalance ? 'eye-off' : 'eye'" size="14" /></button></span><span class="value">{{ hideBalance ? '•••• PEW' : walletBalance }}</span></div>
+              <div class="quick-stat"><span class="label">{{ $t('ui.kyc_9c23', 'KYC') }}</span><span :class="['value', kycStatus === 'verified' ? 'verified' : 'pending']">{{ kycStatus === 'verified' ? '✓ Verified' : kycStatus === 'pending' ? '⏳ Pending' : 'Not verified' }}</span></div>
             </div>
           </div>
         </aside>
@@ -303,18 +303,18 @@
                 </div>
                 <div class="story-card-overlay">
                   <div class="story-avatar-badge"><img :src="userAvatar" alt="" /></div>
-                  <span class="story-author-name">My status</span>
+                  <span class="story-author-name">{{ $t('ui.my_status_a09a', 'My status') }}</span>
                 </div>
               </div>
               <div v-else class="story-card create-story-card" @click="navigateTo('/status?new=1')">
                 <div class="story-cover-image">
-                  <img :src="userAvatar" alt="Your avatar" />
+                  <img :src="userAvatar" :alt="$t('ui.your_avatar_cddb', 'Your avatar')" />
                 </div>
                 <div class="create-story-footer">
                   <div class="plus-icon-badge">
                     <Icon name="plus" size="16" />
                   </div>
-                  <span class="story-label">Create status</span>
+                  <span class="story-label">{{ $t('ui.create_status_6fe0', 'Create status') }}</span>
                 </div>
               </div>
 
@@ -327,7 +327,7 @@
                   <p v-else class="story-preview-text">{{ item.ad.headline || item.ad.primaryText || item.ad.title }}</p>
                 </div>
                 <div class="story-card-overlay">
-                  <span class="ad-story-label">Sponsored</span>
+                  <span class="ad-story-label">{{ $t('ui.sponsored_a0a8', 'Sponsored') }}</span>
                   <span class="story-author-name">{{ item.ad.advertiser?.name }}</span>
                 </div>
               </div>
@@ -357,9 +357,9 @@
             <div class="create-post-header">
               <img :src="userAvatar" :alt="userName" class="create-post-avatar" />
               <div class="create-post-input-wrapper" @click="goToCreatePost">
-                <span class="placeholder-text">What's on your mind, {{ userName ? userName.split(' ')[0] : 'there' }}?</span>
+                <span class="placeholder-text">{{ $t('ui.what_s_on_your_mind_a23a', 'What\'s on your mind,') }} {{ userName ? userName.split(' ')[0] : 'there' }}?</span>
               </div>
-              <button class="media-quick-btn" @click="goToCreatePost" title="Photo/video">
+              <button class="media-quick-btn" @click="goToCreatePost" :title="$t('ui.photo_video_7f11', 'Photo/video')">
                 <Icon name="image" size="22" class="text-emerald-400" />
               </button>
             </div>
@@ -369,7 +369,7 @@
         <ClientOnly>
           <GlobalAnnouncement inline />
           <EmailVerificationBanner :isVerified="authStore.isEmailVerified" :email="authStore.userEmail" @send-verification="handleVerificationSent" @dismiss="handleBannerDismissed" @verified="handleEmailVerified" />
-          <div v-if="postsLoading && posts.length === 0" class="loading-state"><div class="spinner"></div><p>Loading posts...</p></div>
+          <div v-if="postsLoading && posts.length === 0" class="loading-state"><div class="spinner"></div><p>{{ $t('ui.loading_posts_8556', 'Loading posts...') }}</p></div>
           <div v-else-if="feedItems.length > 0" class="posts-list">
             <template v-for="(item, index) in feedItems" :key="item.type === 'post' ? item.post.id : `slot-${index}`">
               <FeedAdSlot v-if="item.type !== 'post'" :item="item" />
@@ -383,13 +383,13 @@
               </div>
             </template>
             <div v-if="hasMorePosts" class="load-more">
-              <button v-if="!loadingMore" @click="loadMorePosts" class="btn-load-more">Load More Posts</button>
-              <div v-else class="loading-more"><div class="spinner-small"></div> <span>Loading...</span></div>
+              <button v-if="!loadingMore" @click="loadMorePosts" class="btn-load-more">{{ $t('ui.load_more_posts_0ccf', 'Load More Posts') }}</button>
+              <div v-else class="loading-more"><div class="spinner-small"></div> <span>{{ $t('ui.loading_b04b', 'Loading...') }}</span></div>
             </div>
           </div>
           <div v-else class="no-posts">
-            <Icon name="inbox" size="48" /><h3>No posts yet</h3><p>Start following people to see their posts!</p>
-            <div class="no-posts-actions"><NuxtLink to="/explore" class="btn-explore"><Icon name="compass" size="18" /> Explore People</NuxtLink><button @click="goToCreatePost" class="btn-create"><Icon name="plus-square" size="18" /> Create Post</button></div>
+            <Icon name="inbox" size="48" /><h3>{{ $t('ui.no_posts_yet_c1d9', 'No posts yet') }}</h3><p>{{ $t('ui.start_following_people_to_see_th_3b3c', 'Start following people to see their posts!') }}</p>
+            <div class="no-posts-actions"><NuxtLink to="/explore" class="btn-explore"><Icon name="compass" size="18" /> {{ $t('ui.explore_people_8ede', 'Explore People') }}</NuxtLink><button @click="goToCreatePost" class="btn-create"><Icon name="plus-square" size="18" /> {{ $t('ui.create_post_5808', 'Create Post') }}</button></div>
           </div>
         </ClientOnly>
       </section>
@@ -399,7 +399,7 @@
           <div class="search-wrapper"><Icon name="search" size="18" class="search-icon" /><input v-model="searchQuery" type="text" :placeholder="$t('feed.searchPlaceholder')" class="search-input" @keyup.enter="performSearch" /></div>
         </div>
         <div class="recommendations-card">
-          <div class="card-header"><h3 class="card-title">Suggested For You</h3><button class="refresh-btn" @click="refreshSuggestedUsers" title="Refresh"><Icon name="refresh-cw" size="16" /></button></div>
+          <div class="card-header"><h3 class="card-title">{{ $t('ui.suggested_for_you_d18e', 'Suggested For You') }}</h3><button class="refresh-btn" @click="refreshSuggestedUsers" :title="$t('ui.refresh_56e3', 'Refresh')"><Icon name="refresh-cw" size="16" /></button></div>
           <div v-if="suggestedUsersLoading" class="loading-small"><div class="spinner-small"></div></div>
           <div v-else-if="suggestedUsers.length > 0" class="recommendations-list">
             <div v-for="user in suggestedUsers" :key="user.id" class="recommendation-item">
@@ -410,11 +410,11 @@
           </div>
         </div>
         <div class="trending-card">
-          <div class="card-header"><h3 class="card-title">Trending Now</h3><button class="refresh-btn" @click="refreshTrending" title="Refresh"><Icon name="refresh-cw" size="16" /></button></div>
+          <div class="card-header"><h3 class="card-title">{{ $t('ui.trending_now_1cfe', 'Trending Now') }}</h3><button class="refresh-btn" @click="refreshTrending" :title="$t('ui.refresh_56e3', 'Refresh')"><Icon name="refresh-cw" size="16" /></button></div>
           <div v-if="trendingLoading" class="loading-small"><div class="spinner-small"></div></div>
           <div v-else-if="trendingTopics.length > 0" class="trending-list">
             <NuxtLink v-for="trend in trendingTopics" :key="trend.id" :to="`/explore?tag=${trend.title}`" class="trending-item">
-              <div class="trend-info"><p class="trend-category">{{ trend.category }}</p><h4 class="trend-title">{{ trend.title }}</h4><p class="trend-count">{{ trend.count }} posts</p></div>
+              <div class="trend-info"><p class="trend-category">{{ trend.category }}</p><h4 class="trend-title">{{ trend.title }}</h4><p class="trend-count">{{ trend.count }} {{ $t('ui.posts_87e3', 'posts') }}</p></div>
             </NuxtLink>
           </div>
         </div>

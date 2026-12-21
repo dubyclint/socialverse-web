@@ -2,8 +2,8 @@
   <div class="edit-overlay" @click.self="$emit('close')">
     <section class="edit-modal">
       <header class="edit-head">
-        <h3>Edit post</h3>
-        <button class="icon-btn" aria-label="Close" @click="$emit('close')">
+        <h3>{{ $t('ui.edit_post_3de7', 'Edit post') }}</h3>
+        <button class="icon-btn" :aria-label="$t('ui.close_bbfa', 'Close')" @click="$emit('close')">
           <Icon name="x" size="18" />
         </button>
       </header>
@@ -14,7 +14,7 @@
         <div v-for="(url, index) in media" :key="url" class="edit-media-item">
           <video v-if="isVideo(url)" :src="url" controls playsinline preload="metadata" />
           <img v-else :src="url" alt="" />
-          <button type="button" class="remove-media" aria-label="Remove media" @click="removeMedia(index)">
+          <button type="button" class="remove-media" :aria-label="$t('ui.remove_media_3893', 'Remove media')" @click="removeMedia(index)">
             <Icon name="x" size="14" />
           </button>
         </div>
@@ -35,7 +35,7 @@
           <Icon name="image" size="16" /> {{ media.length ? 'Add / replace photo' : 'Add photo or video' }}
         </button>
         <div class="spacer" />
-        <button type="button" class="ghost" :disabled="busy" @click="$emit('close')">Cancel</button>
+        <button type="button" class="ghost" :disabled="busy" @click="$emit('close')">{{ $t('ui.cancel_77df', 'Cancel') }}</button>
         <button type="button" class="primary" :disabled="busy || !canSave" @click="save">
           {{ busy ? 'Saving...' : 'Save' }}
         </button>

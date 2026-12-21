@@ -1,38 +1,38 @@
 <template>
   <div class="desk">
     <header class="head">
-      <NuxtLink to="/p2p" class="back" aria-label="Back">←</NuxtLink>
+      <NuxtLink to="/p2p" class="back" :aria-label="$t('ui.back_b52b', 'Back')">←</NuxtLink>
       <div class="min-w-0">
-        <h1>Seller desk</h1>
-        <p v-if="isSeller">{{ configs.length }} / {{ max }} offers · balance {{ fmt(wallet?.balance) }} PEW · in escrow {{ fmt(wallet?.locked_balance) }} PEW</p>
+        <h1>{{ $t('ui.seller_desk_b634', 'Seller desk') }}</h1>
+        <p v-if="isSeller">{{ configs.length }} / {{ max }} {{ $t('ui.offers_balance_2764', 'offers · balance') }} {{ fmt(wallet?.balance) }} {{ $t('ui.pew_in_escrow_8c33', 'PEW · in escrow') }} {{ fmt(wallet?.locked_balance) }} {{ $t('ui.pew_b56e', 'PEW') }}</p>
       </div>
     </header>
 
-    <p v-if="loaded && !isSeller" class="card empty">You don't have seller privileges. An admin can grant them from Control → Staff & sellers.</p>
+    <p v-if="loaded && !isSeller" class="card empty">{{ $t('ui.you_don_t_have_seller_privileges_c778', 'You don\'t have seller privileges. An admin can grant them from Control → Staff & sellers.') }}</p>
 
     <template v-if="isSeller">
       <section class="card">
-        <h2>Seller profile</h2>
-        <label class="field"><span>Display name buyers see</span><input v-model="profile.displayName" maxlength="60" /></label>
-        <label class="field"><span>Notes and instructions for buyers</span><textarea v-model="profile.buyerNotes" rows="3" maxlength="1000" /></label>
-        <button class="btn primary" :disabled="busy" @click="saveProfile">Save profile</button>
+        <h2>{{ $t('ui.seller_profile_aef5', 'Seller profile') }}</h2>
+        <label class="field"><span>{{ $t('ui.display_name_buyers_see_9661', 'Display name buyers see') }}</span><input v-model="profile.displayName" maxlength="60" /></label>
+        <label class="field"><span>{{ $t('ui.notes_and_instructions_for_buyer_c600', 'Notes and instructions for buyers') }}</span><textarea v-model="profile.buyerNotes" rows="3" maxlength="1000" /></label>
+        <button class="btn primary" :disabled="busy" @click="saveProfile">{{ $t('ui.save_profile_f597', 'Save profile') }}</button>
       </section>
 
       <section class="card">
         <div class="row-between">
-          <h2>Offers (currency + payment method)</h2>
-          <button class="btn primary sm" :disabled="configs.length >= max" @click="edit(null)">+ New</button>
+          <h2>{{ $t('ui.offers_currency_payment_method_fed4', 'Offers (currency + payment method)') }}</h2>
+          <button class="btn primary sm" :disabled="configs.length >= max" @click="edit(null)">{{ $t('ui.new_b53f', '+ New') }}</button>
         </div>
         <ul class="list">
-          <li v-if="!configs.length" class="empty">No offers yet. Add one per currency and payment method (up to {{ max }}).</li>
+          <li v-if="!configs.length" class="empty">{{ $t('ui.no_offers_yet_add_one_per_curren_bcef', 'No offers yet. Add one per currency and payment method (up to') }} {{ max }}).</li>
           <li v-for="c in configs" :key="c.id" class="offer">
             <div class="names">
               <strong>{{ c.side === 'buy' ? 'Buys PEW (withdrawals)' : 'Sells PEW (deposits)' }} · {{ c.asset_code }}</strong>
-              <small>{{ c.method?.bank_name || c.method?.kind }} · margin {{ c.margin_pct }}%<template v-if="Number(c.tax_pct)"> · tax {{ c.tax_pct }}%</template> · {{ fmt(c.min_amount) }}–{{ fmt(c.max_amount) }} PEW · available {{ fmt(c.available_pewgift) }}</small>
+              <small>{{ c.method?.bank_name || c.method?.kind }} {{ $t('ui.margin_ecb9', '· margin') }} {{ c.margin_pct }}%<template v-if="Number(c.tax_pct)"> {{ $t('ui.tax_3304', '· tax') }} {{ c.tax_pct }}%</template> · {{ fmt(c.min_amount) }}–{{ fmt(c.max_amount) }} {{ $t('ui.pew_available_af6f', 'PEW · available') }} {{ fmt(c.available_pewgift) }}</small>
             </div>
             <div class="offer-actions">
               <span :class="['pill', c.is_active ? 'on' : '']">{{ c.is_active ? 'Live' : 'Paused' }}</span>
-              <button class="btn ghost sm" @click="edit(c)">Edit</button>
+              <button class="btn ghost sm" @click="edit(c)">{{ $t('ui.edit_5301', 'Edit') }}</button>
             </div>
           </li>
         </ul>
@@ -41,35 +41,35 @@
       <section v-if="form" class="card">
         <h2>{{ form.id ? 'Edit offer' : 'New offer' }}</h2>
         <div class="seg">
-          <button :class="{ on: form.side === 'sell' }" @click="form.side = 'sell'">I sell PEW (deposits)</button>
-          <button :class="{ on: form.side === 'buy' }" @click="form.side = 'buy'">I buy PEW (withdrawals)</button>
+          <button :class="{ on: form.side === 'sell' }" @click="form.side = 'sell'">{{ $t('ui.i_sell_pew_deposits_ac70', 'I sell PEW (deposits)') }}</button>
+          <button :class="{ on: form.side === 'buy' }" @click="form.side = 'buy'">{{ $t('ui.i_buy_pew_withdrawals_b827', 'I buy PEW (withdrawals)') }}</button>
         </div>
         <div class="row2">
-          <label class="field"><span>Currency</span>
+          <label class="field"><span>{{ $t('ui.currency_e070', 'Currency') }}</span>
             <select v-model="form.assetCode"><option v-for="a in assets" :key="a.code" :value="a.code">{{ a.code }} · {{ a.display_name }}</option></select>
           </label>
-          <label class="field"><span>Margin % (max {{ maxMargin }})</span><input v-model.number="form.marginPct" type="number" min="0" :max="maxMargin" step="0.1" /></label>
-          <label class="field"><span>Local tax % (optional)</span><input v-model.number="form.taxPct" type="number" min="0" max="30" step="0.1" /></label>
-          <label class="field"><span>Min PEW</span><input v-model.number="form.minAmount" type="number" min="5" /></label>
-          <label class="field"><span>Max PEW</span><input v-model.number="form.maxAmount" type="number" min="5" /></label>
+          <label class="field"><span>{{ $t('ui.margin_max_01ac', 'Margin % (max') }} {{ maxMargin }})</span><input v-model.number="form.marginPct" type="number" min="0" :max="maxMargin" step="0.1" /></label>
+          <label class="field"><span>{{ $t('ui.local_tax_optional_a890', 'Local tax % (optional)') }}</span><input v-model.number="form.taxPct" type="number" min="0" max="30" step="0.1" /></label>
+          <label class="field"><span>{{ $t('ui.min_pew_d6a4', 'Min PEW') }}</span><input v-model.number="form.minAmount" type="number" min="5" /></label>
+          <label class="field"><span>{{ $t('ui.max_pew_4edc', 'Max PEW') }}</span><input v-model.number="form.maxAmount" type="number" min="5" /></label>
           <label class="field"><span>{{ form.side === 'sell' ? 'PEW available to sell' : 'PEW you can buy' }}</span><input v-model.number="form.availablePew" type="number" min="0" /></label>
-          <label class="field"><span>Method</span>
-            <select v-model="form.method.kind"><option value="BANK">Bank transfer</option><option value="CRYPTO">Crypto</option><option value="CUSTOM">Other (mobile money, etc.)</option></select>
+          <label class="field"><span>{{ $t('ui.method_8830', 'Method') }}</span>
+            <select v-model="form.method.kind"><option value="BANK">{{ $t('ui.bank_transfer_ff1d', 'Bank transfer') }}</option><option value="CRYPTO">{{ $t('ui.crypto_e849', 'Crypto') }}</option><option value="CUSTOM">{{ $t('ui.other_mobile_money_etc_fa22', 'Other (mobile money, etc.)') }}</option></select>
           </label>
         </div>
-        <p class="hint">App rate: 1 PEW = 1 USD = {{ unitsPerUsd }} {{ form.assetCode }}. {{ form.side === 'sell' ? 'Buyers pay' : 'You pay out' }} {{ fmtMoney(previewPerPew) }} {{ form.assetCode }} per PEW.</p>
+        <p class="hint">{{ $t('ui.app_rate_1_pew_1_usd_063f', 'App rate: 1 PEW = 1 USD =') }} {{ unitsPerUsd }} {{ form.assetCode }}. {{ form.side === 'sell' ? 'Buyers pay' : 'You pay out' }} {{ fmtMoney(previewPerPew) }} {{ form.assetCode }} {{ $t('ui.per_pew_7f64', 'per PEW.') }}</p>
         <div class="row2">
           <label class="field"><span>{{ form.method.kind === 'CRYPTO' ? 'Wallet name' : 'Account name' }}</span><input v-model="form.method.accountName" /></label>
           <label class="field"><span>{{ form.method.kind === 'CRYPTO' ? 'Wallet address' : 'Account number' }}</span><input v-model="form.method.accountRef" /></label>
           <label class="field"><span>{{ form.method.kind === 'CRYPTO' ? 'Network' : 'Bank / provider' }}</span><input v-if="form.method.kind === 'CRYPTO'" v-model="form.method.network" /><input v-else v-model="form.method.bankName" /></label>
-          <label class="field"><span>Payment note</span><input v-model="form.method.instructions" /></label>
+          <label class="field"><span>{{ $t('ui.payment_note_f2b4', 'Payment note') }}</span><input v-model="form.method.instructions" /></label>
         </div>
-        <label class="field"><span>Terms</span><textarea v-model="form.terms" rows="2" maxlength="1000" /></label>
-        <label class="check"><input v-model="form.isActive" type="checkbox" class="tog" /> Offer is live</label>
+        <label class="field"><span>{{ $t('ui.terms_a55a', 'Terms') }}</span><textarea v-model="form.terms" rows="2" maxlength="1000" /></label>
+        <label class="check"><input v-model="form.isActive" type="checkbox" class="tog" /> {{ $t('ui.offer_is_live_0c85', 'Offer is live') }}</label>
         <div class="actions">
-          <button class="btn primary" :disabled="busy" @click="saveConfig">Save offer</button>
-          <button class="btn ghost" @click="form = null">Close</button>
-          <button v-if="form.id" class="btn danger" :disabled="busy" @click="removeConfig">Delete</button>
+          <button class="btn primary" :disabled="busy" @click="saveConfig">{{ $t('ui.save_offer_23b8', 'Save offer') }}</button>
+          <button class="btn ghost" @click="form = null">{{ $t('ui.close_bbfa', 'Close') }}</button>
+          <button v-if="form.id" class="btn danger" :disabled="busy" @click="removeConfig">{{ $t('ui.delete_f6fd', 'Delete') }}</button>
         </div>
       </section>
       <p v-if="error" class="err">{{ error }}</p>

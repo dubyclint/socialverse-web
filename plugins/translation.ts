@@ -1,5 +1,5 @@
 import { defineNuxtPlugin } from '#app'
-import { detectBrowserLanguage, getCurrentLang, setLanguage, t } from '~/composables/use-I18n'
+import { detectBrowserLanguage, detectStartupLanguage, getCurrentLang, setLanguage, t } from '~/composables/use-I18n'
 
 export default defineNuxtPlugin({
   name: 'socialverse-translation',
@@ -7,7 +7,10 @@ export default defineNuxtPlugin({
     // Server renders English; the client switches after hydration so markup matches.
     if (import.meta.client) {
       // Always load, English included, so admin overrides apply on startup; only the picker saves a choice.
-      void setLanguage(detectBrowserLanguage(), false)
+      const first = detectBrowserLanguage()
+      void setLanguage(first, false)
+      // Device language unavailable or English: fall back to the visitor's country (e.g. France → French).
+      void detectStartupLanguage().then((code) => { if (code !== first && getCurrentLang() === first) void setLanguage(code, false) })
     }
     return {
       provide: {

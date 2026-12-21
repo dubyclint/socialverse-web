@@ -1,47 +1,47 @@
 <!-- Private identity verification (KYC). Only the owner sees this. -->
 <template>
   <section id="kyc" class="vcard">
-    <div class="vhead"><h3>Identity (KYC)</h3><span v-if="kyc?.status === 'verified'" class="ok-pill">Verified · private</span></div>
-    <p v-if="loading" class="muted">Loading…</p>
+    <div class="vhead"><h3>{{ $t('ui.identity_kyc_ce13', 'Identity (KYC)') }}</h3><span v-if="kyc?.status === 'verified'" class="ok-pill">{{ $t('ui.verified_private_f2d1', 'Verified · private') }}</span></div>
+    <p v-if="loading" class="muted">{{ $t('ui.loading_33ce', 'Loading…') }}</p>
     <template v-else-if="kyc?.status === 'verified'">
-      <p class="muted">Legal name: <strong>{{ kyc.legal_name }}</strong>. Used for P2P and withdrawals. Only you can see this.</p>
+      <p class="muted">{{ $t('ui.legal_name_ff4a', 'Legal name:') }} <strong>{{ kyc.legal_name }}</strong>{{ $t('ui.used_for_p2p_and_withdrawals_onl_653c', '. Used for P2P and withdrawals. Only you can see this.') }}</p>
     </template>
-    <p v-else-if="kyc?.status === 'pending'" class="muted">Your KYC is under review.</p>
+    <p v-else-if="kyc?.status === 'pending'" class="muted">{{ $t('ui.your_kyc_is_under_review_f2a7', 'Your KYC is under review.') }}</p>
     <template v-else>
       <p v-if="request?.status === 'rejected' || kyc?.status === 'revoked'" class="error">
-        {{ kyc?.status === 'revoked' ? 'Your KYC was revoked' : 'Last KYC was not approved' }}<span v-if="request?.review_note">: {{ request.review_note }}</span>. You can apply again.
+        {{ kyc?.status === 'revoked' ? 'Your KYC was revoked' : 'Last KYC was not approved' }}<span v-if="request?.review_note">: {{ request.review_note }}</span>{{ $t('ui.you_can_apply_again_42b6', '. You can apply again.') }}
       </p>
-      <p class="muted">KYC verifies your legal name for withdrawals and P2P. Fee: {{ settings?.fee_pew }} PEW (charged on approval).</p>
-      <div class="warn"><strong>Important:</strong> Viorp may ask for extra verification through Support chat, chat messages, email, or a live voice or video call.</div>
+      <p class="muted">{{ $t('ui.kyc_verifies_your_legal_name_for_61fd', 'KYC verifies your legal name for withdrawals and P2P. Fee:') }} {{ settings?.fee_pew }} {{ $t('ui.pew_charged_on_approval_5019', 'PEW (charged on approval).') }}</p>
+      <div class="warn"><strong>{{ $t('ui.important_18dd', 'Important:') }}</strong> {{ $t('ui.viorp_may_ask_for_extra_verifica_6243', 'Viorp may ask for extra verification through Support chat, chat messages, email, or a live voice or video call.') }}</div>
       <div class="modes">
-        <button type="button" :class="['mode', { active: mode === 'manual' }]" @click="mode = 'manual'">Manual</button>
-        <button v-if="diditEnabled" type="button" :class="['mode', { active: mode === 'didit' }]" @click="mode = 'didit'">Fast (automatic)</button>
+        <button type="button" :class="['mode', { active: mode === 'manual' }]" @click="mode = 'manual'">{{ $t('ui.manual_4e83', 'Manual') }}</button>
+        <button v-if="diditEnabled" type="button" :class="['mode', { active: mode === 'didit' }]" @click="mode = 'didit'">{{ $t('ui.fast_automatic_17a2', 'Fast (automatic)') }}</button>
       </div>
       <form class="vform" @submit.prevent="submit">
-        <input v-model="form.fullName" class="inp" placeholder="Full legal name (as on your ID)" autocomplete="name" required />
+        <input v-model="form.fullName" class="inp" :placeholder="$t('ui.full_legal_name_as_on_your_id_6d81', 'Full legal name (as on your ID)')" autocomplete="name" required />
         <template v-if="mode === 'manual'">
           <select v-model="form.idType" class="inp" required>
-            <option value="" disabled>Government ID type</option>
+            <option value="" disabled>{{ $t('ui.government_id_type_1e8c', 'Government ID type') }}</option>
             <option v-for="t in ID_TYPES" :key="t.value" :value="t.value">{{ t.label }}</option>
           </select>
-          <input v-model="form.idNumber" class="inp" placeholder="ID number" required />
-          <input v-model="form.residence" class="inp" placeholder="Resident of (city, country)" required />
-          <input v-model="form.signature" class="inp" placeholder="Signature (type your name)" required />
-          <label class="lbl">Date of birth
-            <input v-model.trim="form.dateOfBirth" class="inp" inputmode="numeric" placeholder="dd/mm/yy" maxlength="10" pattern="\d{1,2}/\d{1,2}/(\d{2}|\d{4})" required @input="fmtDob" />
+          <input v-model="form.idNumber" class="inp" :placeholder="$t('ui.id_number_f46e', 'ID number')" required />
+          <input v-model="form.residence" class="inp" :placeholder="$t('ui.resident_of_city_country_c84b', 'Resident of (city, country)')" required />
+          <input v-model="form.signature" class="inp" :placeholder="$t('ui.signature_type_your_name_bef5', 'Signature (type your name)')" required />
+          <label class="lbl">{{ $t('ui.date_of_birth_9518', 'Date of birth') }}
+            <input v-model.trim="form.dateOfBirth" class="inp" inputmode="numeric" :placeholder="$t('ui.dd_mm_yy_61f8', 'dd/mm/yy')" maxlength="10" pattern="\d{1,2}/\d{1,2}/(\d{2}|\d{4})" required @input="fmtDob" />
           </label>
-          <label class="lbl">1. Upload your ID card (clear photo of the front)
+          <label class="lbl">{{ $t('ui.1_upload_your_id_card_clear_phot_bb92', '1. Upload your ID card (clear photo of the front)') }}
             <input type="file" accept="image/jpeg,image/png,image/webp" @change="e => upload(e, 'id')" />
           </label>
-          <p v-if="idPhotoPath" class="muted">ID card uploaded.</p>
-          <p class="lbl">2. Upload your photo with the written text</p>
-          <p class="muted">Write this on paper, hold it close to your face, take a photo and upload it:</p>
+          <p v-if="idPhotoPath" class="muted">{{ $t('ui.id_card_uploaded_069f', 'ID card uploaded.') }}</p>
+          <p class="lbl">{{ $t('ui.2_upload_your_photo_with_the_wri_0211', '2. Upload your photo with the written text') }}</p>
+          <p class="muted">{{ $t('ui.write_this_on_paper_hold_it_clos_5a25', 'Write this on paper, hold it close to your face, take a photo and upload it:') }}</p>
           <blockquote class="sentence">{{ sentence }}</blockquote>
           <input type="file" accept="image/jpeg,image/png,image/webp" @change="e => upload(e, 'sentence')" />
-          <p v-if="photoPath" class="muted">Photo with written text uploaded.</p>
+          <p v-if="photoPath" class="muted">{{ $t('ui.photo_with_written_text_uploaded_ea2d', 'Photo with written text uploaded.') }}</p>
         </template>
-        <p v-if="lowBalance" class="muted">Your balance is {{ balance }} PEW. You can still verify: the {{ settings?.fee_pew }} PEW fee is charged on approval, and any shortfall becomes a negative balance paid from your next deposit or gift.</p>
-        <label class="tiny"><input v-model="form.accept" type="checkbox" class="tick" /> I confirm these details are true and agree to the <NuxtLink to="/terms-and-policy">Terms</NuxtLink>.</label>
+        <p v-if="lowBalance" class="muted">{{ $t('ui.my_balance_is_d31a', 'My balance is') }} {{ balance }} PEW. {{ $t('ui.kyc_low_balance_debt_7c21', 'You can still verify: the fee is charged on approval, and any shortfall becomes a negative balance paid from your next deposit or gift.') }}</p>
+        <label class="tiny"><input v-model="form.accept" type="checkbox" class="tick" /> {{ $t('ui.i_confirm_these_details_are_true_9b4e', 'I confirm these details are true and agree to the') }} <NuxtLink to="/terms-and-policy">{{ $t('ui.terms_a55a', 'Terms') }}</NuxtLink>.</label>
         <p v-if="err" class="error">{{ err }}</p>
         <button type="submit" class="btn" :disabled="busy || uploading || !form.accept">{{ busy ? 'Sending…' : mode === 'didit' ? 'Start verification' : 'Submit KYC' }}</button>
       </form>

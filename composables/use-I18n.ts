@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import en from '~/locales/en.json'
-import { isRtlLocale, resolveLocale } from '~/shared/locales'
+import { isRtlLocale, localeForCountry, resolveLocale } from '~/shared/locales'
 
 type Tree = { [k: string]: string | Tree }
 
@@ -67,16 +67,36 @@ export async function setLanguage(tag: string, remember = true) {
 
 export const getCurrentLang = () => currentLang.value
 
-/** Saved choice first, then the browser/device language (Capacitor WebViews report the phone's language). */
-export function detectBrowserLanguage(): string {
+const savedLanguage = (): string | null => {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved) return resolveLocale(saved)
-  } catch { /* ignore */ }
+    return saved ? resolveLocale(saved) : null
+  } catch { return null }
+}
+
+/** Saved choice first, then the browser/device language (Capacitor WebViews report the phone's language). */
+export function detectBrowserLanguage(): string {
+  const saved = savedLanguage()
+  if (saved) return saved
   if (typeof navigator === 'undefined') return 'en'
   for (const tag of navigator.languages ?? [navigator.language]) {
     const code = resolveLocale(tag)
     if (code !== 'en' || tag.toLowerCase().startsWith('en')) return code
   }
   return 'en'
+}
+
+/**
+ * Startup language: the user's own choice, else the device language when the app has it, else the main
+ * language of the country the visitor is in (from Cloudflare's edge), else English.
+ */
+export async function detectStartupLanguage(): Promise<string> {
+  const fromDevice = detectBrowserLanguage()
+  if (fromDevice !== 'en' || savedLanguage()) return fromDevice
+  try {
+    const { country } = await $fetch<{ country: string | null }>('/api/app/geo', { timeout: 2500, retry: 0 })
+    return localeForCountry(country)
+  } catch {
+    return 'en'
+  }
 }

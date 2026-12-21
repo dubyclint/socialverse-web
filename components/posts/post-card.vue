@@ -3,7 +3,7 @@
     <p v-if="post.repost_of" class="repost-banner">
       <Icon name="refresh" size="14" />
       <NuxtLink :to="authorLink" class="repost-author">{{ authorName }}</NuxtLink>
-      reposted
+      {{ $t('ui.reposted_de88', 'reposted') }}
     </p>
 
     <header class="post-header">
@@ -23,20 +23,20 @@
           <span class="handle">@{{ post.author?.username || 'unknown' }}</span>
           <span class="dot">·</span>
           <time :datetime="post.created_at">{{ formatTimeAgo(post.created_at) }}</time>
-          <span v-if="pinnedAt" class="pinned-tag"><Icon name="pin" size="11" /> Pinned</span>
+          <span v-if="pinnedAt" class="pinned-tag"><Icon name="pin" size="11" /> {{ $t('ui.pinned_f931', 'Pinned') }}</span>
         </span>
       </div>
       <div class="post-menu-wrap">
-        <button class="icon-btn" aria-label="Post options" @click="menuOpen = !menuOpen">
+        <button class="icon-btn" :aria-label="$t('ui.post_options_b14a', 'Post options')" @click="menuOpen = !menuOpen">
           <Icon name="more-vertical" size="18" />
         </button>
         <ul v-if="menuOpen" class="post-menu" @click="menuOpen = false">
-          <li v-if="isMine"><button type="button" @click="editing = true"><Icon name="edit" size="14" /> Edit post</button></li>
+          <li v-if="isMine"><button type="button" @click="editing = true"><Icon name="edit" size="14" /> {{ $t('ui.edit_post_3de7', 'Edit post') }}</button></li>
           <li v-if="isMine"><button type="button" @click="togglePin"><Icon name="pin" size="14" /> {{ pinnedAt ? 'Unpin from profile' : 'Pin to profile' }}</button></li>
           <li v-if="canManageComments"><button type="button" @click="toggleCommentsLock"><Icon :name="commentsLocked ? 'unlock' : 'lock'" size="14" /> {{ commentsLocked ? 'Turn on commenting' : 'Turn off commenting' }}</button></li>
-          <li v-if="isMine"><button type="button" @click="onDelete"><Icon name="trash" size="14" /> Delete post</button></li>
-          <li><button type="button" @click="copyLink"><Icon name="copy" size="14" /> Copy link</button></li>
-          <li v-if="!isMine"><button type="button" @click="report"><Icon name="flag" size="14" /> Report</button></li>
+          <li v-if="isMine"><button type="button" @click="onDelete"><Icon name="trash" size="14" /> {{ $t('ui.delete_post_388c', 'Delete post') }}</button></li>
+          <li><button type="button" @click="copyLink"><Icon name="copy" size="14" /> {{ $t('ui.copy_link_2f84', 'Copy link') }}</button></li>
+          <li v-if="!isMine"><button type="button" @click="report"><Icon name="flag" size="14" /> {{ $t('ui.report_ee45', 'Report') }}</button></li>
         </ul>
       </div>
     </header>
@@ -88,7 +88,7 @@
 
 
     <ul v-if="likersOpen" class="likers">
-      <li v-if="likersLoading" class="likers-state">Loading...</li>
+      <li v-if="likersLoading" class="likers-state">{{ $t('ui.loading_b04b', 'Loading...') }}</li>
       <li v-for="liker in likers" v-else :key="liker.id" class="liker">
         <NuxtLink :to="liker.type === 'PAGE' ? `/pages/${liker.username}` : `/profile/${liker.username}`" class="liker-avatar-link">
           <img :src="liker.avatar || '/default-avatar.svg'" :alt="liker.name" class="liker-avatar" />
@@ -99,22 +99,22 @@
 
     <div class="post-actions">
       <span class="action-group">
-        <button type="button" class="action-btn" :class="{ active: liked }" aria-label="Like" @click="onLike($event)">
+        <button type="button" class="action-btn" :class="{ active: liked }" :aria-label="$t('ui.like_c7e0', 'Like')" @click="onLike($event)">
           <Icon name="heart" size="18" />
         </button>
-        <button type="button" class="action-count" :disabled="!likesCount" aria-label="See who liked" @click="toggleLikers">{{ likesCount }}</button>
+        <button type="button" class="action-count" :disabled="!likesCount" :aria-label="$t('ui.see_who_liked_f483', 'See who liked')" @click="toggleLikers">{{ likesCount }}</button>
       </span>
-      <button type="button" class="action-btn" :class="{ active: commentsOpen }" aria-label="Comments" @click="toggleComments">
+      <button type="button" class="action-btn" :class="{ active: commentsOpen }" :aria-label="$t('ui.comments_fce0', 'Comments')" @click="toggleComments">
         <Icon name="message-square" size="18" /> <span>{{ commentsCount }}</span>
       </button>
-      <button type="button" class="action-btn" :disabled="reposting" aria-label="Repost" @click="onRepost">
+      <button type="button" class="action-btn" :disabled="reposting" :aria-label="$t('ui.repost_98dd', 'Repost')" @click="onRepost">
         <Icon name="refresh" size="18" />
       </button>
-      <button type="button" class="action-btn" aria-label="Share" @click="onShare">
+      <button type="button" class="action-btn" :aria-label="$t('ui.share_09ca', 'Share')" @click="onShare">
         <Icon name="share" size="18" /> <span>{{ sharesCount }}</span>
       </button>
       <ViorpViewsBadge :views="viewsCount" variant="pill" />
-      <button type="button" class="action-btn gift" aria-label="Send a gift" @click="$emit('pewgift', post)">
+      <button type="button" class="action-btn gift" :aria-label="$t('ui.send_a_gift_f868', 'Send a gift')" @click="$emit('pewgift', post)">
         <Icon name="gift" size="18" /> <span>{{ post.gifts_count ?? 0 }}</span>
       </button>
     </div>

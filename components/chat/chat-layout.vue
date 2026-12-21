@@ -232,6 +232,8 @@ interface SendMessagePayload {
   attachments?: string[]
   replyTo?: QuotedMessage
   messageType?: ChatMessage['messageType']
+  viewOnce?: { path: string, kind: 'image' | 'video' }
+  chatId?: string
 }
 
 interface DirectoryUser {
@@ -279,6 +281,8 @@ const {
   deleteMessage: emitDeleteMessage,
   reactToMessage: emitReaction,
   onEdited,
+  onViewOnceOpened,
+  onDisappearing,
   onDeleted,
   onReaction
 } = useChat()
@@ -429,9 +433,12 @@ const sendMessage = async (payload: string | SendMessagePayload) => {
   const object = typeof payload === 'string' ? { content: payload } : payload
   const content = (object?.content ?? '').trim()
   const attachments = object?.attachments ?? []
-  if (!chatId || (!content && !attachments.length)) return
+  const viewOnce = object?.viewOnce
+  if (!chatId || (!content && !attachments.length && !viewOnce)) return
+  // View Once media is uploaded into one chat's folder; never deliver it to a different chat.
+  if (viewOnce && object?.chatId && object.chatId !== chatId) return
 
-  const messageType = object?.messageType ?? (attachments.length ? 'file' : 'text')
+  const messageType = viewOnce?.kind ?? object?.messageType ?? (attachments.length ? 'file' : 'text')
   const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
   chatStore.addMessage({
     id: tempId,
@@ -443,6 +450,7 @@ const sendMessage = async (payload: string | SendMessagePayload) => {
     replyTo: object?.replyTo,
     timestamp: Date.now(),
     messageType,
+    viewOnce: viewOnce ? { kind: viewOnce.kind, openedCount: 0 } : undefined,
     status: 'sending',
     tempId
   })
@@ -452,7 +460,7 @@ const sendMessage = async (payload: string | SendMessagePayload) => {
   outbox.value.push({
     chatId,
     tempId,
-    payload: { content, recipientId: object?.recipientId, attachments, replyToId: object?.replyTo?.id, messageType, tempId }
+    payload: { content, recipientId: object?.recipientId, attachments, replyToId: object?.replyTo?.id, messageType, tempId, viewOnce }
   })
   saveOutbox()
   await flushOutbox()
@@ -712,6 +720,7 @@ onMounted(async () => {
       messageType: (message.messageType ?? 'text') as ChatMessage['messageType'],
       gift: message.gift,
       forwarded: message.forwarded,
+      viewOnce: message.viewOnce,
       replyTo: message.replyTo ? { ...message.replyTo, content: message.replyTo.content ?? '' } : undefined,
       timestamp: new Date(message.timestamp).getTime(),
       status: own ? 'sent' : undefined
@@ -720,7 +729,7 @@ onMounted(async () => {
     if (chat) {
       chatStore.addChat({
         ...chat,
-        lastMessage: message.content || (message.messageType === 'audio' ? 'Voice message' : 'Attachment'),
+        lastMessage: message.content || (message.viewOnce ? (message.viewOnce.kind === 'video' ? 'View once video' : 'View once photo') : message.messageType === 'audio' ? 'Voice message' : 'Attachment'),
         lastMessageTime: new Date(message.timestamp).getTime()
       })
     } else {
@@ -743,6 +752,23 @@ onMounted(async () => {
   onRecording((event, isRecording) => {
     if (event.userId === currentUserId.value) return
     chatStore.setTyping(event.chatId, event.userId, event.username || 'Someone', isRecording, 'recording')
+  })
+
+  onViewOnceOpened((event) => {
+    const message = chatStore.messages.get(event.chatId)?.find(item => item.id === event.messageId)
+    if (!message?.viewOnce) return
+    chatStore.updateMessage(event.chatId, event.messageId, {
+      viewOnce: {
+        ...message.viewOnce,
+        openedCount: (message.viewOnce.openedCount ?? 0) + 1,
+        openedByMe: message.viewOnce.openedByMe || event.userId === currentUserId.value
+      }
+    })
+  })
+
+  onDisappearing((event) => {
+    const chat = chatStore.chats.get(event.chatId)
+    if (chat) chatStore.addChat({ ...chat, disappearingSeconds: event.seconds })
   })
 
   onEdited((event) => {

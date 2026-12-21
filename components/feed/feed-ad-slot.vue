@@ -12,7 +12,7 @@
     v-else
     class="feed-ad"
   >
-    <span class="sponsored">Sponsored</span>
+    <span class="sponsored">{{ $t('ui.sponsored_a0a8', 'Sponsored') }}</span>
 
     <ins
       v-if="item.type === 'external_ad'"

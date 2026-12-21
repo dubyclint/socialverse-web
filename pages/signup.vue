@@ -5,8 +5,8 @@
   <div class="min-h-screen bg-slate-950 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
       <div class="text-center mb-8">
-        <h1 class="text-2xl font-black text-white mb-2">Create Account</h1>
-        <p class="text-slate-400 text-sm">Join our community today</p>
+        <h1 class="text-2xl font-black text-white mb-2">{{ $t('ui.create_account_eff4', 'Create Account') }}</h1>
+        <p class="text-slate-400 text-sm">{{ $t('ui.join_our_community_today_5a73', 'Join our community today') }}</p>
       </div>
 
       <!-- Alerts -->
@@ -20,21 +20,21 @@
 
       <form @submit.prevent="handleSignup" class="space-y-4">
         <div>
-          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">Email</label>
+          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">{{ $t('ui.email_84ad', 'Email') }}</label>
           <input v-model="formData.email" type="email" required :disabled="isAuthLoading"
             class="w-full bg-slate-950 text-xs text-white border border-slate-800 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none transition" />
         </div>
 
         <div>
-          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">Username</label>
+          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">{{ $t('ui.username_84c2', 'Username') }}</label>
           <input v-model="formData.username" type="text" required :disabled="isAuthLoading"
             class="w-full bg-slate-950 text-xs text-white border border-slate-800 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none transition" />
         </div>
 
         <div>
-          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">Phone Number</label>
+          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">{{ $t('ui.phone_number_ab25', 'Phone Number') }}</label>
           <div class="flex gap-2">
-            <select v-model="formData.phoneCountry" :disabled="isAuthLoading" aria-label="Country code"
+            <select v-model="formData.phoneCountry" :disabled="isAuthLoading" :aria-label="$t('ui.country_code_2eb6', 'Country code')"
               class="w-28 shrink-0 bg-slate-950 text-xs text-white border border-slate-800 rounded-xl px-2 py-3 focus:ring-2 focus:ring-indigo-500 outline-none transition">
               <option v-for="country in callingCountries" :key="country.code" :value="country.code">
                 {{ country.code }} +{{ country.dial }}
@@ -43,24 +43,24 @@
             <input v-model="formData.phone" type="tel" inputmode="tel" autocomplete="tel-national" required :disabled="isAuthLoading" placeholder="803 123 4567"
               class="flex-1 min-w-0 w-full bg-slate-950 text-xs text-white border border-slate-800 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none transition" />
           </div>
-          <p class="mt-1 text-[10px] text-slate-500">Used so people who have your number can find you. Never shown publicly.</p>
+          <p class="mt-1 text-[10px] text-slate-500">{{ $t('ui.used_so_people_who_have_your_num_2355', 'Used so people who have your number can find you. Never shown publicly.') }}</p>
         </div>
 
         <div>
-          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">Bio</label>
-          <textarea v-model="formData.bio" required minlength="2" maxlength="300" rows="2" :disabled="isAuthLoading" placeholder="Tell people a little about yourself"
+          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">{{ $t('ui.bio_b31f', 'Bio') }}</label>
+          <textarea v-model="formData.bio" required minlength="2" maxlength="300" rows="2" :disabled="isAuthLoading" :placeholder="$t('ui.tell_people_a_little_about_yours_21a2', 'Tell people a little about yourself')"
             class="w-full bg-slate-950 text-xs text-white border border-slate-800 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none transition resize-none" />
           <p class="mt-1 text-[10px] text-slate-500 text-right">{{ formData.bio.length }}/300</p>
         </div>
 
         <div>
-          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">Location</label>
+          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">{{ $t('ui.location_d219', 'Location') }}</label>
           <input v-model="formData.location" type="text" required :disabled="isAuthLoading"
             class="w-full bg-slate-950 text-xs text-white border border-slate-800 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none transition" />
         </div>
 
         <div>
-          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">Password</label>
+          <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">{{ $t('ui.password_8be3', 'Password') }}</label>
           <div class="relative">
             <input 
               v-model="formData.password" 
@@ -75,7 +75,7 @@
               @click="showPassword = !showPassword" 
               class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-white transition-colors"
               tabindex="-1"
-              aria-label="Toggle password visibility"
+              :aria-label="$t('ui.toggle_password_visibility_d233', 'Toggle password visibility')"
             >
               <Icon :name="showPassword ? 'eye-off' : 'eye'" size="16" />
             </button>
@@ -104,9 +104,9 @@
               </svg>
             </div>
             <span class="text-xs text-slate-400 leading-snug group-hover:text-slate-300 transition-colors">
-              I am at least 13 years old (or the minimum age in my country) and I agree to the
-              <NuxtLink to="/terms" target="_blank" class="text-indigo-400 hover:text-indigo-300 underline underline-offset-2 transition-colors">Terms</NuxtLink> and
-              <NuxtLink to="/privacy" target="_blank" class="text-indigo-400 hover:text-indigo-300 underline underline-offset-2 transition-colors">Privacy Policy</NuxtLink>.
+              {{ $t('ui.i_am_at_least_13_years_old_or_th_d7c3', 'I am at least 13 years old (or the minimum age in my country) and I agree to the') }}
+              <NuxtLink to="/terms" target="_blank" class="text-indigo-400 hover:text-indigo-300 underline underline-offset-2 transition-colors">{{ $t('ui.terms_a55a', 'Terms') }}</NuxtLink> {{ $t('ui.and_cffa', 'and') }}
+              <NuxtLink to="/privacy" target="_blank" class="text-indigo-400 hover:text-indigo-300 underline underline-offset-2 transition-colors">{{ $t('ui.privacy_policy_9db1', 'Privacy Policy') }}</NuxtLink>.
             </span>
           </label>
         </div>
@@ -119,8 +119,8 @@
 
       <div class="mt-6 text-center">
         <p class="text-slate-500 text-xs">
-          Already have an account? 
-          <NuxtLink to="/signin" class="text-indigo-400 hover:text-indigo-300 font-bold">Log in</NuxtLink>
+          {{ $t('ui.already_have_an_account_8559', 'Already have an account?') }} 
+          <NuxtLink to="/signin" class="text-indigo-400 hover:text-indigo-300 font-bold">{{ $t('ui.log_in_f7c4', 'Log in') }}</NuxtLink>
         </p>
       </div>
     </div>

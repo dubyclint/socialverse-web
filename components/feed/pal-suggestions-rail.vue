@@ -1,8 +1,8 @@
 <template>
-  <section v-if="suggestions.length" class="pal-rail" aria-label="People you may know">
+  <section v-if="suggestions.length" class="pal-rail" :aria-label="$t('ui.people_you_may_know_d97b', 'People you may know')">
     <header>
-      <h3>People you may know</h3>
-      <NuxtLink to="/pal" class="see-all">See all</NuxtLink>
+      <h3>{{ $t('ui.people_you_may_know_d97b', 'People you may know') }}</h3>
+      <NuxtLink to="/pal" class="see-all">{{ $t('ui.see_all_2941', 'See all') }}</NuxtLink>
     </header>
     <div class="rail">
       <article v-for="person in suggestions.slice(0, 12)" :key="person.id" class="card">
@@ -17,7 +17,7 @@
         <button type="button" class="add" :disabled="busy.has(person.id)" @click="add(person.id)">
           {{ sent.has(person.id) ? 'Requested' : 'Add PAL' }}
         </button>
-        <button type="button" class="dismiss" aria-label="Dismiss" @click="dismiss(person.id)">×</button>
+        <button type="button" class="dismiss" :aria-label="$t('ui.dismiss_70af', 'Dismiss')" @click="dismiss(person.id)">×</button>
       </article>
     </div>
   </section>

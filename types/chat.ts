@@ -39,6 +39,8 @@ export interface ChatMessage {
   reactions?: MessageReaction[]
   editedAt?: string
   expiresAt?: string
+  /** View Once photo/video: the file is only reachable through /api/chat/view-once/:id/open. */
+  viewOnce?: { kind: 'image' | 'video', openedByMe?: boolean, openedCount?: number, burned?: boolean }
   deleted?: boolean
   isEdited?: boolean
   isDeleted?: boolean
@@ -75,6 +77,8 @@ export interface Chat {
   lastMessageTime?: number
   unreadCount?: number
   isPinned?: boolean
+  /** Per-chat disappearing messages; 0 = off. */
+  disappearingSeconds?: number
   isMuted?: boolean
   isGroup?: boolean
   type?: 'direct' | 'group'

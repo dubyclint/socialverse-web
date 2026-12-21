@@ -2,8 +2,8 @@
   <div class="tfa">
     <div class="tfa-head">
       <div>
-        <h3>Two-factor authentication</h3>
-        <p>Ask for a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, Authy) every time you sign in.</p>
+        <h3>{{ $t('ui.two_factor_authentication_edfd', 'Two-factor authentication') }}</h3>
+        <p>{{ $t('ui.ask_for_a_6_digit_code_from_an_a_a749', 'Ask for a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, Authy) every time you sign in.') }}</p>
       </div>
       <span class="state" :class="{ on: enabled }">{{ enabled ? 'On' : 'Off' }}</span>
     </div>
@@ -11,37 +11,37 @@
     <p v-if="error" class="err">{{ error }}</p>
 
     <template v-if="loading">
-      <p class="muted">Loading…</p>
+      <p class="muted">{{ $t('ui.loading_33ce', 'Loading…') }}</p>
     </template>
 
     <template v-else-if="codes.length">
-      <p class="ok">Two-factor authentication is on. Save these recovery codes somewhere safe. Each one works once if you lose your phone. They won't be shown again.</p>
+      <p class="ok">{{ $t('ui.two_factor_authentication_is_on__2d84', 'Two-factor authentication is on. Save these recovery codes somewhere safe. Each one works once if you lose your phone. They won\'t be shown again.') }}</p>
       <ul class="codes"><li v-for="c in codes" :key="c">{{ c }}</li></ul>
       <div class="row">
         <button class="btn" @click="copyCodes">{{ copied ? 'Copied' : 'Copy codes' }}</button>
-        <button class="btn primary" @click="codes = []">I've saved them</button>
+        <button class="btn primary" @click="codes = []">{{ $t('ui.i_ve_saved_them_d4c0', 'I\'ve saved them') }}</button>
       </div>
     </template>
 
     <template v-else-if="setup">
       <ol class="steps">
-        <li>Open your authenticator app and scan this QR code.</li>
-        <li>Or enter this key manually: <code class="key">{{ setup.secret }}</code></li>
-        <li>Type the 6-digit code the app shows.</li>
+        <li>{{ $t('ui.open_your_authenticator_app_and__27a5', 'Open your authenticator app and scan this QR code.') }}</li>
+        <li>{{ $t('ui.or_enter_this_key_manually_d11f', 'Or enter this key manually:') }} <code class="key">{{ setup.secret }}</code></li>
+        <li>{{ $t('ui.type_the_6_digit_code_the_app_sh_bbc3', 'Type the 6-digit code the app shows.') }}</li>
       </ol>
-      <img :src="setup.qr" alt="Authenticator QR code" class="qr" />
+      <img :src="setup.qr" :alt="$t('ui.authenticator_qr_code_0aee', 'Authenticator QR code')" class="qr" />
       <input v-model="code" class="input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" />
       <div class="row">
-        <button class="btn" :disabled="busy" @click="cancelSetup">Cancel</button>
+        <button class="btn" :disabled="busy" @click="cancelSetup">{{ $t('ui.cancel_77df', 'Cancel') }}</button>
         <button class="btn primary" :disabled="busy || code.length !== 6" @click="confirmSetup">{{ busy ? 'Checking…' : 'Verify and turn on' }}</button>
       </div>
     </template>
 
     <template v-else-if="enabled">
-      <p class="muted">Recovery codes left: {{ codesLeft }}</p>
+      <p class="muted">{{ $t('ui.recovery_codes_left_fca6', 'Recovery codes left:') }} {{ codesLeft }}</p>
       <div class="row">
-        <button class="btn" :disabled="busy" @click="newCodes">New recovery codes</button>
-        <button class="btn danger" :disabled="busy" @click="disable">Turn off</button>
+        <button class="btn" :disabled="busy" @click="newCodes">{{ $t('ui.new_recovery_codes_90b8', 'New recovery codes') }}</button>
+        <button class="btn danger" :disabled="busy" @click="disable">{{ $t('ui.turn_off_8807', 'Turn off') }}</button>
       </div>
     </template>
 

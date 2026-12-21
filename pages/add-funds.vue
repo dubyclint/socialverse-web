@@ -154,26 +154,26 @@ onMounted(loadProviders)
     <div class="max-w-2xl mx-auto space-y-6">
       <div class="flex items-center space-x-4 border-b border-slate-800 pb-6">
         <NuxtLink to="/wallet" class="text-slate-400 hover:text-white transition-colors text-xs font-bold">
-          ← Back to Wallet
+          {{ $t('ui.back_to_wallet_68fa', '← Back to Wallet') }}
         </NuxtLink>
         <div>
-          <h1 class="text-2xl font-black text-white tracking-tight">➕ Add Funds</h1>
-          <p class="text-xs text-slate-400 mt-1">Select your preferred payment gateway or P2P network to top up your wallet balance.</p>
+          <h1 class="text-2xl font-black text-white tracking-tight">{{ $t('ui.add_funds_b17b', '➕ Add Funds') }}</h1>
+          <p class="text-xs text-slate-400 mt-1">{{ $t('ui.select_your_preferred_payment_ga_e253', 'Select your preferred payment gateway or P2P network to top up your wallet balance.') }}</p>
         </div>
       </div>
 
       <div v-if="isNative && webOnlyBlocked" class="bg-slate-900 border border-amber-500/30 p-6 rounded-xl space-y-3">
         <p class="text-sm text-amber-300">
-          Top-ups are handled on the web. Open viorp.com/add-funds in your browser — your balance syncs straight back into the app.
+          {{ $t('ui.top_ups_are_handled_on_the_web_o_3863', 'Top-ups are handled on the web. Open viorp.com/add-funds in your browser — your balance syncs straight back into the app.') }}
         </p>
-        <NuxtLink to="/p2p" class="inline-block text-xs font-bold text-indigo-300 hover:text-white">Or deposit via P2P →</NuxtLink>
+        <NuxtLink to="/p2p" class="inline-block text-xs font-bold text-indigo-300 hover:text-white">{{ $t('ui.or_deposit_via_p2p_2ddb', 'Or deposit via P2P →') }}</NuxtLink>
       </div>
 
       <div v-else class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-6">
-        <p v-if="isLoading" class="text-xs text-slate-400">Loading payment options…</p>
+        <p v-if="isLoading" class="text-xs text-slate-400">{{ $t('ui.loading_payment_options_66ea', 'Loading payment options…') }}</p>
 
         <div v-else>
-          <label class="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-3">Select Gateway</label>
+          <label class="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-3">{{ $t('ui.select_gateway_942b', 'Select Gateway') }}</label>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <!-- P2P Network (Explicitly First) -->
             <button
@@ -186,8 +186,8 @@ onMounted(loadProviders)
             >
               <div class="text-2xl">🤝</div>
               <div>
-                <h4 class="text-sm font-bold text-white">P2P Network</h4>
-                <p class="text-[10px] text-slate-400">Direct Peer-to-Peer Escrow</p>
+                <h4 class="text-sm font-bold text-white">{{ $t('ui.p2p_network_8e6b', 'P2P Network') }}</h4>
+                <p class="text-[10px] text-slate-400">{{ $t('ui.direct_peer_to_peer_escrow_a85d', 'Direct Peer-to-Peer Escrow') }}</p>
               </div>
             </button>
 
@@ -211,7 +211,7 @@ onMounted(loadProviders)
           </div>
 
           <p v-if="!providers.length" class="text-[11px] text-amber-400 mt-3">
-            No card or crypto gateway is enabled yet. You can still deposit through the P2P network.
+            {{ $t('ui.no_card_or_crypto_gateway_is_ena_7e53', 'No card or crypto gateway is enabled yet. You can still deposit through the P2P network.') }}
           </p>
         </div>
 
@@ -228,7 +228,7 @@ onMounted(loadProviders)
             </button>
           </div>
           <div>
-            <label class="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">Deposit Amount ({{ settings.currency }})</label>
+            <label class="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">{{ $t('ui.deposit_amount_f09f', 'Deposit Amount (') }}{{ settings.currency }})</label>
             <input
               v-model.number="amount"
               type="number"
@@ -238,31 +238,31 @@ onMounted(loadProviders)
               class="w-full bg-slate-950 text-sm text-white border border-slate-800 rounded-lg px-4 py-3 focus:outline-none focus:border-indigo-500 font-mono transition-colors"
             >
             <p class="text-[10px] text-slate-500 mt-1">
-              Fee {{ Number(activeProvider.fee_percent).toFixed(2) }}%
+              {{ $t('ui.fee_c6e8', 'Fee') }} {{ Number(activeProvider.fee_percent).toFixed(2) }}%
               <span v-if="Number(activeProvider.fee_flat) > 0">+ {{ settings.currency }} {{ Number(activeProvider.fee_flat).toFixed(2) }}</span>
-              · limits {{ activeProvider.min_amount }}–{{ activeProvider.max_amount }} {{ settings.currency }}
+              {{ $t('ui.limits_2f99', '· limits') }} {{ activeProvider.min_amount }}–{{ activeProvider.max_amount }} {{ settings.currency }}
             </p>
           </div>
 
           <dl v-if="amount && amount > 0" class="text-[11px] text-slate-400 space-y-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
             <div class="flex justify-between">
-              <dt>Top-up</dt>
+              <dt>{{ $t('ui.top_up_f431', 'Top-up') }}</dt>
               <dd class="font-mono text-white">{{ settings.currency }} {{ Number(amount).toFixed(2) }}</dd>
             </div>
             <div class="flex justify-between">
-              <dt>Processing fee</dt>
+              <dt>{{ $t('ui.processing_fee_f97e', 'Processing fee') }}</dt>
               <dd class="font-mono text-amber-400">{{ settings.currency }} {{ fee.toFixed(2) }}</dd>
             </div>
             <div class="flex justify-between border-t border-slate-800 pt-1">
-              <dt>You pay</dt>
+              <dt>{{ $t('ui.you_pay_2d77', 'You pay') }}</dt>
               <dd class="font-mono text-white">
                 {{ settings.currency }} {{ total.toFixed(2) }}
                 <span v-if="converted" class="text-slate-500">≈ {{ converted.currency }} {{ converted.amount.toLocaleString() }}</span>
               </dd>
             </div>
             <div class="flex justify-between">
-              <dt>Credited</dt>
-              <dd class="font-mono text-emerald-400">{{ credited.toFixed(2) }} PEW</dd>
+              <dt>{{ $t('ui.credited_0a3e', 'Credited') }}</dt>
+              <dd class="font-mono text-emerald-400">{{ credited.toFixed(2) }} {{ $t('ui.pew_b56e', 'PEW') }}</dd>
             </div>
           </dl>
         </div>

@@ -2,8 +2,8 @@
   <div class="create-post-page">
     <header class="page-header">
       <div class="header-content">
-        <button class="back-btn" @click="goBack">← Back</button>
-        <h1 class="page-title">Create Post</h1>
+        <button class="back-btn" @click="goBack">{{ $t('ui.back_c32a', '← Back') }}</button>
+        <h1 class="page-title">{{ $t('ui.create_post_5808', 'Create Post') }}</h1>
         <div class="header-spacer" />
       </div>
     </header>
@@ -23,7 +23,7 @@
           <textarea
             id="post-content"
             v-model="postContent"
-            placeholder="What's on your mind?"
+            :placeholder="$t('ui.what_s_on_your_mind_1a5b', 'What\'s on your mind?')"
             class="post-editor"
             rows="6"
             maxlength="2000"
@@ -32,8 +32,8 @@
             <span :class="{ 'char-warning': postContent.length > 1800 }">{{ postContent.length }}/2000</span>
           </div>
 
-          <div v-if="!mediaItems.length && postContent.trim().length <= QUOTE_MAX_CHARS" class="quote-picker" role="radiogroup" aria-label="Post background">
-            <button type="button" class="quote-swatch plain" :class="{ on: !quoteBg }" aria-label="No background" @click="quoteBg = ''">Aa</button>
+          <div v-if="!mediaItems.length && postContent.trim().length <= QUOTE_MAX_CHARS" class="quote-picker" role="radiogroup" :aria-label="$t('ui.post_background_70bf', 'Post background')">
+            <button type="button" class="quote-swatch plain" :class="{ on: !quoteBg }" :aria-label="$t('ui.no_background_4160', 'No background')" @click="quoteBg = ''">{{ $t('ui.aa_2c41', 'Aa') }}</button>
             <button
               v-for="(css, key) in QUOTE_BACKGROUNDS"
               :key="key"
@@ -53,7 +53,7 @@
             <div v-for="(item, index) in mediaItems" :key="item.previewUrl" class="media-preview">
               <video v-if="item.isVideo" :src="item.previewUrl" controls playsinline preload="metadata" />
               <img v-else :src="item.previewUrl" alt="" />
-              <button class="remove-media-btn" aria-label="Remove" @click="removeMedia(index)">✕</button>
+              <button class="remove-media-btn" :aria-label="$t('ui.remove_e963', 'Remove')" @click="removeMedia(index)">✕</button>
             </div>
           </div>
 
@@ -63,22 +63,22 @@
 
           <div class="upload-buttons">
             <button class="upload-btn" :disabled="uploading || mediaItems.length >= POST_MEDIA_MAX_ITEMS" @click="triggerFileInput">
-              <Icon name="image" size="16" /> Add photo or video
+              <Icon name="image" size="16" /> {{ $t('ui.add_photo_or_video_9e02', 'Add photo or video') }}
             </button>
             <button v-if="mediaItems.length === 1" type="button" class="upload-btn" :disabled="uploading" @click="openMusic">
               🎵 {{ selectedAudio ? 'Change music' : 'Add music' }}
             </button>
-            <span class="upload-hint">Up to {{ POST_MEDIA_MAX_ITEMS }} items · videos max {{ videoLimitMb }}MB</span>
+            <span class="upload-hint">{{ $t('ui.up_to_69a8', 'Up to') }} {{ POST_MEDIA_MAX_ITEMS }} {{ $t('ui.items_videos_max_4f4f', 'items · videos max') }} {{ videoLimitMb }}{{ $t('ui.mb_6e97', 'MB') }}</span>
           </div>
 
           <div v-if="mediaItems.length === 1 && showMusic" class="music-panel">
             <div class="music-tabs">
-              <button type="button" :class="{ on: musicTab === 'catalog' }" @click="musicTab = 'catalog'">Royalty-free</button>
-              <button type="button" :class="{ on: musicTab === 'device' }" @click="musicTab = 'device'">From device</button>
-              <button type="button" class="music-close" @click="clearMusic">Remove music</button>
+              <button type="button" :class="{ on: musicTab === 'catalog' }" @click="musicTab = 'catalog'">{{ $t('ui.royalty_free_9897', 'Royalty-free') }}</button>
+              <button type="button" :class="{ on: musicTab === 'device' }" @click="musicTab = 'device'">{{ $t('ui.from_device_f831', 'From device') }}</button>
+              <button type="button" class="music-close" @click="clearMusic">{{ $t('ui.remove_music_17e5', 'Remove music') }}</button>
             </div>
             <div v-if="musicTab === 'catalog'" class="music-catalog">
-              <input v-model.trim="musicQuery" class="music-search" placeholder="Search music" @keyup.enter="loadTracks" />
+              <input v-model.trim="musicQuery" class="music-search" :placeholder="$t('ui.search_music_f985', 'Search music')" @keyup.enter="loadTracks" />
               <p v-if="tracksError" class="publish-error">{{ tracksError }}</p>
               <button v-for="t in tracks" :key="t.id" type="button" class="music-track" :class="{ on: selectedAudio?.id === t.id }" @click="pickTrack(t)">
                 <img v-if="t.artwork" :src="t.artwork" alt="" />
@@ -107,7 +107,7 @@
 
           <div class="settings-section">
             <div class="setting-group">
-              <label class="setting-label">Who can see this</label>
+              <label class="setting-label">{{ $t('ui.who_can_see_this_39bd', 'Who can see this') }}</label>
               <div class="privacy-options">
                 <button
                   v-for="option in privacyOptions"
@@ -121,40 +121,40 @@
               </div>
             </div>
             <div class="setting-group">
-              <label class="setting-label">Language</label>
+              <label class="setting-label">{{ $t('ui.language_89b8', 'Language') }}</label>
               <select v-model="languageTag" class="schedule-input">
-                <option value="">Auto-detect</option>
+                <option value="">{{ $t('ui.auto_detect_7dbc', 'Auto-detect') }}</option>
                 <option :value="NO_LANGUAGE.code">{{ NO_LANGUAGE.name }}</option>
-                <optgroup label="Core languages"><option v-for="l in CORE_LANGUAGES" :key="l.code" :value="l.code">{{ l.name }}</option></optgroup>
-                <optgroup label="More languages"><option v-for="l in OFFICIAL_LANGUAGES" :key="l.code" :value="l.code">{{ l.name }}</option></optgroup>
+                <optgroup :label="$t('ui.core_languages_4d7e', 'Core languages')"><option v-for="l in CORE_LANGUAGES" :key="l.code" :value="l.code">{{ l.name }}</option></optgroup>
+                <optgroup :label="$t('ui.more_languages_48e1', 'More languages')"><option v-for="l in OFFICIAL_LANGUAGES" :key="l.code" :value="l.code">{{ l.name }}</option></optgroup>
               </select>
             </div>
             <div class="setting-group">
-              <label class="setting-label">Scheduling options</label>
+              <label class="setting-label">{{ $t('ui.scheduling_options_2a39', 'Scheduling options') }}</label>
               <div class="schedule-mode">
-                <label class="option-checkbox"><input v-model="scheduleMode" type="radio" value="now"> <span>Publish now</span></label>
-                <label class="option-checkbox"><input v-model="scheduleMode" type="radio" value="later"> <span>Schedule for later</span></label>
+                <label class="option-checkbox"><input v-model="scheduleMode" type="radio" value="now"> <span>{{ $t('ui.publish_now_18ad', 'Publish now') }}</span></label>
+                <label class="option-checkbox"><input v-model="scheduleMode" type="radio" value="later"> <span>{{ $t('ui.schedule_for_later_69ba', 'Schedule for later') }}</span></label>
               </div>
               <template v-if="scheduleMode === 'later'">
                 <div class="schedule-presets">
                   <button v-for="pr in schedulePresets" :key="pr.label" type="button" class="schedule-chip" @click="applyPreset(pr.at)">{{ pr.label }}</button>
                 </div>
                 <div class="schedule-dt">
-                  <input v-model="scheduleDate" type="date" class="schedule-input" :min="minScheduleParts.date" aria-label="Date">
-                  <input v-model="scheduleTime" type="time" class="schedule-input" aria-label="Time">
+                  <input v-model="scheduleDate" type="date" class="schedule-input" :min="minScheduleParts.date" :aria-label="$t('ui.date_eb9a', 'Date')">
+                  <input v-model="scheduleTime" type="time" class="schedule-input" :aria-label="$t('ui.time_6c82', 'Time')">
                 </div>
                 <p class="schedule-hint">{{ scheduleAt ? `Will publish ${formatScheduleWhen(scheduleAt)}` : 'Pick a date and time at least 10 minutes from now.' }} · {{ tzLabel }}</p>
               </template>
               <details class="schedule-queue" @toggle="queue?.load()">
-                <summary class="schedule-hint">Scheduled posts</summary>
-                <PostsScheduledQueue ref="queue" empty-text="You have no scheduled posts." />
+                <summary class="schedule-hint">{{ $t('ui.scheduled_posts_030f', 'Scheduled posts') }}</summary>
+                <PostsScheduledQueue ref="queue" :empty-text="$t('ui.you_have_no_scheduled_posts_afce', 'You have no scheduled posts.')" />
               </details>
             </div>
             <div class="setting-group">
-              <label class="setting-label">Options</label>
+              <label class="setting-label">{{ $t('ui.options_6bf5', 'Options') }}</label>
               <div class="options-list">
-                <label class="option-checkbox"><input v-model="allowComments" type="checkbox" /> <span>Allow comments</span></label>
-                <label class="option-checkbox"><input v-model="allowSharing" type="checkbox" /> <span>Allow sharing</span></label>
+                <label class="option-checkbox"><input v-model="allowComments" type="checkbox" /> <span>{{ $t('ui.allow_comments_4d90', 'Allow comments') }}</span></label>
+                <label class="option-checkbox"><input v-model="allowSharing" type="checkbox" /> <span>{{ $t('ui.allow_sharing_9392', 'Allow sharing') }}</span></label>
               </div>
             </div>
           </div>
@@ -163,7 +163,7 @@
           <p v-if="successMessage" class="publish-success">{{ successMessage }}</p>
 
           <div class="action-section">
-            <button class="btn btn-secondary" @click="saveDraft">Save draft</button>
+            <button class="btn btn-secondary" @click="saveDraft">{{ $t('ui.save_draft_4f25', 'Save draft') }}</button>
             <button
               class="btn btn-primary"
               :disabled="(!postContent.trim() && !mediaItems.length) || publishing || (scheduleMode === 'later' && !scheduleAt)"
@@ -175,7 +175,7 @@
         </section>
 
         <aside class="preview-sidebar">
-          <h3 class="sidebar-title">Preview</h3>
+          <h3 class="sidebar-title">{{ $t('ui.preview_f1fb', 'Preview') }}</h3>
           <div class="preview-card">
             <p>{{ postContent || 'Your post will appear here...' }}</p>
           </div>
