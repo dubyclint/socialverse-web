@@ -1,5 +1,5 @@
 /** Gesture-heavy or live screens, and screens holding unsaved input (composers, forms, payments), are never remounted. */
-const NO_REFRESH = /^\/(veep|chat|messages|live|stream|call|admin|control|posts|p2p|add-funds|escrow|verification|support-chat|pewgift|match-filters|signin|signup|auth)(\/|$)|\/(edit|create|new|manage|broadcast)(\/|$)/
+const NO_REFRESH = /^\/(veep|chat|messages|live|stream|call|admin|control|manager|posts|p2p|add-funds|escrow|verification|support-chat|pewgift|match-filters|signin|signup|auth|ads\/create|profile\/edit)(\/|$)/
 
 export const canSoftRefresh = (path: string) => !NO_REFRESH.test(path)
 
