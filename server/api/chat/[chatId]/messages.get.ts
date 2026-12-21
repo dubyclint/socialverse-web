@@ -46,7 +46,7 @@ export default defineEventHandler(async (event) => {
   const { data: rows, error } = await client
     .from('chat_messages')
     .select(
-      'id, sender_id, message_text, created_at, room_id, attachment_urls, message_type, reply_to_id, edited_at, deleted_at, deleted_for_everyone, expires_at, metadata'
+      'id, sender_id, message_text, created_at, room_id, attachment_urls, message_type, reply_to_id, edited_at, deleted_at, deleted_for_everyone, expires_at, metadata, is_view_once, viewed_at, view_once_burned_at'
     )
     .eq('room_id', chatId)
     .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
@@ -104,6 +104,20 @@ export default defineEventHandler(async (event) => {
 
   const replyById = new Map((replyRows || []).map(row => [row.id, row]))
 
+  // View Once: never expose the private file; only who has opened it.
+  const viewOnceIds = visible.filter(row => row.is_view_once).map(row => row.id)
+  const { data: viewRows } = viewOnceIds.length
+    ? await getServiceClient().from('chat_message_views').select('message_id, user_id').in('message_id', viewOnceIds)
+    : { data: [] }
+  const viewersOf = new Map<string, string[]>()
+  for (const v of viewRows ?? []) viewersOf.set(v.message_id, [...(viewersOf.get(v.message_id) ?? []), v.user_id])
+  const viewOnceOf = (row: { id: string, is_view_once?: boolean | null, metadata: unknown, view_once_burned_at?: string | null }): ChatMessage['viewOnce'] => {
+    if (!row.is_view_once) return undefined
+    const kind = (row.metadata as { view_once?: { kind?: string } } | null)?.view_once?.kind === 'video' ? 'video' : 'image'
+    const viewers = viewersOf.get(row.id) ?? []
+    return { kind, openedByMe: viewers.includes(user.id), openedCount: viewers.length, burned: Boolean(row.view_once_burned_at) }
+  }
+
   const giftOf = (metadata: unknown): ChatMessage['gift'] => {
     const meta = metadata as { kind?: string, gift_name?: string, quantity?: number } | null
     return meta?.kind === 'gift' ? { name: meta.gift_name || 'Gift', quantity: Number(meta.quantity) || 1 } : undefined
@@ -125,7 +139,8 @@ export default defineEventHandler(async (event) => {
       senderVerifiedType: sender?.verified_type ?? null,
       ...pageSenderOverride(pageRoom, row.sender_id),
       content: row.deleted_at ? '' : row.message_text || '',
-      attachments: row.deleted_at ? [] : row.attachment_urls ?? [],
+      attachments: row.deleted_at || row.is_view_once ? [] : row.attachment_urls ?? [],
+      viewOnce: row.deleted_at ? undefined : viewOnceOf(row),
       messageType: (giftOf(row.metadata) ? 'gift' : row.message_type || 'text') as ChatMessage['messageType'],
       gift: row.deleted_at ? undefined : giftOf(row.metadata),
       forwarded: Boolean((row.metadata as { forwarded?: boolean } | null)?.forwarded),

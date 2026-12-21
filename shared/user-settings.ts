@@ -139,3 +139,11 @@ export const mergeSettings = (stored: StoredSettings): UserSettings => {
 
   return merged
 }
+
+/** Disappearing-message timers in seconds (0 = off), shared by the per-chat setting and the default for new chats. */
+export const DISAPPEARING_SECONDS: Record<PrivacySettings['disappearingMessages'], number> = {
+  off: 0,
+  '24h': 86_400,
+  '7d': 604_800,
+  '60d': 5_184_000
+}

@@ -8,6 +8,7 @@ import { requireUser } from '~/server/utils/auth'
 import { resolveActor } from '~/server/utils/actor'
 import { getServiceClient } from '~/server/utils/supabase-admin'
 import { pageInboxUserIds, syncPageRoomMembers } from '~/server/utils/page-chat'
+import { DISAPPEARING_SECONDS } from '~/shared/user-settings'
 
 interface DirectChatBody {
   userId?: string
@@ -114,11 +115,15 @@ export default defineEventHandler(async (event) => {
   if (refusal) throw createError({ statusCode: 403, statusMessage: refusal })
 
   const room = { id: randomUUID() }
+  // The creator's "default for new chats" timer; each chat can change it afterwards.
+  const { data: prefs } = await getServiceClient().from('user_settings').select('privacy').eq('user_id', user.id).maybeSingle()
+  const defaultTimer = (prefs?.privacy as { disappearingMessages?: keyof typeof DISAPPEARING_SECONDS } | null)?.disappearingMessages
   const { error: roomError } = await client
     .from('chat_rooms')
     .insert({
       id: room.id,
       is_group_chat: false,
+      disappearing_seconds: (defaultTimer && DISAPPEARING_SECONDS[defaultTimer]) || null,
       room_name: counterparty.display_name || counterparty.username,
       created_by: user.id
     })

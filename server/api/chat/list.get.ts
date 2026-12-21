@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
   const [{ data: rooms }, { data: messages }, { data: unread }, { data: memberRows }] = await Promise.all([
     client
       .from('chat_rooms')
-      .select('id, room_name, room_avatar, is_group_chat, updated_at')
+      .select('id, room_name, room_avatar, is_group_chat, updated_at, disappearing_seconds')
       .in('id', roomIds)
       .order('updated_at', { ascending: false }),
     client
@@ -116,6 +116,7 @@ export default defineEventHandler(async (event) => {
       lastMessageTime: latest ? new Date(latest.created_at).getTime() : undefined,
       unreadCount: unreadByRoom.get(room.id) ?? 0,
       isPinned: mine.get(room.id)?.is_pinned === true,
+      disappearingSeconds: room.disappearing_seconds ?? 0,
       isMuted: Boolean(mine.get(room.id)?.muted_until && new Date(mine.get(room.id)!.muted_until!).getTime() > Date.now()),
       isGroup
     }

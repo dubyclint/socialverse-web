@@ -232,6 +232,11 @@ export default defineNitroPlugin((nitroApp: any) => {
         const replyToId: string | null = data?.replyToId ? String(data.replyToId) : null
         const messageType: string = typeof data?.messageType === 'string' ? data.messageType : 'text'
         const forwarded = data?.forwarded === true
+        // View Once: the file sits in the private bucket under this chat's folder and the sender's id.
+        const viewOnceRaw = data?.viewOnce as { path?: unknown, kind?: unknown } | undefined
+        const viewOnce = viewOnceRaw && typeof viewOnceRaw.path === 'string' && (viewOnceRaw.kind === 'image' || viewOnceRaw.kind === 'video')
+          ? { path: viewOnceRaw.path, kind: viewOnceRaw.kind as 'image' | 'video' }
+          : null
         const fail = (message: string) => {
           socket.emit('chat:error', { chatId, tempId, message })
           ack?.({ success: false, tempId, error: message })
@@ -243,7 +248,10 @@ export default defineNitroPlugin((nitroApp: any) => {
         }
 
         if (!chatId || !socket.userId) return fail('Invalid message')
-        if (!text && !attachments.length) return fail('Invalid message')
+        if (viewOnce && (!viewOnce.path.startsWith(`${chatId}/${socket.userId}/`) || viewOnce.path.includes('..') || attachments.length)) {
+          return fail('Invalid view once media')
+        }
+        if (!text && !attachments.length && !viewOnce) return fail('Invalid message')
         if (text.length > 2000) return fail('Message too long')
         if (!(await isMember(chatId, socket.userId))) return fail('Not a member of this chat')
         const refusal = await contactRefusalInRoom(admin, chatId, socket.userId, 'message')
@@ -268,10 +276,10 @@ export default defineNitroPlugin((nitroApp: any) => {
             sender_id: socket.userId,
             message_text: text || null,
             attachment_urls: attachments,
-            message_type: messageType,
+            message_type: viewOnce ? viewOnce.kind : messageType,
             reply_to_id: replyToId,
             expires_at: expiresAt,
-            ...(forwarded ? { metadata: { forwarded: true } } : {})
+            ...(viewOnce ? { is_view_once: true, metadata: { view_once: viewOnce } } : forwarded ? { metadata: { forwarded: true } } : {})
           })
           .select('id, created_at')
           .single()
@@ -302,7 +310,8 @@ export default defineNitroPlugin((nitroApp: any) => {
           chatId,
           content: text,
           attachments,
-          messageType,
+          messageType: viewOnce ? viewOnce.kind : messageType,
+          viewOnce: viewOnce ? { kind: viewOnce.kind, openedByMe: false, openedCount: 0 } : undefined,
           replyToId,
           forwarded,
           expiresAt,

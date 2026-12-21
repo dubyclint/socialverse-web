@@ -26,6 +26,19 @@
         <Icon name="forward" size="12" /> Forwarded
       </div>
 
+      <!-- View Once: no preview and no file URL in the chat; opening is a one-time server call -->
+      <button
+        v-if="message.viewOnce && !isDeleted"
+        type="button"
+        class="view-once-pill"
+        :class="{ opened: viewOnceDone }"
+        :disabled="viewOnceDone || isOwn"
+        @click.stop="$emit('openViewOnce', message)"
+      >
+        <span class="vo-ring">1</span>
+        <span>{{ viewOnceLabel }}</span>
+      </button>
+
       <!-- Attachments -->
       <div v-if="attachments.length" class="message-attachments">
         <template v-for="url in attachments" :key="url">
@@ -231,6 +244,7 @@ import { ref, computed, watch } from 'vue'
 import MediaLightbox from './media-lightbox.vue'
 import PresenceDot from '~/components/presence-dot.vue'
 import VerifiedBadge from '~/components/VerifiedBadge.vue'
+import { t } from '~/composables/use-I18n'
 
 interface Message {
   id?: string
@@ -245,6 +259,7 @@ interface Message {
   messageType?: string
   gift?: { name: string, quantity: number }
   attachments?: string[]
+  viewOnce?: { kind: 'image' | 'video', openedByMe?: boolean, openedCount?: number, burned?: boolean }
   replyTo?: { id: string, senderId: string, content: string, senderName?: string, deleted?: boolean }
   reactions?: { emoji: string, count: number, reacted: boolean }[]
   editedAt?: string
@@ -277,6 +292,7 @@ const emit = defineEmits<{
   react: [messageId: string, emoji: string]
   gifted: []
   select: [messageId: string]
+  openViewOnce: [message: Message]
 }>()
 
 // Matches the server-side edit window in the socket gateway.
@@ -388,6 +404,17 @@ const senderStyle = computed(() => {
 })
 
 const attachments = computed(() => props.message.attachments ?? [])
+const viewOnceDone = computed(() => {
+  const v = props.message.viewOnce
+  return Boolean(v && (v.burned || (props.isOwn ? false : v.openedByMe)))
+})
+const viewOnceLabel = computed(() => {
+  const v = props.message.viewOnce
+  if (!v) return ''
+  const what = v.kind === 'video' ? t('chat.viewOnceVideo', 'Video') : t('chat.viewOncePhoto', 'Photo')
+  if (props.isOwn) return (v.openedCount ?? 0) > 0 ? t('chat.viewOnceOpened', 'Opened') : what
+  return v.openedByMe || v.burned ? t('chat.viewOnceOpened', 'Opened') : what
+})
 const IMAGE_EXT = /\.(jpe?g|png|gif|webp|avif|heic|heif|bmp|svg)(\?|#|$)/i
 const VIDEO_EXT = /\.(mp4|webm|mov|m4v|3gp|mkv)(\?|#|$)/i
 const AUDIO_EXT = /\.(mp3|m4a|aac|ogg|oga|opus|wav|weba)(\?|#|$)/i
@@ -1083,4 +1110,8 @@ const handleContextMenu = (event: MouseEvent) => {
   .message-actions:has(.reaction-btn) { grid-template-columns: repeat(6, 1fr); }
   .message-actions:has(.reaction-btn) .action-btn:not(.reaction-btn) { grid-column: span 2; }
 }
+.view-once-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(34, 211, 238, .5); background: rgba(8, 145, 178, .18); color: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+.view-once-pill:disabled { cursor: default; }
+.view-once-pill.opened { opacity: .6; border-style: dashed; }
+.vo-ring { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 2px solid currentColor; font-size: 11px; font-weight: 800; }
 </style>
