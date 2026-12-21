@@ -2,7 +2,7 @@
 // Handles caching, offline support, and background sync
 
 const CACHE_NAME = 'socialverse-v3';
-const RUNTIME_CACHE = 'socialverse-runtime-v3';
+const RUNTIME_CACHE = 'socialverse-runtime-v4';
 const MEDIA_CACHE = 'socialverse-media-v1';
 const MEDIA_CACHE_MAX = 400;
 const STATIC_ASSETS = [
@@ -85,6 +85,11 @@ self.addEventListener('fetch', (event) => {
   // stylesheet via <link> vs. a JS module via `import`), so caching it breaks
   // module loading with a MIME type error.
   if (isDevAsset(url)) {
+    return;
+  }
+
+  // The feed keeps its own newer offline snapshot in the page; a stale worker copy must never replace it.
+  if (url.pathname === '/api/feed' || url.pathname.startsWith('/api/feed/')) {
     return;
   }
 
