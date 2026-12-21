@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "La tua idoneità",
     "your_kyc_is_under_review_f2a7": "Il tuo KYC è in fase di revisione.",
     "your_notifications_3f60": "Le tue notifiche",
-    "your_wallet_balance_must_be_zero_265a": "Il saldo del tuo portafoglio deve essere pari a zero: preleva o spendi prima i PEW rimanenti."
+    "your_wallet_balance_must_be_zero_265a": "Il saldo del tuo portafoglio deve essere pari a zero: preleva o spendi prima i PEW rimanenti.",
+    "kyc_low_balance_debt_7c21": "Puoi comunque verificarti: la commissione viene addebitata all’approvazione e l’eventuale differenza diventa un saldo negativo saldato con il tuo prossimo deposito o regalo."
   }
 }

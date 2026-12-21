@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "Kelayakan anda",
     "your_kyc_is_under_review_f2a7": "KYC anda sedang disemak.",
     "your_notifications_3f60": "Pemberitahuan Anda",
-    "your_wallet_balance_must_be_zero_265a": "Baki dompet anda mestilah sifar — keluarkan atau belanja baki PEW dahulu."
+    "your_wallet_balance_must_be_zero_265a": "Baki dompet anda mestilah sifar — keluarkan atau belanja baki PEW dahulu.",
+    "kyc_low_balance_debt_7c21": "Anda masih boleh mengesahkan: yuran dicaj semasa kelulusan, dan sebarang kekurangan menjadi baki negatif yang dibayar daripada deposit atau hadiah anda yang seterusnya."
   }
 }

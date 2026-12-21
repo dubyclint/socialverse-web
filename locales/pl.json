@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "Twoje uprawnienia",
     "your_kyc_is_under_review_f2a7": "Twój KYC jest sprawdzany.",
     "your_notifications_3f60": "Twoje powiadomienia",
-    "your_wallet_balance_must_be_zero_265a": "Saldo Twojego portfela musi wynosić zero — najpierw wypłać lub wydaj pozostałe PEW."
+    "your_wallet_balance_must_be_zero_265a": "Saldo Twojego portfela musi wynosić zero — najpierw wypłać lub wydaj pozostałe PEW.",
+    "kyc_low_balance_debt_7c21": "Nadal możesz się zweryfikować: opłata jest pobierana po zatwierdzeniu, a brakująca kwota staje się ujemnym saldem spłacanym z następnej wpłaty lub prezentu."
   }
 }

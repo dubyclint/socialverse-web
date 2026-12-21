@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "Cancantar ku",
     "your_kyc_is_under_review_f2a7": "Naku KYC ana dubawa",
     "your_notifications_3f60": "Fadakarwa",
-    "your_wallet_balance_must_be_zero_265a": "Ma'auni na walat ɗin ku dole ne ya zama sifili - cire ko kashe sauran PEW farko."
+    "your_wallet_balance_must_be_zero_265a": "Ma'auni na walat ɗin ku dole ne ya zama sifili - cire ko kashe sauran PEW farko.",
+    "kyc_low_balance_debt_7c21": "Har yanzu kuna iya tantancewa: ana cire kuɗin lokacin amincewa, kuma duk wani giɓi zai zama ragowar asusu mara kyau da za a biya daga ajiyarku ko kyautarku ta gaba."
   }
 }

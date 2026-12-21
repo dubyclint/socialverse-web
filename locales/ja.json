@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "あなたの資格",
     "your_kyc_is_under_review_f2a7": "あなたのKYCは審査中です。",
     "your_notifications_3f60": "あなたの通知",
-    "your_wallet_balance_must_be_zero_265a": "ウォレットの残高はゼロである必要があります。最初に引き出すか、残りの PEW を使ってください。"
+    "your_wallet_balance_must_be_zero_265a": "ウォレットの残高はゼロである必要があります。最初に引き出すか、残りの PEW を使ってください。",
+    "kyc_low_balance_debt_7c21": "残高が足りなくても認証できます。手数料は承認時に請求され、不足分はマイナス残高となり、次回の入金またはギフトから支払われます。"
   }
 }

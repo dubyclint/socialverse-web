@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "您的资格",
     "your_kyc_is_under_review_f2a7": "您的 KYC 正在接受审核。",
     "your_notifications_3f60": "您的通知",
-    "your_wallet_balance_must_be_zero_265a": "您的钱包余额必须为零 - 首先提取或花费剩余的 PEW。"
+    "your_wallet_balance_must_be_zero_265a": "您的钱包余额必须为零 - 首先提取或花费剩余的 PEW。",
+    "kyc_low_balance_debt_7c21": "余额不足也可以认证：费用在审核通过时扣除，不足部分将变为负余额，从你下一次充值或收到的礼物中扣还。"
   }
 }

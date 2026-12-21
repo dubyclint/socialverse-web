@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "Khả năng hội đủ điều kiện của bạn",
     "your_kyc_is_under_review_f2a7": "KYC của bạn đang được xem xét.",
     "your_notifications_3f60": "Thông báo của bạn",
-    "your_wallet_balance_must_be_zero_265a": "Số dư trong ví của bạn phải bằng 0 — trước tiên hãy rút hoặc chi tiêu PEW còn lại."
+    "your_wallet_balance_must_be_zero_265a": "Số dư trong ví của bạn phải bằng 0 — trước tiên hãy rút hoặc chi tiêu PEW còn lại.",
+    "kyc_low_balance_debt_7c21": "Bạn vẫn có thể xác minh: phí được trừ khi được duyệt, phần còn thiếu sẽ thành số dư âm và được trả từ lần nạp tiền hoặc quà tặng tiếp theo."
   }
 }

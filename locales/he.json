@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "הזכאות שלך",
     "your_kyc_is_under_review_f2a7": "KYC שלך נמצא בבדיקה.",
     "your_notifications_3f60": "ההתראות שלך",
-    "your_wallet_balance_must_be_zero_265a": "יתרת הארנק שלך חייבת להיות אפס - תחילה משך או הוצא את PEW הנותרים."
+    "your_wallet_balance_must_be_zero_265a": "יתרת הארנק שלך חייבת להיות אפס - תחילה משך או הוצא את PEW הנותרים.",
+    "kyc_low_balance_debt_7c21": "עדיין אפשר לאמת: העמלה נגבית באישור, וכל חוסר הופך ליתרה שלילית שתשולם מההפקדה או המתנה הבאה שלך."
   }
 }

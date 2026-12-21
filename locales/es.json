@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "Su elegibilidad",
     "your_kyc_is_under_review_f2a7": "Su KYC está bajo revisión.",
     "your_notifications_3f60": "Tus notificaciones",
-    "your_wallet_balance_must_be_zero_265a": "El saldo de su billetera debe ser cero: retire o gaste los PEW restantes primero."
+    "your_wallet_balance_must_be_zero_265a": "El saldo de su billetera debe ser cero: retire o gaste los PEW restantes primero.",
+    "kyc_low_balance_debt_7c21": "Aún puedes verificarte: la tarifa se cobra al aprobarse y cualquier faltante pasa a ser un saldo negativo que se paga con tu próximo depósito o regalo."
   }
 }

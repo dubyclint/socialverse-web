@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "ntozu gị",
     "your_kyc_is_under_review_f2a7": "A na-enyocha KYC gị.",
     "your_notifications_3f60": "Amamọkwa gị",
-    "your_wallet_balance_must_be_zero_265a": "Ntụle obere akpa gị ga-abụrịrị efu - wepụ ma ọ bụ mefuo PEW fọdụrụnụ na mbụ."
+    "your_wallet_balance_must_be_zero_265a": "Ntụle obere akpa gị ga-abụrịrị efu - wepụ ma ọ bụ mefuo PEW fọdụrụnụ na mbụ.",
+    "kyc_low_balance_debt_7c21": "Ị ka nwere ike ịkwado: a na-ewepụ ụgwọ ahụ mgbe a kwadoro ya, ma ihe ọ bụla fọdụrụ ga-aghọ ego na-adịghị mma a ga-akwụ site na ntinye ego ma ọ bụ onyinye gị na-esote."
   }
 }
