@@ -15,7 +15,7 @@
               "buildPlan": "nf-compute-400-16"
             },
             "deployment": {
-              "instances": 2,
+              "instances": 1,
               "docker": {
                 "configType": "default"
               }
