@@ -49,10 +49,12 @@ export default defineEventHandler(async (event) => {
   if (open) throw createError({ statusCode: 409, statusMessage: 'A KYC request is already under review' })
 
   const settings = await getKycSettings()
+  const { data: wallet } = await db.from('wallets').select('balance').eq('user_id', user.id).maybeSingle()
+  const payLater = body?.payLater === true || Number(wallet?.balance ?? 0) < settings.fee_pew
   const { data, error } = await db.from('kyc_requests' as never).insert({
     user_id: user.id, method: 'manual', full_name: fullName, id_type: idType, id_number: idNumber, residence,
     signature, signed_on: signedOn, date_of_birth: dob, id_photo_path: idPhoto, sentence: settings.sentence, sentence_photo_path: photo,
-    fee_pew: settings.fee_pew, pay_later: body?.payLater === true
+    fee_pew: settings.fee_pew, pay_later: payLater
   } as never).select('id').single()
   if (error) throw createError({ statusCode: 500, statusMessage: error.message })
   await db.from('user_kyc' as never).upsert({ user_id: user.id, status: 'pending', updated_at: new Date().toISOString() } as never, { onConflict: 'user_id', ignoreDuplicates: false })

@@ -6,7 +6,7 @@ import { sendNotification } from '~/server/utils/send-notification'
 interface Body { action?: 'approve' | 'reject' | 'revoke' | 'assign', requestId?: string, username?: string, legalName?: string, note?: string }
 
 /**
- * approve/reject act on a request (approve debits the KYC fee; fails on low balance unless pay-later).
+ * approve/reject act on a request (approve debits the KYC fee; a low balance is charged what it holds and the rest becomes pew_debt).
  * assign (fee bypass) and revoke are admin-only and act on a username directly.
  */
 export default defineEventHandler(async (event) => {

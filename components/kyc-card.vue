@@ -40,11 +40,10 @@
           <input type="file" accept="image/jpeg,image/png,image/webp" @change="e => upload(e, 'sentence')" />
           <p v-if="photoPath" class="muted">{{ $t('ui.photo_with_written_text_uploaded_ea2d', 'Photo with written text uploaded.') }}</p>
         </template>
-        <label v-if="lowBalance && mode === 'manual'" class="tiny"><input v-model="form.payLater" type="checkbox" class="tick" /> {{ $t('ui.my_balance_is_d31a', 'My balance is') }} {{ balance }} {{ $t('ui.pew_pay_the_fee_later_it_becomes_fac5', 'PEW. Pay the fee later: it becomes a negative balance paid from my next deposit or gift.') }}</label>
-        <p v-if="fastBlocked" class="error">{{ $t('ui.fast_verification_needs_89de', 'Fast verification needs') }} {{ settings?.fee_pew }} {{ $t('ui.pew_in_your_wallet_you_have_48b9', 'PEW in your wallet (you have') }} {{ balance }}{{ $t('ui.add_funds_or_use_manual_verifica_faeb', '). Add funds, or use Manual verification, which lets you pay later.') }}</p>
+        <p v-if="lowBalance" class="muted">{{ $t('ui.my_balance_is_d31a', 'My balance is') }} {{ balance }} PEW. {{ $t('ui.kyc_low_balance_debt_7c21', 'You can still verify: the fee is charged on approval, and any shortfall becomes a negative balance paid from your next deposit or gift.') }}</p>
         <label class="tiny"><input v-model="form.accept" type="checkbox" class="tick" /> {{ $t('ui.i_confirm_these_details_are_true_9b4e', 'I confirm these details are true and agree to the') }} <NuxtLink to="/terms-and-policy">{{ $t('ui.terms_a55a', 'Terms') }}</NuxtLink>.</label>
         <p v-if="err" class="error">{{ err }}</p>
-        <button type="submit" class="btn" :disabled="busy || uploading || !form.accept || fastBlocked">{{ busy ? 'Sending…' : mode === 'didit' ? 'Start verification' : 'Submit KYC' }}</button>
+        <button type="submit" class="btn" :disabled="busy || uploading || !form.accept">{{ busy ? 'Sending…' : mode === 'didit' ? 'Start verification' : 'Submit KYC' }}</button>
       </form>
     </template>
   </section>
@@ -72,7 +71,6 @@ const photoPath = ref('')
 const idPhotoPath = ref('')
 const form = reactive({ fullName: '', idType: '', idNumber: '', residence: '', signature: '', dateOfBirth: '', signedOn: new Date().toISOString().slice(0, 10), payLater: false, accept: false })
 const lowBalance = computed(() => settings.value ? balance.value < settings.value.fee_pew : false)
-const fastBlocked = computed(() => mode.value === 'didit' && lowBalance.value)
 const idLabel = computed(() => ID_TYPES.find(t => t.value === form.idType)?.label || '____')
 const sentence = computed(() => (settings.value?.sentence || '')
   .replace('{name}', form.fullName || '____').replace('{residence}', form.residence || '____')
@@ -104,11 +102,11 @@ const submit = async () => {
   busy.value = true; err.value = ''
   try {
     if (mode.value === 'didit') {
-      const r = await $fetch<{ url: string }>('/api/kyc/didit-session', { method: 'POST', body: { fullName: form.fullName, acceptTerms: form.accept } })
+      const r = await $fetch<{ url: string }>('/api/kyc/didit-session', { method: 'POST', body: { fullName: form.fullName, acceptTerms: form.accept, payLater: lowBalance.value } })
       window.location.href = r.url
       return
     }
-    await $fetch('/api/kyc/manual', { method: 'POST', body: { ...form, sentencePhotoPath: photoPath.value, idPhotoPath: idPhotoPath.value, acceptTerms: form.accept } })
+    await $fetch('/api/kyc/manual', { method: 'POST', body: { ...form, payLater: lowBalance.value, sentencePhotoPath: photoPath.value, idPhotoPath: idPhotoPath.value, acceptTerms: form.accept } })
     await load()
   } catch (x) { err.value = msg(x) } finally { busy.value = false }
 }

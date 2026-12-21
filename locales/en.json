@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "Your eligibility",
     "your_kyc_is_under_review_f2a7": "Your KYC is under review.",
     "your_notifications_3f60": "Your Notifications",
-    "your_wallet_balance_must_be_zero_265a": "Your wallet balance must be zero — withdraw or spend remaining PEW first."
+    "your_wallet_balance_must_be_zero_265a": "Your wallet balance must be zero — withdraw or spend remaining PEW first.",
+    "kyc_low_balance_debt_7c21": "You can still verify: the fee is charged on approval, and any shortfall becomes a negative balance paid from your next deposit or gift."
   }
 }
