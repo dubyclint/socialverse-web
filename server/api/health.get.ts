@@ -79,8 +79,8 @@ export default defineEventHandler(async (event): Promise<HealthResponse> => {
       
       try {
         const { error } = await supabase
-          .from('user')
-          .select('user_id', { head: true, count: 'exact' })
+          .from('posts')
+          .select('id', { head: true, count: 'exact' })
 
         if (!error) {
           checks.supabase_connection = true
