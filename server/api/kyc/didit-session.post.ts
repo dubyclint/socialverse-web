@@ -5,7 +5,7 @@ import { getKyc, getKycSettings } from '~/server/utils/kyc'
 import { getDiditConfig } from '~/server/utils/didit'
 import { assertFeatureEnabled } from '~/server/utils/mobile-app-config'
 
-/** Starts a Didit hosted KYC session for the caller. Requires the fee in the wallet up front; it is charged when Didit approves. */
+/** Starts a Didit hosted KYC session for the caller. The fee is charged when Didit approves; a shortfall becomes pew_debt. */
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
   await assertFeatureEnabled('fast_kyc')
@@ -24,10 +24,7 @@ export default defineEventHandler(async (event) => {
   const db = getServiceClient()
   const settings = await getKycSettings()
   const { data: wallet } = await db.from('wallets').select('balance').eq('user_id', user.id).eq('currency', 'PEW').maybeSingle()
-  // Fast verification is prepaid: the fee must already be in the wallet. Manual KYC allows pay-later.
-  if (Number(wallet?.balance ?? 0) < settings.fee_pew) {
-    throw createError({ statusCode: 402, statusMessage: `Fast verification needs ${settings.fee_pew} PEW in your wallet. Add funds, or use Manual verification, which lets you pay later.` })
-  }
+  const payLater = Number(wallet?.balance ?? 0) < settings.fee_pew
 
   // Native shells run on capacitor://localhost, so the return URL always uses the public site.
   const origin = String(useRuntimeConfig(event).public.siteUrl || 'https://viorp.com').replace(/\/$/, '')
@@ -52,7 +49,7 @@ export default defineEventHandler(async (event) => {
   const session = await res.json() as { session_id: string, url: string }
   await db.from('kyc_requests' as never).insert({
     user_id: user.id, method: 'didit', status: 'pending', full_name: fullName, didit_session_id: session.session_id,
-    fee_pew: settings.fee_pew, pay_later: false
+    fee_pew: settings.fee_pew, pay_later: payLater
   } as never)
   return { url: session.url, session_id: session.session_id }
 })

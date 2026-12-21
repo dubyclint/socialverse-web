@@ -66,7 +66,6 @@
           <input v-model="notes[r.id]" class="sa-input" placeholder="Reason (required to reject)" style="flex:1" />
           <button class="sa-btn ok" :disabled="busy" @click="act(r.id, 'approve')">Approve &amp; charge</button>
           <button class="sa-btn danger" :disabled="busy" @click="act(r.id, 'reject')">Reject</button>
-          <button v-if="r.balance < r.fee_pew && !r.pay_later" class="sa-btn secondary" :disabled="busy" @click="notes[r.id] = 'Low PEW balance for KYC fee'; act(r.id, 'reject')">Reject: low balance</button>
         </div>
       </div>
     </template>
