@@ -1,4 +1,5 @@
 import { getServiceClient } from '~/server/utils/supabase-admin'
+import { processJobQueue } from '~/server/utils/job-queue'
 
 export interface WorkerJob {
   name: string
@@ -22,5 +23,8 @@ export const WORKER_JOBS: WorkerJob[] = [
   { name: 'status-expiry', everyMs: 10 * 60_000, run: () => rpcCount('expire_user_statuses') },
   { name: 'post-momentum', everyMs: 60_000, run: () => rpcCount('refresh_post_momentum') },
   { name: 'scheduled-publishing', everyMs: 60_000, run: () => rpcCount('publish_scheduled_posts') },
-  { name: 'statement-retention', everyMs: 6 * 3600_000, run: () => rpcCount('purge_statement_retention') }
+  { name: 'statement-retention', everyMs: 6 * 3600_000, run: () => rpcCount('purge_statement_retention') },
+  { name: 'job-queue', everyMs: 5_000, run: () => processJobQueue() },
+  // Also scheduled in pg_cron; running it here too keeps the database small if pg_cron is ever unavailable.
+  { name: 'data-retention', everyMs: 24 * 3600_000, run: () => rpcCount('prune_platform_data') }
 ]

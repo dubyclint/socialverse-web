@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "Votre éligibilité",
     "your_kyc_is_under_review_f2a7": "Votre KYC est en cours d'examen.",
     "your_notifications_3f60": "Vos notifications",
-    "your_wallet_balance_must_be_zero_265a": "Le solde de votre portefeuille doit être nul : retirez ou dépensez d'abord les PEW restants."
+    "your_wallet_balance_must_be_zero_265a": "Le solde de votre portefeuille doit être nul : retirez ou dépensez d'abord les PEW restants.",
+    "kyc_low_balance_debt_7c21": "Vous pouvez quand même vous vérifier : les frais sont prélevés à l’approbation, et tout manque devient un solde négatif réglé par votre prochain dépôt ou cadeau."
   }
 }

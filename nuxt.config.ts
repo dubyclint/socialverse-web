@@ -84,9 +84,9 @@ export default defineNuxtConfig({
     '/admin/**': { ssr: false },
     '/api/**': { cache: false },
     // Public, user-independent reads: cached server-side (Upstash when configured) to save Supabase round trips.
-    '/api/interests': { swr: 300 },
-    '/api/translations': { swr: 600 },
-    '/api/legal/fees': { swr: 300 },
+    '/api/interests': { swr: 300, headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600' } },
+    '/api/translations': { swr: 600, headers: { 'Cache-Control': 'public, max-age=300, s-maxage=600, stale-while-revalidate=3600' } },
+    '/api/legal/fees': { swr: 300, headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600' } },
     '/**': {
       headers: {
         'X-Content-Type-Options': 'nosniff',
@@ -228,6 +228,14 @@ export default defineNuxtConfig({
     // Required for the Socket.IO bridge in server/gateway/socket/plugin.ts.
     experimental: {
       websocket: true,
+      openAPI: true,
+    },
+    // Generated from the server/api routes. Served in production, but server/middleware/api-docs.ts requires API_DOCS_KEY there.
+    openAPI: {
+      meta: { title: 'Viorp API', version: '1.0.0' },
+      production: 'runtime',
+      route: '/_openapi.json',
+      ui: { scalar: { route: '/_docs' }, swagger: false },
     },
     plugins: isCapacitorBuild ? [] : ['~/server/gateway/socket/plugin.ts'],
     prerender: isCapacitorBuild

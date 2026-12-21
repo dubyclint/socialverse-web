@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "Kelayakan Anda",
     "your_kyc_is_under_review_f2a7": "KYC Anda sedang dalam peninjauan.",
     "your_notifications_3f60": "Pemberitahuan Anda",
-    "your_wallet_balance_must_be_zero_265a": "Saldo dompet Anda harus nol — tarik atau belanjakan sisa PEW terlebih dahulu."
+    "your_wallet_balance_must_be_zero_265a": "Saldo dompet Anda harus nol — tarik atau belanjakan sisa PEW terlebih dahulu.",
+    "kyc_low_balance_debt_7c21": "Anda tetap bisa verifikasi: biaya ditagih saat disetujui, dan kekurangannya menjadi saldo negatif yang dibayar dari deposit atau hadiah Anda berikutnya."
   }
 }

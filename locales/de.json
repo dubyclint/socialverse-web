@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "Ihre Berechtigung",
     "your_kyc_is_under_review_f2a7": "Ihr KYC wird derzeit überprüft.",
     "your_notifications_3f60": "Ihre Benachrichtigungen",
-    "your_wallet_balance_must_be_zero_265a": "Ihr Wallet-Guthaben muss Null sein – heben Sie zuerst die restlichen PEW ab oder geben Sie sie aus."
+    "your_wallet_balance_must_be_zero_265a": "Ihr Wallet-Guthaben muss Null sein – heben Sie zuerst die restlichen PEW ab oder geben Sie sie aus.",
+    "kyc_low_balance_debt_7c21": "Sie können sich trotzdem verifizieren: Die Gebühr wird bei der Genehmigung berechnet, und ein Fehlbetrag wird zu einem negativen Guthaben, das mit Ihrer nächsten Einzahlung oder Ihrem nächsten Geschenk beglichen wird."
   }
 }

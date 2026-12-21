@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "Ukufaneleka kwakho",
     "your_kyc_is_under_review_f2a7": "I-KYC yakho ingaphansi kokubuyekezwa.",
     "your_notifications_3f60": "Izaziso zakho",
-    "your_wallet_balance_must_be_zero_265a": "Ibhalansi yesikhwama sakho semali kufanele ibe nguziro — khipha noma usebenzise okusele PEW kuqala."
+    "your_wallet_balance_must_be_zero_265a": "Ibhalansi yesikhwama sakho semali kufanele ibe nguziro — khipha noma usebenzise okusele PEW kuqala.",
+    "kyc_low_balance_debt_7c21": "Usengaqinisekisa: imali ikhokhwa uma kugunyazwa, futhi noma yikuphi ukusilela kuba yibhalansi engaphansi kweziro ezokhokhwa kudiphozithi noma isipho sakho esilandelayo."
   }
 }

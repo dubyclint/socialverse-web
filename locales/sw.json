@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "Kustahiki kwako",
     "your_kyc_is_under_review_f2a7": "KYC yako inakaguliwa.",
     "your_notifications_3f60": "Arifa Zako",
-    "your_wallet_balance_must_be_zero_265a": "Salio la mkoba wako lazima liwe sifuri - toa au utumie PEW iliyosalia kwanza."
+    "your_wallet_balance_must_be_zero_265a": "Salio la mkoba wako lazima liwe sifuri - toa au utumie PEW iliyosalia kwanza.",
+    "kyc_low_balance_debt_7c21": "Bado unaweza kuthibitisha: ada inatozwa wakati wa kuidhinishwa, na upungufu wowote unakuwa salio hasi litakalolipwa kutoka kwa amana au zawadi yako ijayo."
   }
 }

@@ -5,6 +5,8 @@ import { isAllowedOrigin } from '~/server/utils/cors-origins'
 // ============================================================================
 
 import { Server as SocketIOServer } from 'socket.io'
+import { createAdapter } from '@socket.io/redis-adapter'
+import Redis from 'ioredis'
 import type { Socket } from 'socket.io'
 import { createClient } from '@supabase/supabase-js'
 import { Server as Engine } from 'engine.io'
@@ -57,6 +59,15 @@ export default defineNitroPlugin((nitroApp: any) => {
       pingTimeout: 60000
     })
 
+    // Several web instances: rooms and emits span all of them through Redis pub/sub (needs a TCP Redis URL, not the REST one).
+    const redisUrl = process.env.SOCKET_REDIS_URL || process.env.REDIS_URL
+    if (redisUrl) {
+      const pub = new Redis(redisUrl, { maxRetriesPerRequest: null, lazyConnect: false })
+      const sub = pub.duplicate()
+      for (const c of [pub, sub]) c.on('error', e => console.warn('[socket] redis:', e.message))
+      io.adapter(createAdapter(pub, sub))
+      console.info('[socket] Redis adapter enabled')
+    }
     io.bind(engine)
     setSocketServer(io)
 

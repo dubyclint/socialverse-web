@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "Sua elegibilidade",
     "your_kyc_is_under_review_f2a7": "Seu KYC está em análise.",
     "your_notifications_3f60": "Suas notificações",
-    "your_wallet_balance_must_be_zero_265a": "O saldo da sua carteira deve ser zero – primeiro retire ou gaste os PEW restantes."
+    "your_wallet_balance_must_be_zero_265a": "O saldo da sua carteira deve ser zero – primeiro retire ou gaste os PEW restantes.",
+    "kyc_low_balance_debt_7c21": "Você ainda pode se verificar: a taxa é cobrada na aprovação, e qualquer diferença vira saldo negativo pago com seu próximo depósito ou presente."
   }
 }

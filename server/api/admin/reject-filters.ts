@@ -2,7 +2,7 @@
 // 6. server/api/admin/reject-filters.ts - CORRECTED FOR SUPABASE
 // ============================================================================
 import { sendNotification } from '~/server/utils/send-notification'
-import { sendPushAlert } from '~/server/utils/send-push-alert'
+import { queuePushAlert } from '~/server/utils/job-queue'
 import { getSupabaseAdminClient } from '~/server/utils/database'
 
 import { requireRole } from '~/server/utils/rbac'
@@ -25,7 +25,7 @@ export default defineEventHandler(async (event) => {
     if (error) throw error
 
     await sendNotification(event, userId, 'filter', `Your match filters were rejected: '${reason.slice(0, 40)}'`)
-    await sendPushAlert(userId, 'Match Filters Rejected', `Reason: ${reason.slice(0, 40)}`)
+    await queuePushAlert(userId, 'Match Filters Rejected', `Reason: ${reason.slice(0, 40)}`)
 
     return { success: true }
   } catch (err) {

@@ -709,6 +709,7 @@
     "your_eligibility_d5ff": "የእርስዎ ብቁነት",
     "your_kyc_is_under_review_f2a7": "የእርስዎ KYC በግምገማ ላይ ነው።",
     "your_notifications_3f60": "የእርስዎ ማሳወቂያዎች",
-    "your_wallet_balance_must_be_zero_265a": "የኪስ ቦርሳዎ ቀሪ ሒሳብ ዜሮ መሆን አለበት - መጀመሪያ ቀሪውን PEW ያውጡ ወይም ያወጡት።"
+    "your_wallet_balance_must_be_zero_265a": "የኪስ ቦርሳዎ ቀሪ ሒሳብ ዜሮ መሆን አለበት - መጀመሪያ ቀሪውን PEW ያውጡ ወይም ያወጡት።",
+    "kyc_low_balance_debt_7c21": "አሁንም ማረጋገጥ ይችላሉ፦ ክፍያው በሚጸድቅበት ጊዜ ይከፈላል፣ የጎደለው መጠን ደግሞ ከሚቀጥለው ተቀማጭዎ ወይም ስጦታዎ የሚከፈል አሉታዊ ቀሪ ሂሳብ ይሆናል።"
   }
 }

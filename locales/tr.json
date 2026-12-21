@@ -710,6 +710,7 @@
     "your_eligibility_d5ff": "Uygunluğunuz",
     "your_kyc_is_under_review_f2a7": "KYC dosyanız inceleniyor.",
     "your_notifications_3f60": "Bildirimleriniz",
-    "your_wallet_balance_must_be_zero_265a": "Cüzdan bakiyeniz sıfır olmalıdır; önce kalan PEW parayı çekin veya harcayın."
+    "your_wallet_balance_must_be_zero_265a": "Cüzdan bakiyeniz sıfır olmalıdır; önce kalan PEW parayı çekin veya harcayın.",
+    "kyc_low_balance_debt_7c21": "Yine de doğrulama yapabilirsiniz: ücret onayda tahsil edilir, eksik kalan tutar bir sonraki yatırma veya hediyenizden ödenecek eksi bakiyeye dönüşür."
   }
 }

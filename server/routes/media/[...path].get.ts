@@ -1,4 +1,4 @@
-import { createError, getRequestHeader, setResponseHeader, setResponseStatus } from 'h3'
+import { createError, getQuery, getRequestHeader, setResponseHeader, setResponseStatus } from 'h3'
 import { PUBLIC_MEDIA_BUCKETS, supabaseStorageBase } from '~/server/utils/media-cdn'
 
 const PASS = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified']
@@ -14,9 +14,14 @@ export default defineEventHandler(async (event) => {
   if (!base) throw createError({ statusCode: 503, statusMessage: 'Storage not configured' })
 
   const range = getRequestHeader(event, 'range')
-  const upstream = await fetch(base + [bucket, ...rest].map(s => encodeURIComponent(decodeURIComponent(s))).join('/'), {
-    headers: range ? { range } : {}
-  })
+  const objectPath = [bucket, ...rest].map(s => encodeURIComponent(decodeURIComponent(s))).join('/')
+  // ?w=<px> on a photo: resized by Supabase Image Transformations (Pro) when SUPABASE_IMAGE_TRANSFORMS=on, else the original.
+  const width = Number(getQuery(event).w)
+  const resize = process.env.SUPABASE_IMAGE_TRANSFORMS === 'on' && !range && Number.isInteger(width) && width >= 32 && width <= 2560 && /\.(jpe?g|png|webp)$/i.test(rest.at(-1) || '')
+  const upstreamUrl = resize
+    ? `${base.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/')}${objectPath}?width=${width}&quality=75&resize=contain`
+    : base + objectPath
+  const upstream = await fetch(upstreamUrl, { headers: range ? { range } : {} })
   if (!upstream.ok && upstream.status !== 206) {
     throw createError({ statusCode: upstream.status === 400 ? 404 : upstream.status, statusMessage: 'Not found' })
   }

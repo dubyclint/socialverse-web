@@ -42,7 +42,7 @@
           </div>
           <div class="veep-actions">
             <NuxtLink v-if="it.post.author" :to="hasUnseen(it.post.author.id) ? `/status?u=${it.post.author.id}` : `/profile/${it.post.author.id}`" class="veep-avatar" :class="{ ring: hasUnseen(it.post.author.id) }">
-              <img :src="it.post.author.avatar_url || '/default-avatar.svg'" alt="">
+              <img :src="thumbOf(it.post.author.avatar_url, 96) || '/default-avatar.svg'" alt="">
               <span class="plus">+</span>
             </NuxtLink>
             <button :class="{ liked: it.post.liked_by_me }" @click="like(it.post)"><span class="ic">♥</span><small>{{ n(it.post.likes_count) }}</small></button>
@@ -137,7 +137,7 @@
               <img v-if="!noPoster.has(p.id)" :src="posterOf(p.media_urls[0])!" alt="" loading="lazy" draggable="false" @error="noPoster.add(p.id)">
               <div v-else class="lib-video-ph">▶</div>
             </template>
-            <img v-else-if="p.media_urls?.[0]" :src="p.media_urls[0]" alt="" loading="lazy" draggable="false">
+            <img v-else-if="p.media_urls?.[0]" :src="thumbOf(p.media_urls[0], 360)!" alt="" loading="lazy" draggable="false">
             <div v-else class="lib-text" :style="{ background: QUOTE_BACKGROUNDS[parsePostStyle(p.post_style)?.bg ?? 'night'] }">{{ (p.content || '').slice(0, 80) }}</div>
             <span>▶ {{ n(p.views_count || 0) }}</span>
           </NuxtLink>
@@ -152,7 +152,7 @@
 import VerifiedBadge from '~/components/VerifiedBadge.vue'
 import { useStatusRings } from '~/composables/useStatusRings'
 import VeepPlayer from '~/components/veep/veep-player.vue'
-import { posterOf } from '~/shared/media-poster'
+import { posterOf, thumbOf } from '~/shared/media-poster'
 import { QUOTE_BACKGROUNDS, parsePostStyle } from '~/shared/post-style'
 import type { FeedItem, RankedPost } from '~/server/utils/feed-ranker'
 import { usePublicOrigin } from '~/composables/usePublicOrigin'

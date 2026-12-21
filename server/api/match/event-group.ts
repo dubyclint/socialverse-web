@@ -1,7 +1,7 @@
 import { getSupabaseClient } from "~/server/utils/database"
 import { computeMatchScore } from '~/server/utils/match-score'
 import { sendNotification } from '~/server/utils/send-notification'
-import { sendPushAlert } from '~/server/utils/send-push-alert'
+import { queuePushAlert } from '~/server/utils/job-queue'
 
 export default defineEventHandler(async (event) => {
   const supabase = await getSupabaseClient()
@@ -61,7 +61,7 @@ export default defineEventHandler(async (event) => {
   if (groups.length > 0) {
     // sendNotification expects (event, userId, type, message)
     await sendNotification(event, user.id, 'group', `You've been matched for ${title}.`)
-    await sendPushAlert(user.id, 'Group Match Ready', `You're matched for ${title}.`)
+    await queuePushAlert(user.id, 'Group Match Ready', `You're matched for ${title}.`)
   }
 
   return groups.map(group => ({
