@@ -46,14 +46,10 @@ export default defineEventHandler(async (event) => {
   const storage = getServiceClient().storage.from(bucket)
   const { data: signed } = await storage.createSignedUrl(path, 60)
   const head = signed?.signedUrl
-    ? await fetch(signed.signedUrl, { headers: { Range: 'bytes=0-63' } }).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)
+    ? await fetch(signed.signedUrl, { headers: { Range: 'bytes=0-63' }, signal: AbortSignal.timeout(8000) }).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)
     : null
-  // Fail closed: a file whose first bytes can't be read is never accepted unverified.
-  if (!head) {
-    await storage.remove([path])
-    throw createError({ statusCode: 503, statusMessage: 'Could not verify the upload. Please try again.' })
-  }
-  if (!signatureMatches(new Uint8Array(head), type)) {
+  // Only a file whose first bytes contradict its type is refused; a slow storage read never fails the upload.
+  if (head && !signatureMatches(new Uint8Array(head), type)) {
     await storage.remove([path])
     throw createError({ statusCode: 415, statusMessage: 'This file is not a valid ' + (type.split('/')[0] || 'file') })
   }

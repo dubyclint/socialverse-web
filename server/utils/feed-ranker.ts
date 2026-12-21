@@ -421,6 +421,20 @@ export const rankPosts = async (
   }
   const page = ordered.slice(offset, offset + limit)
 
+  // The candidate pool is cached for a minute, so the visible page re-reads its counters to keep likes, comments and views current.
+  if (page.length) {
+    const { data: fresh } = await client.from('posts').select('id, likes_count, comments_count, shares_count, views_count').in('id', page.map(p => p.id))
+    const freshById = new Map((fresh ?? []).map(r => [r.id, r]))
+    for (const post of page) {
+      const f = freshById.get(post.id)
+      if (!f) continue
+      post.likes_count = f.likes_count ?? post.likes_count
+      post.comments_count = f.comments_count ?? post.comments_count
+      post.shares_count = f.shares_count ?? post.shares_count
+      post.views_count = f.views_count ?? post.views_count
+    }
+  }
+
   // Reposts carry the original post inline so the card can render it.
   const repostRefs = new Map<string, string>()
   for (const post of page) {

@@ -24,6 +24,10 @@ const config: CapacitorConfig = {
       : {})
   },
   plugins: {
+    // Screenshots are only blocked while a View Once photo/video is open (components/chat/view-once-viewer.vue).
+    PrivacyScreen: {
+      enable: false
+    },
     SplashScreen: {
       launchAutoHide: true,
       backgroundColor: '#0A0F1E',

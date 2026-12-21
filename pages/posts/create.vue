@@ -195,6 +195,7 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '~/stores/user'
 import { usePostsStore } from '~/stores/posts'
 import { useFileUpload } from '~/composables/use-file-upload'
+import { withRetry } from '~/utils/retry'
 import AudioTrimmer, { type TrimChange } from '~/components/AudioTrimmer.vue'
 import {
   POST_MEDIA_ACCEPT,
@@ -399,9 +400,12 @@ const publishPost = async () => {
       }
     }
 
-    const response = await $fetch<{ success: boolean, data?: { id: string } }>('/api/posts/create', {
+    // One id per publish: a retry after a dropped response returns the same post instead of a duplicate.
+    const clientId = crypto.randomUUID()
+    const response = await withRetry(() => $fetch<{ success: boolean, data?: { id: string } }>('/api/posts/create', {
       method: 'POST',
       body: {
+        clientId,
         content: postContent.value.trim(),
         privacy: selectedPrivacy.value,
         tags: hashtags,
@@ -410,7 +414,7 @@ const publishPost = async () => {
         scheduledAt: scheduleAt.value || undefined,
         languageTag: languageTag.value || undefined
       }
-    })
+    }))
 
     if (!response?.data) throw new Error('Your post could not be published. Please try again.')
 
