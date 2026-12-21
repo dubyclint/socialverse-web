@@ -8,7 +8,7 @@
 <template>
   <div class="notifications-page">
     <div class="page-header">
-      <h3>Your Notifications</h3>
+      <h3>{{ $t('ui.your_notifications_3f60', 'Your Notifications') }}</h3>
     </div>
 
     <!-- ✅ FIXED: Wrap entire notifications content in ClientOnly -->
@@ -36,8 +36,8 @@
                 </NuxtLink>
                 <div v-if="note.event_type === 'PAL_REQUEST' && note.notifier_id && palState[note.notifier_id]" class="notification-actions">
                   <template v-if="palState[note.notifier_id] === 'pending'">
-                    <button type="button" class="n-btn primary" @click="respondPal(note.notifier_id, 'accept')">Accept</button>
-                    <button type="button" class="n-btn" @click="respondPal(note.notifier_id, 'decline')">Decline</button>
+                    <button type="button" class="n-btn primary" @click="respondPal(note.notifier_id, 'accept')">{{ $t('ui.accept_bb54', 'Accept') }}</button>
+                    <button type="button" class="n-btn" @click="respondPal(note.notifier_id, 'decline')">{{ $t('ui.decline_b59c', 'Decline') }}</button>
                   </template>
                   <span v-else class="n-done">{{ palState[note.notifier_id] === 'accept' ? 'You are now PALs' : 'Request declined' }}</span>
                 </div>
@@ -47,7 +47,7 @@
         </template>
         <div v-else class="empty-state">
           <Icon name="bell-off" size="48" />
-          <p>No notifications yet.</p>
+          <p>{{ $t('ui.no_notifications_yet_5537', 'No notifications yet.') }}</p>
         </div>
       </div>
 
@@ -55,7 +55,7 @@
       <template #fallback>
         <div class="notifications-loading">
           <div class="spinner"></div>
-          <p>Loading notifications...</p>
+          <p>{{ $t('ui.loading_notifications_f5e6', 'Loading notifications...') }}</p>
         </div>
       </template>
     </ClientOnly>

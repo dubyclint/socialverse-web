@@ -19,15 +19,15 @@
           <p class="sq-tz">{{ tzLabel }}</p>
           <p v-if="error" class="sq-error">{{ error }}</p>
           <div class="sq-actions">
-            <button type="button" class="sq-btn primary" :disabled="busy" @click="save(p)">Save</button>
-            <button type="button" class="sq-btn" @click="editing = ''">Close</button>
+            <button type="button" class="sq-btn primary" :disabled="busy" @click="save(p)">{{ $t('ui.save_efc0', 'Save') }}</button>
+            <button type="button" class="sq-btn" @click="editing = ''">{{ $t('ui.close_bbfa', 'Close') }}</button>
           </div>
         </div>
         <div v-else class="sq-actions">
-          <button type="button" class="sq-btn" :disabled="busy" @click="startEdit(p)">Edit / reschedule</button>
-          <button type="button" class="sq-btn" :disabled="busy" @click="act(p.id, 'publish')">Publish now</button>
-          <button type="button" class="sq-btn" :disabled="busy" @click="act(p.id, 'cancel')">Move to drafts</button>
-          <button type="button" class="sq-btn danger" :disabled="busy" @click="act(p.id, 'delete')">Delete</button>
+          <button type="button" class="sq-btn" :disabled="busy" @click="startEdit(p)">{{ $t('ui.edit_reschedule_16dc', 'Edit / reschedule') }}</button>
+          <button type="button" class="sq-btn" :disabled="busy" @click="act(p.id, 'publish')">{{ $t('ui.publish_now_18ad', 'Publish now') }}</button>
+          <button type="button" class="sq-btn" :disabled="busy" @click="act(p.id, 'cancel')">{{ $t('ui.move_to_drafts_1c96', 'Move to drafts') }}</button>
+          <button type="button" class="sq-btn danger" :disabled="busy" @click="act(p.id, 'delete')">{{ $t('ui.delete_f6fd', 'Delete') }}</button>
         </div>
       </li>
     </ul>

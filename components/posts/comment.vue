@@ -33,7 +33,7 @@
         @click="toggleLike"
         class="comment-action-btn"
         :class="{ active: isLiked }"
-        title="Like this comment"
+        :title="$t('ui.like_this_comment_3d3e', 'Like this comment')"
       >
         <Icon name="heart" size="14" :fill="isLiked" />
         <span>{{ likesCount }}</span>
@@ -41,18 +41,18 @@
       <button
         @click="$emit('reply', comment.id)"
         class="comment-action-btn"
-        title="Reply to this comment"
+        :title="$t('ui.reply_to_this_comment_3351', 'Reply to this comment')"
       >
         <Icon name="reply" size="14" />
-        <span>Reply</span>
+        <span>{{ $t('ui.reply_6c2b', 'Reply') }}</span>
       </button>
       <button
         @click="showPewgiftModal = true"
         class="comment-action-btn pewgift-btn"
-        title="Send pewgift"
+        :title="$t('ui.send_pewgift_46e0', 'Send pewgift')"
       >
         <Icon name="gift" size="14" />
-        <span>🎁 Pewgift</span>
+        <span>{{ $t('ui.pewgift_bdf3', '🎁 Pewgift') }}</span>
       </button>
     </div>
 
@@ -60,7 +60,7 @@
     <div v-if="showPewgiftModal" class="modal-overlay" @click="showPewgiftModal = false">
       <div class="pewgift-modal" @click.stop>
         <div class="modal-header">
-          <h4>🎁 Send Pewgift to {{ comment.profiles.username }}</h4>
+          <h4>{{ $t('ui.send_pewgift_to_86e5', '🎁 Send Pewgift to') }} {{ comment.profiles.username }}</h4>
           <button @click="showPewgiftModal = false" class="close-btn">
             <Icon name="x" size="20" />
           </button>
@@ -79,19 +79,19 @@
               <div class="gift-emoji">{{ gift.emoji }}</div>
               <div class="gift-info">
                 <div class="gift-name">{{ gift.name }}</div>
-                <div class="gift-value">{{ gift.value }} PEW</div>
+                <div class="gift-value">{{ gift.value }} {{ $t('ui.pew_b56e', 'PEW') }}</div>
               </div>
             </div>
           </div>
 
           <!-- Custom Amount Input -->
           <div class="custom-amount-section">
-            <label>Custom Pewgift Amount</label>
+            <label>{{ $t('ui.custom_pewgift_amount_f7b8', 'Custom Pewgift Amount') }}</label>
             <input 
               v-model.number="customAmount" 
               type="number" 
               min="1" 
-              placeholder="Enter custom amount"
+              :placeholder="$t('ui.enter_custom_amount_c8c1', 'Enter custom amount')"
               class="amount-input"
             />
           </div>
@@ -112,7 +112,7 @@
           {{ pewgiftError }}
         </div>
         <div v-if="pewgiftSuccess" class="success-message">
-          ✓ Pewgift sent successfully!
+          {{ $t('ui.pewgift_sent_successfully_299e', '✓ Pewgift sent successfully!') }}
         </div>
       </div>
     </div>

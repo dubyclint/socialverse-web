@@ -32,8 +32,11 @@ const nest = (flat) => {
 const placeholders = s => (s.match(/\{\w+\}/g) ?? []).sort().join('|')
 // Short UI words translate badly alone ("Feed" becomes "feed an animal"); give them context.
 const CONTEXT = { 'navigation.feed': 'News feed' }
-// Translators rewrite {name}; send neutral tokens and put the placeholders back afterwards.
-const protect = s => { const vars = s.match(/\{\w+\}/g) ?? []; return { text: vars.reduce((t, v, i) => t.replace(v, `__${i}__`), s), vars } }
+// Translators rewrite {name} and brand words; send neutral tokens and put them back afterwards.
+const BRANDS = /\{\w+\}|\b(?:Viorp|PEW|PALs?|Veeps?|KYC|P2P|USDT|TRC20|BTC|IBAN|GIF|PDF|MB|ID|Pewgift)\b/g
+const protect = s => { const vars = s.match(BRANDS) ?? []; return { text: vars.reduce((t, v, i) => t.replace(v, `__${i}__`), s), vars } }
+// Values that are only brand words/units stay as they are.
+const KEEP = /^[\s\d$%/().·:,+-]*(?:(?:Viorp|PEW|PALs?|Veep|KYC|P2P|GIF|PDF|MB|5MB|Aa)[\s\d$%/().·:,+-]*)*$/
 const restore = (s, vars) => vars.reduce((t, v, i) => t.replace(new RegExp(`__\\s*${i}\\s*__`), v), s)
 const gtxCode = c => (c === 'he' ? 'iw' : c)
 
@@ -54,23 +57,48 @@ async function translate(text, target) {
   throw new Error(`translate failed for ${target}`)
 }
 
+// One request carries many strings (one per line); if the line count comes back different, fall back to one by one.
+async function translateMany(items, code) {
+  const out = new Map()
+  const single = async ({ key, text, vars }) => {
+    try { out.set(key, restore((await translate(text, code)).trim(), vars)) } catch (e) { console.warn(code, key, e.message) }
+  }
+  for (let i = 0; i < items.length; i += 40) {
+    const chunk = items.slice(i, i + 40)
+    try {
+      const lines = (await translate(chunk.map(c => c.text.replace(/\n/g, ' ')).join('\n'), code)).split('\n')
+      if (lines.length !== chunk.length) throw new Error('line mismatch')
+      chunk.forEach((c, j) => out.set(c.key, restore(lines[j].trim(), c.vars)))
+    } catch {
+      for (const c of chunk) await single(c)
+    }
+  }
+  return out
+}
+
+const valid = (t, en, vars) => t && placeholders(t) === placeholders(en) && !/__\s*\d+\s*__/.test(t) && vars.every(v => t.includes(v))
+
 const source = flatten(JSON.parse(readFileSync(new URL('locales/en.json', root), 'utf8')))
-for (const code of only.length ? only : codes) {
+const run = async (code) => {
   const file = new URL(`locales/${code}.json`, root)
   const existing = existsSync(file) && !all ? flatten(JSON.parse(readFileSync(file, 'utf8'))) : {}
   const result = {}
-  let fresh = 0
+  const todo = []
   for (const [key, en] of Object.entries(source)) {
     if (existing[key] && (existing[key] !== en || !/[a-z]/i.test(en))) { result[key] = existing[key]; continue }
-    let out = en
-    try {
-      const { text, vars } = protect(CONTEXT[key] ?? en)
-      const t = restore((await translate(text, code)).trim(), vars)
-      if (t && placeholders(t) === placeholders(en)) out = t
-    } catch (e) { console.warn(code, key, e.message) }
-    result[key] = out
-    fresh++
+    result[key] = en
+    if (KEEP.test(en)) continue
+    const { text, vars } = protect(CONTEXT[key] ?? en)
+    todo.push({ key, en, text, vars })
+  }
+  const done = await translateMany(todo, code)
+  let fresh = 0
+  for (const item of todo) {
+    const t = done.get(item.key)
+    if (valid(t, item.en, item.vars)) { result[item.key] = t; fresh++ }
   }
   writeFileSync(file, JSON.stringify(nest(result), null, 2) + '\n')
-  console.log(`${code}: ${fresh} translated`)
+  console.log(`${code}: ${fresh}/${todo.length} translated`)
 }
+const list = only.length ? only : codes
+for (let i = 0; i < list.length; i += 4) await Promise.all(list.slice(i, i + 4).map(run))

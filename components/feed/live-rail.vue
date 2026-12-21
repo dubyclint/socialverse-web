@@ -1,8 +1,8 @@
 <template>
   <section v-if="items.length" class="live-rail">
     <header>
-      <h3>Live now</h3>
-      <NuxtLink to="/stream" class="see-all">See all</NuxtLink>
+      <h3>{{ $t('ui.live_now_6235', 'Live now') }}</h3>
+      <NuxtLink to="/stream" class="see-all">{{ $t('ui.see_all_2941', 'See all') }}</NuxtLink>
     </header>
 
     <div class="rail">
@@ -17,7 +17,7 @@
         <span class="tag">{{ item.kind === 'battle' ? 'BATTLE' : 'LIVE' }}</span>
         <span v-if="item.kind === 'battle' && item.endsAt" class="timer">{{ remaining(item.endsAt) }}</span>
         <p class="title">{{ item.title }}</p>
-        <p class="meta">{{ item.creatorName || 'Creator' }} · {{ item.viewers }} watching</p>
+        <p class="meta">{{ item.creatorName || 'Creator' }} · {{ item.viewers }} {{ $t('ui.watching_874e', 'watching') }}</p>
       </article>
     </div>
   </section>

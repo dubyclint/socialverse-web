@@ -7,8 +7,8 @@
     </div>
 
     <header class="brandbar">
-      <img :src="logoSrc" alt="Viorp" class="brandbar__mark" width="36" height="36" >
-      <span class="brandbar__name">Viorp</span>
+      <img :src="logoSrc" :alt="$t('ui.viorp_7efc', 'Viorp')" class="brandbar__mark" width="36" height="36" >
+      <span class="brandbar__name">{{ $t('ui.viorp_7efc', 'Viorp') }}</span>
     </header>
 
     <main class="stage">
@@ -19,22 +19,22 @@
         <span class="orbit__dot orbit__dot--b" />
       </div>
 
-      <img :src="logoSrc" alt="Viorp" class="mark" width="112" height="112" >
+      <img :src="logoSrc" :alt="$t('ui.viorp_7efc', 'Viorp')" class="mark" width="112" height="112" >
 
-      <h1 class="wordmark">Viorp</h1>
-      <p class="tagline">Vibe in orbit.</p>
+      <h1 class="wordmark">{{ $t('ui.viorp_7efc', 'Viorp') }}</h1>
+      <p class="tagline">{{ $t('ui.vibe_in_orbit_689c', 'Vibe in orbit.') }}</p>
 
       <div class="actions">
         <button type="button" class="btn btn--primary" @click="goToSignup">
-          Create account
+          {{ $t('ui.create_account_aaf3', 'Create account') }}
         </button>
         <button type="button" class="btn btn--ghost" @click="goToSignin">
-          Sign in
+          {{ $t('ui.sign_in_ada2', 'Sign in') }}
         </button>
       </div>
     </main>
 
-    <p class="legal">@viorp 2026 all rights reserved</p>
+    <p class="legal">{{ $t('ui.viorp_2026_all_rights_reserved_f753', '@viorp 2026 all rights reserved') }}</p>
   </div>
 </template>
 

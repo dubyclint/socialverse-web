@@ -22,7 +22,7 @@
         <span v-if="userPaused.has(url)" class="media-paused" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
         </span>
-        <button v-if="postId" type="button" class="media-expand" aria-label="Open in Veep" @click.stop="openVeep">
+        <button v-if="postId" type="button" class="media-expand" :aria-label="$t('ui.open_in_veep_4de3', 'Open in Veep')" @click.stop="openVeep">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
         </button>
         <button type="button" class="media-sound" :aria-label="feedMuted ? 'Unmute' : 'Mute'" @click.stop="toggleSound">
@@ -36,7 +36,7 @@
         :alt="`Post media ${index + 1}`"
         loading="lazy"
         decoding="async"
-        title="Tap to view full photo"
+        :title="$t('ui.tap_to_view_full_photo_4eb7', 'Tap to view full photo')"
         @click.stop="fullSrc = url"
       />
     </template>

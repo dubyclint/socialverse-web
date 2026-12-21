@@ -21,13 +21,13 @@
     <div v-if="showNotifications" class="notifications-dropdown">
       <!-- Header -->
       <div class="notifications-header">
-        <h3>Notifications</h3>
+        <h3>{{ $t('ui.notifications_753a', 'Notifications') }}</h3>
         <button
           v-if="unreadCount > 0"
           @click="markAllAsRead"
           class="mark-all-btn"
         >
-          Mark all as read
+          {{ $t('ui.mark_all_as_read_1b83', 'Mark all as read') }}
         </button>
       </div>
 
@@ -61,13 +61,13 @@
       <!-- Empty State -->
       <div v-if="notifications.length === 0" class="empty-state">
         <Icon name="inbox" size="32" />
-        <p>No notifications</p>
+        <p>{{ $t('ui.no_notifications_b086', 'No notifications') }}</p>
       </div>
 
       <!-- View All Link -->
       <div class="notifications-footer">
         <NuxtLink to="/notifications" class="view-all-link">
-          View all notifications
+          {{ $t('ui.view_all_notifications_61d4', 'View all notifications') }}
         </NuxtLink>
       </div>
     </div>
