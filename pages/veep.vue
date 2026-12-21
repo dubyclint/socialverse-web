@@ -382,7 +382,7 @@ watch(active, (i) => {
   if (it?.type === 'ad' && !adSeen.has(it.ad.id)) { adSeen.add(it.ad.id); adTrack(it.ad.id, 'IMPRESSION') }
 })
 
-watch(() => route.query.start, () => { items.value = []; page.value = 0; hasMore.value = true; active.value = 0; scroller.value?.scrollTo({ top: 0 }); load() })
+watch(() => route.query.start, () => { commentsFor.value = null; items.value = []; page.value = 0; hasMore.value = true; active.value = 0; scroller.value?.scrollTo({ top: 0 }); load() })
 
 onMounted(() => {
   const c = (navigator as Navigator & { connection?: { downlink?: number, addEventListener?: (e: string, f: () => void) => void } }).connection
