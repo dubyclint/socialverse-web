@@ -2,7 +2,8 @@
 // FILE: /middleware/auth.ts - STABLE PROTECTED-ROUTE GUARD
 // ============================================================================
 import { defineNuxtRouteMiddleware, navigateTo } from '#app'
-import { useSupabaseUser } from '#imports'
+import { useSupabaseClient, useSupabaseUser } from '#imports'
+import { hasStoredSession } from '~/utils/stored-session'
 import { useMfa } from '~/composables/use-mfa'
 
 export default defineNuxtRouteMiddleware(async (to) => {
@@ -31,6 +32,11 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   // Native session validation via @nuxtjs/supabase
   if (!user.value) {
+    // Native shells restore the session asynchronously, and an offline refresh keeps it stored.
+    if (import.meta.client) {
+      const { data } = await useSupabaseClient().auth.getSession().catch(() => ({ data: { session: null } }))
+      if (data.session || hasStoredSession()) return
+    }
     return navigateTo(`/signin?redirect=${encodeURIComponent(to.fullPath)}`, { replace: true })
   }
   if (await useMfa().isPending().catch(() => false)) {

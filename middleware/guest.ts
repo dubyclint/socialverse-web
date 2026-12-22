@@ -4,6 +4,7 @@
 import { defineNuxtRouteMiddleware, navigateTo } from '#app'
 import { useSupabaseClient, useSupabaseUser } from '#imports'
 import { useMfa } from '~/composables/use-mfa'
+import { hasStoredSession } from '~/utils/stored-session'
 
 export default defineNuxtRouteMiddleware(async () => {
   const user = useSupabaseUser()
@@ -11,7 +12,8 @@ export default defineNuxtRouteMiddleware(async () => {
   // Native cold start: getSession() waits for the stored session to load/refresh.
   if (!signedIn && import.meta.client) {
     const { data } = await useSupabaseClient().auth.getSession().catch(() => ({ data: { session: null } }))
-    signedIn = Boolean(data.session)
+    // A token refresh that failed on a bad network leaves the stored session in place.
+    signedIn = Boolean(data.session) || hasStoredSession()
   }
 
   // Redirect away from guest pages only for a session the auth server still accepts;
@@ -21,7 +23,7 @@ export default defineNuxtRouteMiddleware(async () => {
     if (import.meta.client) {
       const supabase = useSupabaseClient()
       const { data, error } = await supabase.auth.getUser()
-      const rejected = error ? [401, 403].includes(Number(error.status)) || error.name === 'AuthSessionMissingError' : !data?.user
+      const rejected = error ? [401, 403].includes(Number(error.status)) || (error.name === 'AuthSessionMissingError' && !hasStoredSession()) : !data?.user
       if (rejected) {
         await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined)
         return
