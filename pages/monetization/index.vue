@@ -89,7 +89,7 @@
         <div class="flex gap-3 rounded-xl bg-zinc-900 border border-zinc-800 p-4 text-[13.5px] leading-relaxed text-zinc-400">
           <span class="text-lg">ℹ️</span>
           <p>
-            <span class="font-semibold text-zinc-200">{{ $t('ui.special_waiver_note_adbf', 'Special Waiver Note:') }}</span> {{ $t('ui.the_system_status_gauges_above_d_61e3', 'The system status gauges above depend on live feature event logs. If you do not meet the strict 70% threshold, your application can still be pushed to manual review. Platform Administrators have the authority to issue Global Rule Waivers based on original content quality and other valid considerations.') }}
+            <span class="font-semibold text-zinc-200">{{ $t('ui.special_waiver_note_adbf', 'Special Waiver Note:') }}</span> {{ $t('ui.the_system_status_gauges_above_d_61e3', 'The system status gauges above depend on live feature event logs. If you do not meet the strict 70% threshold, your application can still be pushed to manual review. Platform Administrators have the authority to issue Global Rule Waivers based on original content quality and other valid considerations.we are happy to announce monitization waivers for early viorp users in Brazil(piloting for south America), Nigeria (piloting for Africa), Philippines, Indonesia, India, Singapore for( asia, Morocco, Egypt, Isreal , Jordan, UAE. for Europe: Hungary, Poland.') }}
           </p>
         </div>
       </section>
