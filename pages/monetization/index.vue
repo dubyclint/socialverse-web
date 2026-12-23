@@ -163,7 +163,7 @@
             <span class="font-semibold text-zinc-200">
               {{ $t('ui.special_waiver_note_adbf', 'Special Waiver Note:') }}
             </span>
-            {{ $t('ui.the_system_status_gauges_above_d_61e3', 'The system status gauges above depend on live feature event logs. If you do not meet the strict 70% threshold, your application can still be pushed to manual review. Platform Administrators have the authority to issue Global Rule Waivers based on original content quality and other valid considerations.we are happy to announce monitization waivers for early viorp users in Brazil(piloting for south America), Nigeria (piloting for Africa), Philippines, Indonesia, India, Singapore for( asia). Morocco, Egypt, Isreal , Jordan, UAE. for Europe: Hungary, Poland.') }}
+            {{ $t('ui.the_system_status_gauges_above_d_61e3', 'The system status gauges above depend on live feature event logs. If you do not meet the strict 70% threshold, your application can still be pushed to manual review. Platform Administrators have the authority to issue Global Rule Waivers based on original content quality and other valid considerations. We are happy to announce monetization waivers for early VIORP users in Brazil (piloting for South America), Nigeria (piloting for Africa), Philippines, Indonesia, India, Singapore (for Asia), Morocco, Egypt, Israel, Jordan, UAE. For Europe: Hungary, Poland.') }}
           </p>
         </div>
       </section>
@@ -331,5 +331,3 @@ onMounted(async () => {
   }
 })
 </script>
-
-```
