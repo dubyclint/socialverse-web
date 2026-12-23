@@ -1,4 +1,3 @@
-```vue
 <template>
   <div class="min-h-screen bg-[#0a0a0a] text-white">
     <div class="mx-auto max-w-4xl px-6 py-12">
