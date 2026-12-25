@@ -128,11 +128,10 @@ Key Rule for Dual-Engine Calls
 • Never mix providers on the same call: Both users must use the exact same provider flag passed in the call-invite payload.
 • Cache quota status on the backend: Store a quick flag in Redis or memory (e.g., livekit_quota_exhausted = true until the next billing cycle reset) once LiveKit returns a quota error so callers don't experience a 3-second delay waiting for LiveKit to fail on every subsequent call.
 
-Update the veep features. 
+Task 2: Update the veep features by;
 
-Add movies / films, and music. 
-
-Update the top navigation bar on the Veep page (currently showing Veep | Global | Trend | Hood) into a horizontally scrollable tab bar with hidden scrollbars, just like TikTok's top category bar. Make sure nothing else is affected on That page because of the update.
+Adding movies / films, and music video  feature and tab in veep
+ Update the top navigation bar on the Veep page (currently showing Veep | Global | Trend | Hood) into a horizontally scrollable tab bar with hidden scrollbars, just like TikTok's top category bar. Make sure nothing else is affected on That page because of the update.
 
 Requirements:
 Tab Order: Veep, Trend, Movies & Films, Music Videos, Global, Hood.
