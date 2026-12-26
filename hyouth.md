@@ -266,7 +266,7 @@ Industry standard Provide all missing not mentioned. Implement
 
 Database migrations & backend API endpoints (wallet auto-debit, subscription check, and auto-free cron job)Nuxt/Vue UI components (Netflix/Spotify-style catalog swimlanes, scoped search, and dual video/audio player)Admin Control Panel & Creator Studio pricing sliders and copyright review dashboard.
  Since earnings will come Don't forget to add list option of adding movie and music transaction on wallet history and  statement
- Remember be best  in resources efficiency, egress, bucket to cloud, caching, rate limiting , scaling and fallback , fast seamless page/ post loading and every efficient practice.
+ Remember be best  in resources efficiency, egress, bucket to cloud, caching, rate limiting , scaling and fallback , fast seamless page/ post loading and every efficient practice. make sure all user settings for this feature is available to users.
 
 task 3 : update/ upgrade Chat message feature going E2EE compliant.
 
