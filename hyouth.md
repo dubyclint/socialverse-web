@@ -267,3 +267,72 @@ Industry standard Provide all missing not mentioned. Implement
 Database migrations & backend API endpoints (wallet auto-debit, subscription check, and auto-free cron job)Nuxt/Vue UI components (Netflix/Spotify-style catalog swimlanes, scoped search, and dual video/audio player)Admin Control Panel & Creator Studio pricing sliders and copyright review dashboard.
  Since earnings will come Don't forget to add list option of adding movie and music transaction on wallet history and  statement
  Remember be best  in resources efficiency, egress, bucket to cloud, caching, rate limiting , scaling and fallback , fast seamless page/ post loading and every efficient practice.
+
+task 3 : update/ upgrade Chat message feature going E2EE compliant.
+
+You are to implement true end-to-end encryption (E2EE) in VIORP for:
+1. 1-to-1 chat messages
+2. Group chat messages  
+3. Media in chat (images, video, voice notes, files)
+4. 1-to-1 and group audio/video calls using LiveKit
+
+IMPORTANT RULES - DO NOT BREAK THESE:
+- Do NOT invent your own cryptography.
+- Do NOT generate or store private keys or message/call keys on the server.
+- The server must NEVER be able to read message content, media content, or listen to calls. It only stores and relays ciphertext.
+- Do NOT use a shared server key for E2EE. That is not true E2EE.
+- First, AUDIT the current codebase and report: tech stack, current chat implementation, current media upload flow, current LiveKit implementation, and where user keys are stored now. Do NOT write code until you give me this audit and a plan.
+- Wait for my approval after the plan before implementing.
+
+ARCHITECTURE TO FOLLOW:
+
+A. Identity Keys
+- On registration / first login, each device generates its own identity key pair on-device.
+- Private key stays in secure device storage only (Keychain/Keystore/SecureStore).
+- Public key + device ID is uploaded to server.
+- Support multiple devices per user. Each device has its own keys.
+
+B. Chat Messages
+- Use Signal Protocol (libsignal) for 1-to-1 chats if available for our stack. If not available, propose MLS or Olm/Megolm and explain why before coding.
+- Use Double Ratchet / Sender Keys for group chats, with key rotation when a member leaves.
+- Server stores only: sender device ID, recipient device ID, ciphertext, timestamp. No plaintext.
+
+C. Media in Chat
+- For each image/video/voice note/file: generate a random AES-256-GCM key + IV on sender device.
+- Encrypt the file on device BEFORE upload.
+- Upload only encrypted file to storage (S3/Cloudinary/etc).
+- Encrypt the media key for each recipient device using the chat E2EE session, and send it inside the encrypted message.
+- Receiver downloads ciphertext, decrypts key, then decrypts file locally.
+- Thumbnails must also be encrypted. No plaintext preview on server.
+
+D. LiveKit Calls
+- LiveKit is only for media transport. Use LiveKit E2EE: ExternalE2EEKeyProvider / BaseKeyProvider, setE2EEEnabled(true) BEFORE publishing tracks.
+- For each call, caller device generates a fresh random 32-byte call key.
+- Caller encrypts that call key separately for each participant's public key / E2EE session and sends it via our existing encrypted signaling channel. NEVER send the raw call key to the server or in the LiveKit token.
+- Receiver decrypts call key on device, then passes it to LiveKit SDK.
+- When a participant leaves a group call, rotate to a new call key for remaining participants.
+- Disable server-side recording, transcription, and egress for E2EE calls. They will not work.
+
+E. Key Backup & Recovery
+- Explain the trade-off to me first. Do NOT silently backup private keys to server in plaintext.
+- Propose an encrypted backup with user PIN/password like Messenger Labyrinth, as a separate phase.
+
+DELIVERABLES:
+1. Audit report
+2. Implementation plan with libraries you will use and why
+3. Database schema changes (only for public keys, device IDs, ciphertext)
+4. Code changes phase by phase: Phase 1 Identity Keys, Phase 2 Chat, Phase 3 Media, Phase 4 Calls. Stop after each phase for me to test.
+5. Tests proving server cannot decrypt: show database/storage contains only ciphertext, and a call with wrong key fails to decrypt.
+
+If any part is impossible with our current stack find the best solution, also tell me. Do not fake E2EE with base64, XOR, or server-side AES. Critical Reminder:  Audit  Delivery:
+	audit first, prohibit custom crypto, and prove ciphertext-only storage via tests prevents shortcuts. Do not let them skip Step 5 (the automated/manual verification tests proving the database holds only ciphertext and LiveKit fails to decrypt with a mismatched key).
+
+Technical Execution Priorities
+
+1. Protect Payment & Moderation Compliance Alongside E2EE:
+	• Keep your E2EE strictly scoped to private 1-to-1 chats, private group chats, and private LiveKit calls—just as your spec outlines.
+	• Keep public feeds, public "Veep" short videos, public livestreams, and marketplace/escrow dispute logs unencrypted on the server so your admin governance dashboard and automated moderation can still detect fraud, copyright violations, and abuse 
+
+2. Add a "Report Message" Decryption Flow: In true E2EE (like WhatsApp), when a user reports an abusive message or fraudulent P2P chat, the reporting user's device decrypts and forwards the last 5 messages to your admin dashboard. Have your engineering team include this in Phase 2 so your administrative governance dashboard remains effective without breaking E2EE.
+3. Multi-Device Sync Friction: Signal Protocol (libsignal) + Sender Keys across Web, Android, and iOS requires careful state management when a user logs into a new device. Plan to ship your Phase E (PIN/Password Encrypted Key Backup) right after Phase 4 so emerging-market users who frequently switch or lose phones do not permanently lose access to their accounts or chat history.
+	
