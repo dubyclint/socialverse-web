@@ -43,7 +43,7 @@ const sendToDevice = async (reqs: Sdk.ToDeviceRequest[]) => {
   }
 }
 
-type SyncResponse = { to_device: { events: unknown[] }, next: number, more: boolean, device_lists: { changed: string[], left: string[] }, device_one_time_keys_count: Record<string, number>, device_unused_fallback_key_types: string[], now: string }
+type SyncResponse = { to_device: { events: unknown[] }, ack: number[], more: boolean, device_lists: { changed: string[], left: string[] }, device_one_time_keys_count: Record<string, number>, device_unused_fallback_key_types: string[], now: string }
 
 /** Pulls room keys and device changes for this device. */
 export const e2eeSync = (): Promise<void> => {
@@ -52,7 +52,7 @@ export const e2eeSync = (): Promise<void> => {
     try {
       const m = machine!; const s = sdk!
       for (let round = 0; round < 5; round++) {
-        const saved = JSON.parse(localStorage.getItem(syncKey(machineUser)) || '{}') as { since?: number, devicesSince?: string }
+        const saved = JSON.parse(localStorage.getItem(syncKey(machineUser)) || '{}') as { ack?: number[], devicesSince?: string }
         const res = await api<SyncResponse>('sync', saved)
         await m.receiveSyncChanges(
           JSON.stringify(res.to_device.events),
@@ -60,7 +60,7 @@ export const e2eeSync = (): Promise<void> => {
           new Map(Object.entries(res.device_one_time_keys_count)),
           new Set(res.device_unused_fallback_key_types)
         )
-        localStorage.setItem(syncKey(machineUser), JSON.stringify({ since: res.next, devicesSince: res.now }))
+        localStorage.setItem(syncKey(machineUser), JSON.stringify({ ack: res.ack, devicesSince: res.now }))
         await flush()
         if (!res.more) break
       }
@@ -84,12 +84,15 @@ export const startE2ee = (userId: string): Promise<Sdk.OlmMachine | null> => {
       }
       machine = await sdk.OlmMachine.initialize(new sdk.UserId(mxid(userId)), new sdk.DeviceId(deviceId), `viorp-e2ee-${userId}`)
       machineUser = userId
-      await flush()
+      // A network failure here is not "unsupported": the keys stay queued and e2eeEncrypt retries the upload
+      // (and fails, so the outbox retries) instead of falling back to plain text.
+      await flush().catch(() => {})
       await e2eeSync()
       clearInterval(syncTimer)
       syncTimer = setInterval(() => { if (document.visibilityState === 'visible') void e2eeSync() }, 30_000)
       return machine
     } catch (err) {
+      // Only reached when WebAssembly/IndexedDB or the key store cannot start on this device.
       console.warn('[e2ee] unavailable', err)
       machine = null
       return null
