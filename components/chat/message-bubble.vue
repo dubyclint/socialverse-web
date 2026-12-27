@@ -530,6 +530,8 @@ const formatTime = (timestamp?: string | Date | number): string => {
 }
 
 const translateMessage = async () => {
+  // Encrypted text never goes to the server's translator.
+  if (props.message.e2ee) return
   isTranslating.value = true
   try {
     const response = await $fetch<{ success: boolean, data?: { translated: string } }>(
