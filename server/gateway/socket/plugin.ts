@@ -410,7 +410,8 @@ export default defineNitroPlugin((nitroApp: any) => {
             .is('deleted_at', null)
             .select('id')
           if (!hideError && !hid?.length) {
-            const { data: fresh } = await admin.from('chat_messages').select('metadata').eq('id', messageId).maybeSingle()
+            const { data: fresh, error: freshError } = await admin.from('chat_messages').select('metadata').eq('id', messageId).maybeSingle()
+            if (freshError || !fresh) return ack?.({ success: false, error: 'Could not delete message' })
             const { e2ee: _dropped, ...freshMeta } = ((fresh as { metadata?: Record<string, unknown> | null } | null)?.metadata ?? {}) as Record<string, unknown>
             const hiddenNow = new Set(Array.isArray(freshMeta.hidden_for) ? (freshMeta.hidden_for as string[]) : [])
             hiddenNow.add(socket.userId)
