@@ -237,6 +237,14 @@ export default defineNitroPlugin((nitroApp: any) => {
         const viewOnce = viewOnceRaw && typeof viewOnceRaw.path === 'string' && (viewOnceRaw.kind === 'image' || viewOnceRaw.kind === 'video')
           ? { path: viewOnceRaw.path, kind: viewOnceRaw.kind as 'image' | 'video' }
           : null
+        // End-to-end encrypted text: a Megolm ciphertext the server stores and relays but cannot read.
+        let e2ee: Record<string, unknown> | null = null
+        if (typeof data?.e2ee === 'string' && data.e2ee.length <= 20_000) {
+          try {
+            const parsed = JSON.parse(data.e2ee)
+            if (parsed?.algorithm === 'm.megolm.v1.aes-sha2' && typeof parsed.ciphertext === 'string' && typeof parsed.session_id === 'string') e2ee = parsed
+          } catch { /* rejected below */ }
+        }
         const fail = (message: string) => {
           socket.emit('chat:error', { chatId, tempId, message })
           ack?.({ success: false, tempId, error: message })
@@ -251,7 +259,8 @@ export default defineNitroPlugin((nitroApp: any) => {
         if (viewOnce && (!viewOnce.path.startsWith(`${chatId}/${socket.userId}/`) || viewOnce.path.includes('..') || attachments.length)) {
           return fail('Invalid view once media')
         }
-        if (!text && !attachments.length && !viewOnce) return fail('Invalid message')
+        if (data?.e2ee !== undefined && (!e2ee || text || attachments.length || viewOnce)) return fail('Invalid encrypted message')
+        if (!text && !attachments.length && !viewOnce && !e2ee) return fail('Invalid message')
         if (text.length > 2000) return fail('Message too long')
         if (!(await isMember(chatId, socket.userId))) return fail('Not a member of this chat')
         const refusal = await contactRefusalInRoom(admin, chatId, socket.userId, 'message')
@@ -279,7 +288,7 @@ export default defineNitroPlugin((nitroApp: any) => {
             message_type: viewOnce ? viewOnce.kind : messageType,
             reply_to_id: replyToId,
             expires_at: expiresAt,
-            ...(viewOnce ? { is_view_once: true, metadata: { view_once: viewOnce } } : forwarded ? { metadata: { forwarded: true } } : {})
+            ...(viewOnce ? { is_view_once: true, metadata: { view_once: viewOnce } } : e2ee ? { metadata: { e2ee, ...(forwarded ? { forwarded: true } : {}) } } : forwarded ? { metadata: { forwarded: true } } : {})
           })
           .select('id, created_at')
           .single()
@@ -291,17 +300,18 @@ export default defineNitroPlugin((nitroApp: any) => {
 
         const pageRoom = (await pageRoomsById([chatId])).get(chatId)
         const sender = { ...(await senderOf(socket.userId)), ...pageSenderOverride(pageRoom, socket.userId) }
-        let replyTo: { id: string, senderId: string, senderName?: string, content: string | null } | undefined
+        let replyTo: { id: string, senderId: string, senderName?: string, content: string | null, e2ee?: string } | undefined
         if (replyToId) {
           const { data: quoted } = await admin
             .from('chat_messages')
-            .select('id, sender_id, message_text')
+            .select('id, sender_id, message_text, metadata')
             .eq('id', replyToId)
             .eq('room_id', chatId)
             .maybeSingle()
           if (quoted) {
             const quotedSender = { ...(await senderOf(quoted.sender_id)), ...pageSenderOverride(pageRoom, quoted.sender_id) }
-            replyTo = { id: quoted.id, senderId: quoted.sender_id, senderName: quotedSender.senderName, content: quoted.message_text }
+            const quotedE2ee = (quoted.metadata as { e2ee?: unknown } | null)?.e2ee
+            replyTo = { id: quoted.id, senderId: quoted.sender_id, senderName: quotedSender.senderName, content: quoted.message_text, ...(quotedE2ee ? { e2ee: JSON.stringify(quotedE2ee) } : {}) }
           }
         }
         const payload = {
@@ -309,6 +319,7 @@ export default defineNitroPlugin((nitroApp: any) => {
           replyTo,
           chatId,
           content: text,
+          ...(e2ee ? { e2ee: JSON.stringify(e2ee) } : {}),
           attachments,
           messageType: viewOnce ? viewOnce.kind : messageType,
           viewOnce: viewOnce ? { kind: viewOnce.kind, openedByMe: false, openedCount: 0 } : undefined,
@@ -339,12 +350,13 @@ export default defineNitroPlugin((nitroApp: any) => {
 
         const { data: original } = await admin
           .from('chat_messages')
-          .select('created_at')
+          .select('created_at, metadata')
           .eq('id', messageId)
           .eq('room_id', chatId)
           .eq('sender_id', socket.userId)
           .maybeSingle()
         if (!original) return ack?.({ success: false, error: 'Could not edit message' })
+        if ((original.metadata as { e2ee?: unknown } | null)?.e2ee) return ack?.({ success: false, error: 'Encrypted messages cannot be edited' })
         if (Date.now() - new Date(original.created_at).getTime() > EDIT_WINDOW_MS) {
           return ack?.({ success: false, error: 'Messages can only be edited within 10 minutes of sending' })
         }

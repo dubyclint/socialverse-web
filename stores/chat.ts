@@ -5,6 +5,8 @@ import { chatService } from '~/services/chatService'
 import { chatCacheService } from '~/services/chatCacheService'
 import type { ChatMessage, Chat, User, Translation, Gift, TypingUser } from '~/types/chat'
 
+const decrypting = new Set<string>()
+
 export const useChatStore = defineStore('chat', {
   state: () => ({
     messages: new Map<string, ChatMessage[]>(),
@@ -104,12 +106,50 @@ export const useChatStore = defineStore('chat', {
           (message.tempId !== undefined && existing.id === message.tempId)
       )
 
+      // The server echo of our own encrypted message carries only ciphertext; keep the text we typed.
+      const merge = (existing: ChatMessage) => message.e2ee && !message.content && existing.content && existing.status
+        ? { ...existing, ...message, content: existing.content, e2eeState: 'ok' as const }
+        : { ...existing, ...message }
       const next = index >= 0
-        ? msgs.map((existing, i) => (i === index ? { ...existing, ...message } : existing))
+        ? msgs.map((existing, i) => (i === index ? merge(existing) : existing))
         : [...msgs, message]
 
       this.messages.set(chatId, next.sort((a, b) => a.timestamp - b.timestamp))
       this.cacheChatState()
+      void this.revealEncrypted(chatId)
+    },
+
+    /** Decrypts end-to-end encrypted messages of a chat on this device; quotes reuse the decrypted original. */
+    async revealEncrypted(chatId: string) {
+      if (!import.meta.client) return
+      const uid = useSupabaseUser().value?.id
+      const pending = (this.messages.get(chatId) || []).filter(m => m.e2ee && m.e2eeState !== 'ok' && !decrypting.has(m.id))
+      if (uid && pending.length) {
+        const { e2eeDecrypt } = await import('~/composables/use-e2ee')
+        for (const m of pending) {
+          decrypting.add(m.id)
+          if (!m.e2eeState) this.updateMessage(chatId, m.id, { e2eeState: 'pending', content: 'Decrypting…' })
+          const content = await e2eeDecrypt(uid, { id: m.id, chatId, senderId: m.senderId, timestamp: m.timestamp, e2ee: m.e2ee! }).catch(() => null)
+          decrypting.delete(m.id)
+          this.updateMessage(chatId, m.id, content && typeof content.body === 'string'
+            ? { content: content.body, e2eeState: 'ok' }
+            : { content: 'Encrypted message. It can only be read on the device it was sent to.', e2eeState: 'failed' })
+        }
+      }
+      const list = this.messages.get(chatId) || []
+      const byId = new Map(list.map(m => [m.id, m]))
+      let changed = false
+      const next = list.map((m) => {
+        if (!m.replyTo?.e2ee || m.replyTo.content) return m
+        const original = byId.get(m.replyTo.id)
+        if (original?.e2eeState !== 'ok') return m
+        changed = true
+        return { ...m, replyTo: { ...m.replyTo, content: original.content } }
+      })
+      if (changed) {
+        this.messages.set(chatId, next)
+        this.cacheChatState()
+      }
     },
 
     setTyping(
@@ -146,8 +186,12 @@ export const useChatStore = defineStore('chat', {
     },
 
     addMessages(chatId: string, messages: ChatMessage[]) {
-      this.messages.set(chatId, messages.sort((a, b) => a.timestamp - b.timestamp))
+      // Keep text this device already decrypted instead of decrypting the history again.
+      const known = new Map((this.messages.get(chatId) || []).filter(m => m.e2eeState === 'ok').map(m => [m.id, m.content]))
+      const merged = messages.map(m => (m.e2ee && known.has(m.id) ? { ...m, content: known.get(m.id)!, e2eeState: 'ok' as const } : m))
+      this.messages.set(chatId, merged.sort((a, b) => a.timestamp - b.timestamp))
       this.cacheChatState()
+      void this.revealEncrypted(chatId)
     },
 
     setLoading(value: boolean) {

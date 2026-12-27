@@ -98,7 +98,7 @@ export default defineEventHandler(async (event) => {
   const { data: replyRows } = replyIds.length
     ? await client
       .from('chat_messages')
-      .select('id, sender_id, message_text, deleted_at')
+      .select('id, sender_id, message_text, deleted_at, metadata')
       .in('id', replyIds)
     : { data: [] }
 
@@ -139,6 +139,7 @@ export default defineEventHandler(async (event) => {
       senderVerifiedType: sender?.verified_type ?? null,
       ...pageSenderOverride(pageRoom, row.sender_id),
       content: row.deleted_at ? '' : row.message_text || '',
+      e2ee: !row.deleted_at && (row.metadata as { e2ee?: unknown } | null)?.e2ee ? JSON.stringify((row.metadata as { e2ee: unknown }).e2ee) : undefined,
       attachments: row.deleted_at || row.is_view_once ? [] : row.attachment_urls ?? [],
       viewOnce: row.deleted_at ? undefined : viewOnceOf(row),
       messageType: (giftOf(row.metadata) ? 'gift' : row.message_type || 'text') as ChatMessage['messageType'],
@@ -149,6 +150,7 @@ export default defineEventHandler(async (event) => {
             id: quoted.id,
             senderId: quoted.sender_id,
             content: quoted.deleted_at ? '' : quoted.message_text || '',
+            e2ee: !quoted.deleted_at && (quoted.metadata as { e2ee?: unknown } | null)?.e2ee ? JSON.stringify((quoted.metadata as { e2ee: unknown }).e2ee) : undefined,
             senderName: pageSenderOverride(pageRoom, quoted.sender_id)?.senderName || senderById.get(quoted.sender_id)?.display_name || senderById.get(quoted.sender_id)?.username || undefined,
             deleted: Boolean(quoted.deleted_at)
           }

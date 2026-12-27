@@ -217,6 +217,7 @@
 </template>
 
 <script setup lang="ts">
+import { e2eeEncrypt, startE2ee } from '~/composables/use-e2ee'
 import { useStatusRings } from '~/composables/useStatusRings'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -475,12 +476,35 @@ const saveOutbox = () => {
   try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(outbox.value)) } catch { /* storage full or disabled */ }
 }
 const isNetworkFailure = (error?: string) => !navigator.onLine || error === 'Timed out' || error === 'No acknowledgement'
+// Direct chats: text is end-to-end encrypted when the other person has an encryption device; the outbox
+// holds the plain text only on this device. A network error while encrypting retries; it never sends plain text.
+const seal = async (item: OutboxItem): Promise<OutboxItem['payload'] | null> => {
+  const p = item.payload
+  const chat = chatStore.chats.get(item.chatId)
+  const uid = currentUserId.value
+  if (p.e2ee || !p.content || p.attachments?.length || p.viewOnce || !uid || !chat?.userId || chat.pageId || chat.isGroup || chat.type === 'group') return p
+  try {
+    const sealed = await e2eeEncrypt(uid, item.chatId, [chat.userId], { msgtype: 'm.text', body: p.content })
+    return sealed ? { ...p, content: '', e2ee: sealed } : p
+  } catch {
+    return null
+  }
+}
 const flushOutbox = async () => {
   if (flushing) return
   flushing = true
   try {
     while (outbox.value.length && navigator.onLine) {
       const item = outbox.value[0]!
+      const sealed = await seal(item)
+      if (!sealed) {
+        setTimeout(() => { void flushOutbox() }, 5000)
+        break
+      }
+      if (sealed !== item.payload) {
+        item.payload = sealed
+        saveOutbox()
+      }
       const ack = await emitMessage(item.chatId, item.payload)
       if (!ack.success && isNetworkFailure(ack.error)) {
         setTimeout(() => { void flushOutbox() }, 5000)
@@ -708,6 +732,7 @@ const openChatFromRoute = async () => {
 // --- Lifecycle ---
 onMounted(async () => {
   await initialize()
+  if (currentUserId.value) void startE2ee(currentUserId.value)
 
   onMessage((message) => {
     const own = message.senderId === currentUserId.value
@@ -722,6 +747,7 @@ onMounted(async () => {
       senderAvatar: message.senderAvatar,
       senderPageId: message.senderPageId,
       content: message.content,
+      e2ee: message.e2ee,
       attachments: message.attachments ?? [],
       messageType: (message.messageType ?? 'text') as ChatMessage['messageType'],
       gift: message.gift,
@@ -735,7 +761,7 @@ onMounted(async () => {
     if (chat) {
       chatStore.addChat({
         ...chat,
-        lastMessage: message.content || (message.viewOnce ? (message.viewOnce.kind === 'video' ? 'View once video' : 'View once photo') : message.messageType === 'audio' ? 'Voice message' : 'Attachment'),
+        lastMessage: message.content || (message.e2ee ? 'Encrypted message' : message.viewOnce ? (message.viewOnce.kind === 'video' ? 'View once video' : 'View once photo') : message.messageType === 'audio' ? 'Voice message' : 'Attachment'),
         lastMessageTime: new Date(message.timestamp).getTime()
       })
     } else {

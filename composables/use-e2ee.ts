@@ -105,39 +105,48 @@ export const startE2ee = (userId: string): Promise<Sdk.OlmMachine | null> => {
 export const e2eeEncrypt = async (userId: string, roomId: string, memberIds: string[], content: Record<string, unknown>): Promise<string | null> => {
   const m = await startE2ee(userId)
   if (!m || !sdk) return null
-  const users = [...new Set([userId, ...memberIds])].map(u => new sdk!.UserId(mxid(u)))
-  await m.updateTrackedUsers(users)
+  // Rust takes ownership of id objects passed in, so each call gets fresh ones.
+  const members = [...new Set([userId, ...memberIds])]
+  const users = () => members.map(u => new sdk!.UserId(mxid(u)))
+  await m.updateTrackedUsers(users())
   await flush()
-  for (const u of users) {
-    if (u.toString() === mxid(userId)) continue
-    const devices = await m.getUserDevices(u, 5)
+  for (const u of members) {
+    if (u === userId) continue
+    let devices = await m.getUserDevices(new sdk.UserId(mxid(u)), 5)
+    if (!devices.devices().length) {
+      // They may have set up encryption since we last looked: a sync reports their new device.
+      await e2eeSync()
+      devices = await m.getUserDevices(new sdk.UserId(mxid(u)), 5)
+    }
     if (!devices.devices().length) return null
   }
-  const claim = await m.getMissingSessions(users)
+  const claim = await m.getMissingSessions(users())
   if (claim) {
     const res = await api('keys/claim', JSON.parse(claim.body))
     await m.markRequestAsSent(claim.id, sdk.RequestType.KeysClaim, JSON.stringify(res))
   }
-  const room = new sdk.RoomId(`!${roomId}:${SERVER}`)
+  const room = () => new sdk!.RoomId(`!${roomId}:${SERVER}`)
   const settings = new sdk.EncryptionSettings()
   settings.sharingStrategy = sdk.CollectStrategy.allDevices()
-  await sendToDevice(await m.shareRoomKey(room, users, settings))
-  return await m.encryptRoomEvent(room, 'm.room.message', JSON.stringify(content))
+  await sendToDevice(await m.shareRoomKey(room(), users(), settings))
+  return await m.encryptRoomEvent(room(), 'm.room.message', JSON.stringify(content))
 }
 
 /** Decrypts a stored message. Returns null if the key has not arrived yet (call again after a sync). */
 export const e2eeDecrypt = async (userId: string, msg: { id: string, chatId: string, senderId: string, timestamp: number, e2ee: string }): Promise<Record<string, unknown> | null> => {
   const m = await startE2ee(userId)
   if (!m || !sdk) return null
-  const room = new sdk.RoomId(`!${msg.chatId}:${SERVER}`)
-  const event = JSON.stringify({ event_id: `$${msg.id}`, sender: mxid(msg.senderId), origin_server_ts: msg.timestamp, type: 'm.room.encrypted', room_id: room.toString(), content: JSON.parse(msg.e2ee) })
+  const roomId = `!${msg.chatId}:${SERVER}`
+  const room = () => new sdk!.RoomId(roomId)
+  const event = JSON.stringify({ event_id: `$${msg.id}`, sender: mxid(msg.senderId), origin_server_ts: msg.timestamp, type: 'm.room.encrypted', room_id: roomId, content: JSON.parse(msg.e2ee) })
+  const settings = () => new sdk!.DecryptionSettings(sdk!.TrustRequirement.Untrusted)
   try {
-    const out = await m.decryptRoomEvent(event, room, new sdk.DecryptionSettings(sdk.TrustRequirement.Untrusted))
+    const out = await m.decryptRoomEvent(event, room(), settings())
     return (JSON.parse(out.event) as { content?: Record<string, unknown> }).content ?? null
   } catch {
     await e2eeSync()
     try {
-      const out = await m.decryptRoomEvent(event, room, new sdk.DecryptionSettings(sdk.TrustRequirement.Untrusted))
+      const out = await m.decryptRoomEvent(event, room(), settings())
       return (JSON.parse(out.event) as { content?: Record<string, unknown> }).content ?? null
     } catch { return null }
   }

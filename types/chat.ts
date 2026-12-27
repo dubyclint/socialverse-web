@@ -14,6 +14,8 @@ export interface QuotedMessage {
   content: string
   senderName?: string
   deleted?: boolean
+  /** Megolm ciphertext of an end-to-end encrypted quote. */
+  e2ee?: string
 }
 
 export interface ChatMessage {
@@ -27,6 +29,10 @@ export interface ChatMessage {
   senderVerified?: boolean
   senderVerifiedType?: string | null
   content: string
+  /** Megolm ciphertext (JSON) when the message is end-to-end encrypted; `content` holds the decrypted text. */
+  e2ee?: string
+  /** Decryption state of an encrypted message. */
+  e2eeState?: 'pending' | 'ok' | 'failed'
   timestamp: number
   messageType?: 'text' | 'image' | 'video' | 'audio' | 'file' | 'system' | 'gift' | 'contact'
   gift?: { name: string, quantity: number }
