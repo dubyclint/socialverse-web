@@ -1,0 +1,22 @@
+import { getOptionalUser } from '~/server/utils/auth'
+import { enforceRateLimit } from '~/server/utils/rate-limit'
+import { getServiceClient } from '~/server/utils/supabase-admin'
+import { requestCountry } from '~/server/utils/cinema'
+
+const EVENTS = new Set(['play', 'progress', 'complete', 'like', 'share'])
+
+/** Playback analytics: plays, watch time / resume position, completions, likes, shares. */
+export default defineEventHandler(async (event) => {
+  const user = await getOptionalUser(event)
+  const body = await readBody<{ event?: string, seconds?: number, device?: string }>(event)
+  const name = String(body?.event)
+  if (!EVENTS.has(name)) throw createError({ statusCode: 400, statusMessage: 'Unknown event' })
+  await enforceRateLimit(event, 'cinema:event', { limit: 120, windowMs: 60_000 }, user?.id)
+  const { error } = await getServiceClient().rpc('cinema_track' as never, {
+    p_title: getRouterParam(event, 'id'), p_user: user?.id ?? null, p_event: name,
+    p_seconds: Math.max(0, Math.round(Number(body?.seconds) || 0)), p_country: requestCountry(event),
+    p_device: String(body?.device || '').slice(0, 20) || null
+  } as never)
+  if (error) throw createError({ statusCode: 400, statusMessage: 'Not recorded' })
+  return { ok: true }
+})

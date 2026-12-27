@@ -74,7 +74,10 @@ export const LEDGER_LABELS: Record<string, { label: string, kind: 'deposit' | 'g
   PAGE_PAYOUT: { label: 'Page earnings', kind: 'earning' },
   STATEMENT_FEE: { label: 'Account statement', kind: 'fee' },
   STATEMENT_VERIFY_FEE: { label: 'Statement verification', kind: 'fee' },
-  KYC_FEE: { label: 'KYC verification fee', kind: 'fee' }
+  KYC_FEE: { label: 'KYC verification fee', kind: 'fee' },
+  MEDIA_PURCHASE: { label: 'Movie / music unlock', kind: 'trade' },
+  MEDIA_SUBSCRIPTION: { label: 'Movies & Music subscription', kind: 'trade' },
+  MEDIA_SALE: { label: 'Movie / music sales', kind: 'earning' }
 }
 
 export const DEPOSIT_STATE: Record<string, TxState> = {
