@@ -118,7 +118,7 @@
       </p>
       <a
         v-if="/^https:\/\//i.test(c.evidence_url || '')"
-        :href="c.evidence_url"
+        :href="c.evidence_url ?? undefined"
         target="_blank"
         rel="noopener"
         class="text-blue-400"
