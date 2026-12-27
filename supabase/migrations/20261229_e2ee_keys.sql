@@ -57,5 +57,11 @@ end $$;
 revoke all on function public.e2ee_claim_key(uuid, text, text) from public, anon, authenticated;
 
 -- Undelivered to-device messages expire after 30 days.
-select cron.schedule('e2ee-to-device-expiry', '41 3 * * *', $$delete from public.e2ee_to_device where created_at < now() - interval '30 days'$$)
- where not exists (select 1 from cron.job where jobname = 'e2ee-to-device-expiry');
+do $do$
+begin
+  create extension if not exists pg_cron;
+  perform cron.unschedule(jobid) from cron.job where jobname = 'e2ee-to-device-expiry';
+  perform cron.schedule('e2ee-to-device-expiry', '41 3 * * *', $$delete from public.e2ee_to_device where created_at < now() - interval '30 days'$$);
+exception when others then
+  raise notice 'pg_cron unavailable (%); undelivered to-device rows are not pruned', sqlerrm;
+end $do$;
