@@ -1,0 +1,41 @@
+name: Translate app texts
+
+# When English texts change in locales/en.json on main, new and changed keys are machine-translated
+# into the other app languages and committed back, so editing English is enough.
+on:
+  push:
+    branches: [main]
+    paths: ['locales/en.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: translate-locales
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Translate new and changed keys
+        run: |
+          git show HEAD~1:locales/en.json > /tmp/en-before.json 2>/dev/null || echo '{}' > /tmp/en-before.json
+          node scripts/translate-locales.mjs --since /tmp/en-before.json
+          for f in locales/*.json; do node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))"; done
+      - name: Commit translations
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add locales/
+          if git diff --cached --quiet; then echo 'Nothing to translate'; exit 0; fi
+          git commit -m 'i18n: translate updated English texts'
+          git pull --rebase origin main
+          git push origin HEAD:main

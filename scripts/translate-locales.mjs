@@ -3,12 +3,15 @@
 // Free: uses the public Google Translate web endpoint (no key). Set LIBRETRANSLATE_URL to use a
 // LibreTranslate server instead. Existing translations are kept unless --all is passed.
 // {placeholders} must survive translation, otherwise the English string is kept for that key.
-// Usage: node scripts/translate-locales.mjs [--all] [codes...]
+// --since <old-en.json>: also re-translate keys whose English text changed since that file.
+// Usage: node scripts/translate-locales.mjs [--all] [--since old-en.json] [codes...]
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 
 const root = new URL('../', import.meta.url)
 const all = process.argv.includes('--all')
-const only = process.argv.slice(2).filter(a => !a.startsWith('--'))
+const sinceAt = process.argv.indexOf('--since')
+const sinceFile = sinceAt > 0 ? process.argv[sinceAt + 1] : null
+const only = process.argv.slice(2).filter((a, i) => !a.startsWith('--') && a !== sinceFile)
 const codes = [...readFileSync(new URL('shared/locales.ts', root), 'utf8').matchAll(/code: '([^']+)'/g)].map(m => m[1]).filter(c => c !== 'en')
 
 const flatten = (tree, prefix = '', out = {}) => {
@@ -79,13 +82,16 @@ async function translateMany(items, code) {
 const valid = (t, en, vars) => t && placeholders(t) === placeholders(en) && !/__\s*\d+\s*__/.test(t) && vars.every(v => t.includes(v))
 
 const source = flatten(JSON.parse(readFileSync(new URL('locales/en.json', root), 'utf8')))
+const previous = sinceFile && existsSync(sinceFile) ? flatten(JSON.parse(readFileSync(sinceFile, 'utf8'))) : {}
+const changed = new Set(Object.keys(source).filter(k => k in previous && previous[k] !== source[k]))
+if (sinceFile) console.log(`English changed for ${changed.size} key(s)`)
 const run = async (code) => {
   const file = new URL(`locales/${code}.json`, root)
   const existing = existsSync(file) && !all ? flatten(JSON.parse(readFileSync(file, 'utf8'))) : {}
   const result = {}
   const todo = []
   for (const [key, en] of Object.entries(source)) {
-    if (existing[key] && (existing[key] !== en || !/[a-z]/i.test(en))) { result[key] = existing[key]; continue }
+    if (existing[key] && !changed.has(key) && (existing[key] !== en || !/[a-z]/i.test(en))) { result[key] = existing[key]; continue }
     result[key] = en
     if (KEEP.test(en)) continue
     const { text, vars } = protect(CONTEXT[key] ?? en)
