@@ -575,13 +575,19 @@ const forwardTo = async (chatId: string) => {
   forwardError.value = ''
   for (const message of messages) {
     const messageType = message.messageType === 'gift' || message.messageType === 'system' || message.messageType === 'call' ? 'text' : message.messageType
-    const ack = await emitMessage(chatId, {
+    const tempId = `fwd-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    const payload = await seal({ chatId, tempId, payload: {
       content: message.content ?? '',
       attachments: message.attachments ?? [],
       messageType: messageType ?? 'text',
-      tempId: `fwd-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      tempId,
       forwarded: true
-    })
+    } })
+    if (!payload) {
+      forwardError.value = 'Could not encrypt the message. Check your connection and try again.'
+      return
+    }
+    const ack = await emitMessage(chatId, payload)
     if (!ack.success) {
       forwardError.value = ack.error || 'Could not forward message'
       return
