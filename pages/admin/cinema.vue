@@ -70,7 +70,7 @@
         </template>
       </p>
       <a
-        v-if="t.rights.proof_url"
+        v-if="/^https:\/\//i.test(t.rights.proof_url || '')"
         :href="t.rights.proof_url"
         target="_blank"
         rel="noopener"
@@ -117,7 +117,7 @@
         {{ c.reason }}
       </p>
       <a
-        v-if="c.evidence_url"
+        v-if="/^https:\/\//i.test(c.evidence_url || '')"
         :href="c.evidence_url"
         target="_blank"
         rel="noopener"

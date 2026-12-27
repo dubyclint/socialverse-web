@@ -5,6 +5,11 @@ import { CINEMA_BUCKET, autoFreeAt, getCinemaSettings, priceFor, requireCinemaCr
 
 const RIGHTS = new Set(['own', 'licensed', 'public_domain'])
 const clean = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max)
+const httpsUrl = (v: unknown) => {
+  const u = clean(v, 500)
+  if (u && !/^https:\/\//i.test(u)) throw createError({ statusCode: 400, statusMessage: 'Proof must be an https link' })
+  return u
+}
 
 /** Submits a movie or music video for copyright review; it goes live once an admin approves it. */
 export default defineEventHandler(async (event) => {
@@ -60,7 +65,7 @@ export default defineEventHandler(async (event) => {
     auto_free_at: access === 'free' ? null : autoFreeAt(s, b.auto_free_months),
     rights: {
       type: rightsType, owner: clean(rights.owner, 200), license_ref: clean(rights.license_ref, 300),
-      territories: clean(rights.territories, 200) || 'worldwide', proof_url: clean(rights.proof_url, 500),
+      territories: clean(rights.territories, 200) || 'worldwide', proof_url: httpsUrl(rights.proof_url),
       code: clean(rights.code, 40), attested_at: new Date().toISOString(), attested_by: user.id
     }
   } as never).select('id').single()
