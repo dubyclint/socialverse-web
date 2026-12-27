@@ -304,14 +304,15 @@ export default defineNitroPlugin((nitroApp: any) => {
         if (replyToId) {
           const { data: quoted } = await admin
             .from('chat_messages')
-            .select('id, sender_id, message_text, metadata, deleted_at')
+            .select('id, sender_id, message_text, metadata, deleted_at, expires_at')
             .eq('id', replyToId)
             .eq('room_id', chatId)
             .maybeSingle()
           if (quoted) {
             const quotedSender = { ...(await senderOf(quoted.sender_id)), ...pageSenderOverride(pageRoom, quoted.sender_id) }
-            const quotedE2ee = quoted.deleted_at ? null : (quoted.metadata as { e2ee?: unknown } | null)?.e2ee
-            replyTo = { id: quoted.id, senderId: quoted.sender_id, senderName: quotedSender.senderName, content: quoted.deleted_at ? null : quoted.message_text, ...(quotedE2ee ? { e2ee: JSON.stringify(quotedE2ee) } : {}) }
+            const quotedGone = Boolean(quoted.deleted_at) || (quoted.expires_at != null && new Date(quoted.expires_at).getTime() <= Date.now())
+            const quotedE2ee = quotedGone ? null : (quoted.metadata as { e2ee?: unknown } | null)?.e2ee
+            replyTo = { id: quoted.id, senderId: quoted.sender_id, senderName: quotedSender.senderName, content: quotedGone ? null : quoted.message_text, ...(quotedE2ee ? { e2ee: JSON.stringify(quotedE2ee) } : {}) }
           }
         }
         const payload = {
@@ -400,10 +401,21 @@ export default defineNitroPlugin((nitroApp: any) => {
           const meta = ((row as { metadata?: Record<string, unknown> | null }).metadata ?? {}) as Record<string, unknown>
           const hiddenFor = new Set(Array.isArray(meta.hidden_for) ? (meta.hidden_for as string[]) : [])
           hiddenFor.add(socket.userId)
-          const { error: hideError } = await admin
+          // Write only if nobody deleted it for everyone since we read it; otherwise re-read so stale
+          // metadata (e.g. dropped ciphertext) is never written back.
+          let { data: hid, error: hideError } = await admin
             .from('chat_messages')
             .update({ metadata: { ...meta, hidden_for: [...hiddenFor] } })
             .eq('id', messageId)
+            .is('deleted_at', null)
+            .select('id')
+          if (!hideError && !hid?.length) {
+            const { data: fresh } = await admin.from('chat_messages').select('metadata').eq('id', messageId).maybeSingle()
+            const { e2ee: _dropped, ...freshMeta } = ((fresh as { metadata?: Record<string, unknown> | null } | null)?.metadata ?? {}) as Record<string, unknown>
+            const hiddenNow = new Set(Array.isArray(freshMeta.hidden_for) ? (freshMeta.hidden_for as string[]) : [])
+            hiddenNow.add(socket.userId)
+            ;({ data: hid, error: hideError } = await admin.from('chat_messages').update({ metadata: { ...freshMeta, hidden_for: [...hiddenNow] } }).eq('id', messageId).select('id'))
+          }
           if (hideError) return ack?.({ success: false, error: 'Could not delete message' })
           io?.to(`user:${socket.userId}`).emit('chat:deleted', { chatId, messageId, forEveryone: false })
           return ack?.({ success: true })
