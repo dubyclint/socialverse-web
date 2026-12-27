@@ -6,7 +6,7 @@ import { contactRefusal, contactRefusalInRoom } from '../../utils/contact-contro
 /** Everyone on a call, caller included. */
 export const MAX_CALL_PARTICIPANTS = 8
 const RING_TIMEOUT_MS = 45_000
-const DISCONNECT_GRACE_MS = 30_000
+const DISCONNECT_GRACE_MS = 60_000
 
 interface LiveCall {
   id: string

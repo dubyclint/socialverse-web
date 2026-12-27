@@ -2,7 +2,7 @@
   <div v-if="call" ref="root" class="call-interface" :class="{ minimized }" :data-no-ptr="minimized ? undefined : ''" @click="resumePlayback">
     <button v-if="minimized" type="button" class="call-pill" title="Return to call" @click.stop="minimized = false">
       <Icon name="phone" size="16" />
-      <span>{{ headline }} · {{ connectedAt ? formatCallDuration(callDuration) : getCallStatus() }}</span>
+      <span>{{ headline }} · {{ connectedAt && !reconnecting ? formatCallDuration(callDuration) : getCallStatus() }}</span>
     </button>
     <div v-show="!minimized" class="call-overlay">
       <div class="call-content">
@@ -371,8 +371,11 @@ watch(
   }
 )
 
+const reconnecting = computed(() => props.participants.some(p => p.state === 'reconnecting'))
+
 const getCallStatus = () => {
   if (!props.call) return ''
+  if (reconnecting.value) return 'Reconnecting…'
   if (props.call.isIncoming && !props.call.isActive) {
     return isGroupCall.value ? `${props.call.peerName || 'Someone'} is calling the group…` : 'Incoming call...'
   }
