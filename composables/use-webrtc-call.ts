@@ -13,7 +13,7 @@ export interface CallPerson {
 }
 
 export interface CallParticipant extends CallPerson {
-  state: 'ringing' | 'connected'
+  state: 'ringing' | 'connected' | 'reconnecting'
   stream: MediaStream | null
 }
 
@@ -34,7 +34,8 @@ interface Peer {
   pending: RTCIceCandidateInit[]
   /** We sent the offer, so we drive ICE restarts. */
   offerer: boolean
-  restarted: boolean
+  restartTimer?: ReturnType<typeof setTimeout>
+  giveUpTimer?: ReturnType<typeof setTimeout>
   /** Our offer lost a glare race; send it again once the remote one is answered. */
   reoffer?: boolean
 }
@@ -83,6 +84,48 @@ const capVideoSender = (pc: RTCPeerConnection) => {
     void sender.setParameters(params).catch(() => undefined)
   }
 }
+
+/** Voice stays clear on 2G/3G: mono Opus capped at 16 kbps with in-band FEC recovering lost packets. */
+const VOICE_MAX_BITRATE = 16_000
+const tuneOpus = (sdp: string) => {
+  const pt = sdp.match(/a=rtpmap:(\d+) opus\/48000/i)?.[1]
+  if (!pt) return sdp
+  const wanted: Record<string, string> = { useinbandfec: '1', stereo: '0', maxaveragebitrate: String(VOICE_MAX_BITRATE) }
+  return sdp.replace(new RegExp(`a=fmtp:${pt} ([^\\r\\n]*)`), (_line, params: string) => {
+    const map = new Map(params.split(';').map(p => p.trim()).filter(Boolean).map(p => p.split('=') as [string, string]))
+    for (const [k, v] of Object.entries(wanted)) map.set(k, v)
+    return `a=fmtp:${pt} ${[...map].map(([k, v]) => (v === undefined ? k : `${k}=${v}`)).join(';')}`
+  })
+}
+const tuned = (desc: RTCSessionDescriptionInit): RTCSessionDescriptionInit => ({ type: desc.type, sdp: tuneOpus(desc.sdp ?? '') })
+
+/** Redundant audio (RED) resends each voice frame in the next packet, so single losses are inaudible. */
+const preferRedAudio = (pc: RTCPeerConnection) => {
+  const codecs = typeof RTCRtpReceiver !== 'undefined' ? RTCRtpReceiver.getCapabilities?.('audio')?.codecs : undefined
+  const red = codecs?.filter(c => c.mimeType.toLowerCase() === 'audio/red') ?? []
+  if (!codecs || !red.length) return
+  const ordered = [...red, ...codecs.filter(c => c.mimeType.toLowerCase() !== 'audio/red')]
+  for (const t of pc.getTransceivers()) {
+    if (t.receiver.track?.kind !== 'audio' || typeof t.setCodecPreferences !== 'function') continue
+    try { t.setCodecPreferences(ordered) } catch { /* browser without RED */ }
+  }
+}
+
+/** Voice packets go first when the link is congested. */
+const prioritizeAudio = (pc: RTCPeerConnection) => {
+  for (const sender of pc.getSenders()) {
+    if (sender.track?.kind !== 'audio') continue
+    const params = sender.getParameters()
+    if (!params.encodings?.length) params.encodings = [{}]
+    Object.assign(params.encodings[0]!, { priority: 'high', networkPriority: 'high' })
+    void sender.setParameters(params).catch(() => undefined)
+  }
+}
+
+/** A dead zone or Wi-Fi ↔ data switch keeps the call open ("Reconnecting…") this long before dropping. */
+const RECONNECT_GRACE_MS = 60_000
+const RESTART_DELAY_MS = 2_000
+const RESTART_RETRY_MS = 5_000
 
 const FALLBACK_ICE: RTCConfiguration = {
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }]
@@ -222,7 +265,12 @@ export const useWebrtcCall = () => {
   }
 
   const closePeer = (userId: string) => {
-    peers.get(userId)?.pc.close()
+    const peer = peers.get(userId)
+    if (peer) {
+      clearTimeout(peer.restartTimer)
+      clearTimeout(peer.giveUpTimer)
+    }
+    peer?.pc.close()
     peers.delete(userId)
     signalQueues.delete(userId)
   }
@@ -240,19 +288,22 @@ export const useWebrtcCall = () => {
 
   const createPeer = async (userId: string): Promise<Peer> => {
     const pc = new RTCPeerConnection(await loadIceConfig())
-    const peer: Peer = { pc, pending: [], offerer: false, restarted: false }
+    const peer: Peer = { pc, pending: [], offerer: false }
     peers.set(userId, peer)
 
     const stream = localStream.value
     if (stream) {
       stream.getTracks().forEach(track => pc.addTrack(track, stream))
       capVideoSender(pc)
+      prioritizeAudio(pc)
       // Always room to receive video, even on a voice invite: others may already have their camera on.
       if (!stream.getVideoTracks().length) pc.addTransceiver('video', { direction: 'recvonly' })
     } else {
       pc.addTransceiver('audio', { direction: 'recvonly' })
       pc.addTransceiver('video', { direction: 'recvonly' })
     }
+
+    preferRedAudio(pc)
 
     // A fresh MediaStream per track change makes every <video>/<audio> rebind
     // and call play() again; mobile browsers don't render tracks added later.
@@ -276,32 +327,53 @@ export const useWebrtcCall = () => {
     }
 
     // Media only flows once ICE has connected; ringing/negotiation is not "connected".
+    // A drop never ends the call at once: keep restarting ICE until the network returns or the grace runs out.
     pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'connected') {
+      const state = pc.connectionState
+      if (state === 'connected') {
+        clearTimeout(peer.restartTimer)
+        clearTimeout(peer.giveUpTimer)
+        peer.restartTimer = peer.giveUpTimer = undefined
         setParticipant(userId, { state: 'connected' })
         markConnected()
-      }
-      if (pc.connectionState !== 'failed') return
-      if (!peer.restarted) {
-        peer.restarted = true
-        // Direct (STUN) path failed: retry through the TURN relay only.
-        if (hasRelay) {
-          try { pc.setConfiguration({ ...pc.getConfiguration(), iceTransportPolicy: 'relay' }) } catch { /* keep current policy */ }
-        }
-        if (peer.offerer) void sendOffer(userId, true).catch(() => undefined)
         return
       }
-      closePeer(userId)
-      dropParticipant(userId)
-      if (!peers.size) {
-        error.value = hasRelay
-          ? 'The call dropped. Check your connection and try again.'
-          : 'The call could not connect between these networks (mobile data needs a relay server).'
-        hangUp()
-      }
+      if (state !== 'disconnected' && state !== 'failed') return
+      if (connectedAt.value) setParticipant(userId, { state: 'reconnecting' })
+      scheduleRestart(userId, peer, state === 'failed' ? 0 : RESTART_DELAY_MS)
+      peer.giveUpTimer ??= setTimeout(() => {
+        if (peers.get(userId) !== peer || pc.connectionState === 'connected') return
+        closePeer(userId)
+        dropParticipant(userId)
+        if (!peers.size) {
+          error.value = hasRelay
+            ? 'The call dropped. Check your connection and try again.'
+            : 'The call could not connect between these networks (mobile data needs a relay server).'
+          hangUp()
+        }
+      }, RECONNECT_GRACE_MS)
     }
 
     return peer
+  }
+
+  const restartIce = (userId: string, peer: Peer) => {
+    // The direct path failed: go through the TURN relay (TLS on 443 passes carrier UDP blocks).
+    if (peer.pc.connectionState === 'failed' && hasRelay) {
+      try { peer.pc.setConfiguration({ ...peer.pc.getConfiguration(), iceTransportPolicy: 'relay' }) } catch { /* keep current policy */ }
+    }
+    if (peer.offerer) void sendOffer(userId, true).catch(() => undefined)
+    else signal(userId, 'ice-restart', {})
+  }
+
+  const scheduleRestart = (userId: string, peer: Peer, delay: number) => {
+    if (peer.restartTimer) return
+    peer.restartTimer = setTimeout(() => {
+      peer.restartTimer = undefined
+      if (peers.get(userId) !== peer || ['connected', 'closed'].includes(peer.pc.connectionState)) return
+      restartIce(userId, peer)
+      scheduleRestart(userId, peer, RESTART_RETRY_MS)
+    }, delay)
   }
 
   const drainCandidates = async (peer: Peer) => {
@@ -312,7 +384,7 @@ export const useWebrtcCall = () => {
   const sendOffer = async (userId: string, iceRestart = false) => {
     const peer = await peerFor(userId)
     peer.offerer = true
-    const offer = await peer.pc.createOffer({ iceRestart })
+    const offer = tuned(await peer.pc.createOffer({ iceRestart }))
     await peer.pc.setLocalDescription(offer)
     signal(userId, 'offer', offer)
   }
@@ -585,6 +657,11 @@ export const useWebrtcCall = () => {
       if (!localStream.value?.getVideoTracks().length) isVideoOff.value = true
       return
     }
+    if (data.payloadType === 'ice-restart') {
+      const existing = peers.get(data.senderId)
+      if (existing) await sendOffer(data.senderId, true)
+      return
+    }
     const peer = await peerFor(data.senderId)
 
     if (data.payloadType === 'offer') {
@@ -596,7 +673,7 @@ export const useWebrtcCall = () => {
       }
       await peer.pc.setRemoteDescription(new RTCSessionDescription(data.payload))
       await drainCandidates(peer)
-      const answer = await peer.pc.createAnswer()
+      const answer = tuned(await peer.pc.createAnswer())
       await peer.pc.setLocalDescription(answer)
       signal(data.senderId, 'answer', answer)
       if (peer.reoffer) {
@@ -636,6 +713,20 @@ export const useWebrtcCall = () => {
     if (typeof window !== 'undefined') {
       window.addEventListener('viorp:answer-call', onAnswerFromNotification)
       watch(isInCall, on => void keepAwake(on, call.value?.peerName ? `Call with ${call.value.peerName}` : 'Viorp call'))
+      // Network came back or switched (Wi-Fi ↔ data): restart ICE now instead of waiting for a timeout.
+      const connection = (navigator as Navigator & { connection?: EventTarget & { type?: string } }).connection
+      let networkType = connection?.type
+      const onNetworkChange = () => {
+        if (!call.value?.isActive) return
+        iceLoadedAt = 0
+        for (const [userId, peer] of peers) restartIce(userId, peer)
+      }
+      window.addEventListener('online', onNetworkChange)
+      connection?.addEventListener?.('change', () => {
+        if (connection.type === networkType) return
+        networkType = connection.type
+        onNetworkChange()
+      })
       // The browser drops the wake lock whenever the tab is hidden; take it again on return.
       document.addEventListener('visibilitychange', () => {
         if (isInCall.value && document.visibilityState === 'visible') {
