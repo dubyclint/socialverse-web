@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: translate-locales
@@ -17,6 +18,8 @@ concurrency:
 
 jobs:
   translate:
+    # Commits go straight to main, so only run there.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +30,10 @@ jobs:
           node-version: 22
       - name: Translate new and changed keys
         run: |
-          git show HEAD~1:locales/en.json > /tmp/en-before.json 2>/dev/null || echo '{}' > /tmp/en-before.json
+          # Compare with the commit before the whole push, so English edited in earlier commits of it counts too.
+          BEFORE='${{ github.event.before }}'
+          if [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ] && git fetch -q --depth=1 origin "$BEFORE"; then REF="$BEFORE"; else REF=HEAD~1; fi
+          git show "$REF:locales/en.json" > /tmp/en-before.json 2>/dev/null || echo '{}' > /tmp/en-before.json
           node scripts/translate-locales.mjs --since /tmp/en-before.json
           for f in locales/*.json; do node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))"; done
       - name: Commit translations
@@ -39,3 +45,7 @@ jobs:
           git commit -m 'i18n: translate updated English texts'
           git pull --rebase origin main
           git push origin HEAD:main
+          # Pushes made with GITHUB_TOKEN start no workflows, so start Production (web + app OTA bundle) for the new texts.
+          gh workflow run production.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
