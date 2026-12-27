@@ -20,9 +20,11 @@ export default defineEventHandler(async (event) => {
   if (Array.isArray(b.genres)) patch.genres = b.genres.map(g => String(g).trim().toLowerCase().slice(0, 30)).filter(Boolean).slice(0, 6)
   const access = ['free', 'subscription', 'paid'].includes(String(b.access)) ? String(b.access) : t.access
   patch.access = access
-  const { margin, price } = priceFor(s, t.kind, b.margin_pct !== undefined ? Number(b.margin_pct) || 0 : Number(t.margin_pct))
-  patch.margin_pct = margin
-  patch.price_pew = access === 'paid' ? price : 0
+  if (b.access !== undefined || b.margin_pct !== undefined) {
+    const { margin, price } = priceFor(s, t.kind, b.margin_pct !== undefined ? Number(b.margin_pct) || 0 : Number(t.margin_pct))
+    patch.margin_pct = margin
+    patch.price_pew = access === 'paid' ? price : 0
+  }
   const af = b.auto_free as { action?: string, months?: number } | undefined
   if (access === 'free') patch.auto_free_at = null
   else if (af?.action === 'never') patch.auto_free_at = null
