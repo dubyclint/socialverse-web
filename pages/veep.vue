@@ -1,12 +1,45 @@
 <template>
   <div class="veep">
     <nav class="veep-top">
-      <button v-for="t in tabs" :key="t.key" :class="{ on: tab === t.key }" @click="switchTab(t.key)">{{ t.label }}</button>
-      <button class="veep-kebab" aria-label="Library" @click="openLibrary">⋮</button>
+      <div
+        ref="tabStrip"
+        class="veep-tabs"
+      >
+        <button
+          v-for="t in tabs"
+          :key="t.key"
+          :data-tab="t.key"
+          :class="{ on: tab === t.key }"
+          @click="switchTab(t.key)"
+        >
+          {{ $t(`veep.tab_${t.key}`, t.label) }}
+        </button>
+      </div>
+      <button
+        class="veep-kebab"
+        aria-label="Library"
+        @click="openLibrary"
+      >
+        ⋮
+      </button>
     </nav>
+    <VeepCinema
+      v-if="cinemaKind"
+      :kind="cinemaKind"
+    />
 
-    <div ref="scroller" class="veep-scroll" @scroll.passive="onScroll">
-      <section v-for="(it, i) in items" :key="keyOf(it, i)" class="veep-card" :data-i="i">
+    <div
+      v-show="!cinemaKind"
+      ref="scroller"
+      class="veep-scroll"
+      @scroll.passive="onScroll"
+    >
+      <section
+        v-for="(it, i) in items"
+        :key="keyOf(it, i)"
+        class="veep-card"
+        :data-i="i"
+      >
         <template v-if="it.type === 'post'">
           <VeepPlayer
             v-if="mediaOf(it.post)"
@@ -18,42 +51,123 @@
             :low-data="lowData"
             :track-id="it.post.id"
             :poster="posterOf(mediaOf(it.post)) || undefined"
+            :engaged-seconds="adEngagedSeconds"
             @watched="w => track(it.post.id, w)"
             @viewed="countView(it.post)"
-            :engaged-seconds="adEngagedSeconds"
             @engaged="sec => requestViewAd(it.post.id, sec)"
           />
-          <div v-else class="veep-textcard" :style="{ background: quoteBg(it.post) }" @contextmenu.prevent>
-            <p :class="{ long: (it.post.content || '').length > 120 }">{{ it.post.content }}</p>
+          <div
+            v-else
+            class="veep-textcard"
+            :style="{ background: quoteBg(it.post) }"
+            @contextmenu.prevent
+          >
+            <p :class="{ long: (it.post.content || '').length > 120 }">
+              {{ it.post.content }}
+            </p>
           </div>
-          <div v-if="viewAd && viewAd.postId === it.post.id" class="veep-view-ad" @click="viewAdClick">
-            <img v-if="viewAd.ad.creativeUrl" :src="viewAd.ad.creativeUrl" alt="" @load="viewAdRendered" @error="settleViewAd('rendered_failed')">
+          <div
+            v-if="viewAd && viewAd.postId === it.post.id"
+            class="veep-view-ad"
+            @click="viewAdClick"
+          >
+            <img
+              v-if="viewAd.ad.creativeUrl"
+              :src="viewAd.ad.creativeUrl"
+              alt=""
+              @load="viewAdRendered"
+              @error="settleViewAd('rendered_failed')"
+            >
             <div><small>Sponsored</small><b>{{ viewAd.ad.headline || viewAd.ad.title }}</b></div>
-            <button aria-label="Close ad" @click.stop="viewAd = null">✕</button>
+            <button
+              aria-label="Close ad"
+              @click.stop="viewAd = null"
+            >
+              ✕
+            </button>
           </div>
           <div class="veep-meta">
-            <NuxtLink v-if="it.post.author" :to="`/profile/${it.post.author.id}`" class="veep-handle veep-author">
+            <NuxtLink
+              v-if="it.post.author"
+              :to="`/profile/${it.post.author.id}`"
+              class="veep-handle veep-author"
+            >
               <span class="veep-author-name">{{ it.post.author.full_name || it.post.author.username }}</span>
-              <VerifiedBadge v-if="it.post.author.verified" :type="it.post.author.verified_type" :size="15" />
+              <VerifiedBadge
+                v-if="it.post.author.verified"
+                :type="it.post.author.verified_type"
+                :size="15"
+              />
               <small class="veep-author-user">@{{ it.post.author.username }}</small>
             </NuxtLink>
-            <p v-if="mediaOf(it.post)" class="veep-text" :class="{ open: openText === it.post.id }" @click="openText = openText === it.post.id ? null : it.post.id">{{ it.post.content }}</p>
-            <p v-if="it.post.hashtags?.length" class="veep-tags">{{ it.post.hashtags.map(h => '#' + h).join(' ') }}</p>
+            <p
+              v-if="mediaOf(it.post)"
+              class="veep-text"
+              :class="{ open: openText === it.post.id }"
+              @click="openText = openText === it.post.id ? null : it.post.id"
+            >
+              {{ it.post.content }}
+            </p>
+            <p
+              v-if="it.post.hashtags?.length"
+              class="veep-tags"
+            >
+              {{ it.post.hashtags.map(h => '#' + h).join(' ') }}
+            </p>
           </div>
           <div class="veep-actions">
-            <NuxtLink v-if="it.post.author" :to="hasUnseen(it.post.author.id) ? `/status?u=${it.post.author.id}` : `/profile/${it.post.author.id}`" class="veep-avatar" :class="{ ring: hasUnseen(it.post.author.id) }">
-              <img :src="thumbOf(it.post.author.avatar_url, 96) || '/default-avatar.svg'" alt="">
+            <NuxtLink
+              v-if="it.post.author"
+              :to="hasUnseen(it.post.author.id) ? `/status?u=${it.post.author.id}` : `/profile/${it.post.author.id}`"
+              class="veep-avatar"
+              :class="{ ring: hasUnseen(it.post.author.id) }"
+            >
+              <img
+                :src="thumbOf(it.post.author.avatar_url, 96) || '/default-avatar.svg'"
+                alt=""
+              >
               <span class="plus">+</span>
             </NuxtLink>
-            <button :class="{ liked: it.post.liked_by_me }" @click="like(it.post)"><span class="ic">♥</span><small>{{ n(it.post.likes_count) }}</small></button>
-            <button @click="openComments(it.post)"><span class="ic">💬</span><small>{{ n(it.post.comments_count) }}</small></button>
-            <button :class="{ saved: saved.has(it.post.id) }" @click="toggleSave(it.post)"><span class="ic">🔖</span><small>{{ saved.has(it.post.id) ? 'Saved' : 'Save' }}</small></button>
-            <button @click="share(it.post)"><span class="ic">↗</span><small>{{ n(it.post.shares_count) }}</small></button>
-            <ViorpViewsBadge :views="it.post.views_count || 0" variant="vertical" />
-            <button @click="giftFor = it.post"><span class="ic">🎁</span><small>{{ n(it.post.gifts_count) }}</small></button>
-            <button v-if="dl(it.post).allow_download !== false" @click="download(it.post)"><span class="ic">⬇</span><small>Download</small></button>
-            <button @click="muted = !muted"><span class="ic">{{ muted ? '🔇' : '🔊' }}</span></button>
-            <button aria-label="More" @click="menuFor = it.post"><span class="ic">⋯</span><small>More</small></button>
+            <button
+              :class="{ liked: it.post.liked_by_me }"
+              @click="like(it.post)"
+            >
+              <span class="ic">♥</span><small>{{ n(it.post.likes_count) }}</small>
+            </button>
+            <button @click="openComments(it.post)">
+              <span class="ic">💬</span><small>{{ n(it.post.comments_count) }}</small>
+            </button>
+            <button
+              :class="{ saved: saved.has(it.post.id) }"
+              @click="toggleSave(it.post)"
+            >
+              <span class="ic">🔖</span><small>{{ saved.has(it.post.id) ? 'Saved' : 'Save' }}</small>
+            </button>
+            <button @click="share(it.post)">
+              <span class="ic">↗</span><small>{{ n(it.post.shares_count) }}</small>
+            </button>
+            <ViorpViewsBadge
+              :views="it.post.views_count || 0"
+              variant="vertical"
+            />
+            <button @click="giftFor = it.post">
+              <span class="ic">🎁</span><small>{{ n(it.post.gifts_count) }}</small>
+            </button>
+            <button
+              v-if="dl(it.post).allow_download !== false"
+              @click="download(it.post)"
+            >
+              <span class="ic">⬇</span><small>Download</small>
+            </button>
+            <button @click="muted = !muted">
+              <span class="ic">{{ muted ? '🔇' : '🔊' }}</span>
+            </button>
+            <button
+              aria-label="More"
+              @click="menuFor = it.post"
+            >
+              <span class="ic">⋯</span><small>More</small>
+            </button>
           </div>
         </template>
 
@@ -67,81 +181,253 @@
             :muted="muted"
             :low-data="lowData"
           />
-          <img v-else-if="it.ad.creativeUrl" :src="it.ad.creativeUrl" :alt="it.ad.headline || 'Sponsored'" class="veep-ad-fallback" />
-          <div v-else class="veep-ad-fallback veep-ad-card"><strong>{{ it.ad.headline || it.ad.advertiser.name }}</strong></div>
+          <img
+            v-else-if="it.ad.creativeUrl"
+            :src="it.ad.creativeUrl"
+            :alt="it.ad.headline || 'Sponsored'"
+            class="veep-ad-fallback"
+          >
+          <div
+            v-else
+            class="veep-ad-fallback veep-ad-card"
+          >
+            <strong>{{ it.ad.headline || it.ad.advertiser.name }}</strong>
+          </div>
           <div class="veep-meta">
             <span class="veep-sponsored">Sponsored</span>
             <span class="veep-handle">{{ it.ad.advertiser.name }}</span>
-            <p class="veep-text">{{ it.ad.primaryText || it.ad.headline }}</p>
-            <a v-if="it.ad.destinationUrl" :href="it.ad.destinationUrl" target="_blank" rel="noopener sponsored" class="veep-cta" @click="adClick(it.ad.id)">{{ it.ad.cta || 'Learn more' }}</a>
+            <p class="veep-text">
+              {{ it.ad.primaryText || it.ad.headline }}
+            </p>
+            <a
+              v-if="it.ad.destinationUrl"
+              :href="it.ad.destinationUrl"
+              target="_blank"
+              rel="noopener sponsored"
+              class="veep-cta"
+              @click="adClick(it.ad.id)"
+            >{{ it.ad.cta || 'Learn more' }}</a>
           </div>
         </template>
       </section>
-      <div v-if="loading" class="veep-empty">Loading…</div>
-      <div v-else-if="!items.length" class="veep-empty">No veeps here yet. Try another tab.</div>
+      <div
+        v-if="loading"
+        class="veep-empty"
+      >
+        Loading…
+      </div>
+      <div
+        v-else-if="!items.length"
+        class="veep-empty"
+      >
+        No veeps here yet. Try another tab.
+      </div>
     </div>
 
     <nav class="veep-bottom">
-      <NuxtLink to="/feed">🏠<small>Home</small></NuxtLink>
-      <NuxtLink to="/chat">💬<small>Chat</small></NuxtLink>
-      <NuxtLink to="/wallet">👛<small>Wallet</small></NuxtLink>
-      <NuxtLink to="/posts/create" class="veep-create">＋<small>Create</small></NuxtLink>
-      <NuxtLink to="/stream">🔴<small>Live</small></NuxtLink>
+      <NuxtLink to="/feed">
+        🏠<small>Home</small>
+      </NuxtLink>
+      <NuxtLink to="/chat">
+        💬<small>Chat</small>
+      </NuxtLink>
+      <NuxtLink to="/wallet">
+        👛<small>Wallet</small>
+      </NuxtLink>
+      <NuxtLink
+        to="/posts/create"
+        class="veep-create"
+      >
+        ＋<small>Create</small>
+      </NuxtLink>
+      <NuxtLink to="/stream">
+        🔴<small>Live</small>
+      </NuxtLink>
     </nav>
 
     <!-- Comments bottom sheet -->
-    <div v-if="commentsFor" class="sheet-bg" @click.self="commentsFor = null">
+    <div
+      v-if="commentsFor"
+      class="sheet-bg"
+      @click.self="commentsFor = null"
+    >
       <div class="sheet">
-        <header>{{ comments.length }} comments <button @click="commentsFor = null">✕</button></header>
+        <header>
+          {{ comments.length }} comments <button @click="commentsFor = null">
+            ✕
+          </button>
+        </header>
         <ul>
-          <li v-for="c in comments" :key="c.id"><b>@{{ c.author.username }}</b> {{ c.content }}</li>
-          <li v-if="!comments.length" class="muted">Be the first to comment</li>
+          <li
+            v-for="c in comments"
+            :key="c.id"
+          >
+            <b>@{{ c.author.username }}</b> {{ c.content }}
+          </li>
+          <li
+            v-if="!comments.length"
+            class="muted"
+          >
+            Be the first to comment
+          </li>
         </ul>
-        <form @submit.prevent="sendComment"><input v-model="draft" maxlength="1000" placeholder="Add a comment…"><button :disabled="!draft.trim()">Send</button></form>
+        <form @submit.prevent="sendComment">
+          <input
+            v-model="draft"
+            maxlength="1000"
+            placeholder="Add a comment…"
+          ><button :disabled="!draft.trim()">
+            Send
+          </button>
+        </form>
       </div>
     </div>
 
     <!-- Gift -->
-    <div v-if="giftFor" class="sheet-bg" @click.self="giftFor = null">
+    <div
+      v-if="giftFor"
+      class="sheet-bg"
+      @click.self="giftFor = null"
+    >
       <div class="sheet small">
-        <header>Gift PEW to @{{ giftFor.author?.username }} <button @click="giftFor = null">✕</button></header>
-        <div class="gift-row"><button v-for="a in [1, 5, 10, 50]" :key="a" @click="gift(a)">{{ a }} PEW</button></div>
-        <p v-if="giftMsg" class="muted">{{ giftMsg }}</p>
+        <header>
+          Gift PEW to @{{ giftFor.author?.username }} <button @click="giftFor = null">
+            ✕
+          </button>
+        </header>
+        <div class="gift-row">
+          <button
+            v-for="a in [1, 5, 10, 50]"
+            :key="a"
+            @click="gift(a)"
+          >
+            {{ a }} PEW
+          </button>
+        </div>
+        <p
+          v-if="giftMsg"
+          class="muted"
+        >
+          {{ giftMsg }}
+        </p>
       </div>
     </div>
 
     <!-- Meatball menu -->
-    <div v-if="menuFor" class="sheet-bg" @click.self="menuFor = null">
+    <div
+      v-if="menuFor"
+      class="sheet-bg"
+      @click.self="menuFor = null"
+    >
       <div class="sheet small">
-        <header>Options <button @click="menuFor = null">✕</button></header>
+        <header>
+          Options <button @click="menuFor = null">
+            ✕
+          </button>
+        </header>
         <label class="opt">Quality
           <select v-model="quality"><option value="auto">Auto</option><option value="data">Data saver</option><option value="high">High</option></select>
         </label>
-        <label v-if="dl(menuFor).is_mine" class="opt">Allow viewers to download
-          <input type="checkbox" class="dl-tick" :checked="dl(menuFor).allow_download !== false" @change="setDownload(menuFor, ($event.target as HTMLInputElement).checked)" />
+        <label
+          v-if="dl(menuFor).is_mine"
+          class="opt"
+        >Allow viewers to download
+          <input
+            type="checkbox"
+            class="dl-tick"
+            :checked="dl(menuFor).allow_download !== false"
+            @change="setDownload(menuFor, ($event.target as HTMLInputElement).checked)"
+          >
         </label>
-        <NuxtLink class="opt" :to="`/support?post=${menuFor.id}`">Support / report</NuxtLink>
-        <button class="opt" @click="report(menuFor)">Report this veep</button>
-        <button class="opt" @click="hide(menuFor)">Hide this veep</button>
+        <NuxtLink
+          class="opt"
+          :to="`/support?post=${menuFor.id}`"
+        >
+          Support / report
+        </NuxtLink>
+        <button
+          class="opt"
+          @click="report(menuFor)"
+        >
+          Report this veep
+        </button>
+        <button
+          class="opt"
+          @click="hide(menuFor)"
+        >
+          Hide this veep
+        </button>
       </div>
     </div>
 
     <!-- Library -->
-    <div v-if="libOpen" class="sheet-bg" @click.self="libOpen = false">
+    <div
+      v-if="libOpen"
+      class="sheet-bg"
+      @click.self="libOpen = false"
+    >
       <div class="sheet">
-        <header>Library <button @click="libOpen = false">✕</button></header>
-        <div class="lib-tabs"><button v-for="k in libKinds" :key="k" :class="{ on: libKind === k }" @click="loadLibrary(k)">{{ k }}</button></div>
+        <header>
+          Library <button @click="libOpen = false">
+            ✕
+          </button>
+        </header>
+        <div class="lib-tabs">
+          <button
+            v-for="k in libKinds"
+            :key="k"
+            :class="{ on: libKind === k }"
+            @click="loadLibrary(k)"
+          >
+            {{ k }}
+          </button>
+        </div>
         <div class="lib-grid">
-          <NuxtLink v-for="p in library" :key="p.id" :to="`/veep?start=${p.id}`" class="lib-cell" @click="libOpen = false">
+          <NuxtLink
+            v-for="p in library"
+            :key="p.id"
+            :to="`/veep?start=${p.id}`"
+            class="lib-cell"
+            @click="libOpen = false"
+          >
             <template v-if="p.media_urls?.[0] && isVideo(p.media_urls[0])">
-              <img v-if="!noPoster.has(p.id)" :src="posterOf(p.media_urls[0])!" alt="" loading="lazy" draggable="false" @error="noPoster.add(p.id)">
-              <div v-else class="lib-video-ph">▶</div>
+              <img
+                v-if="!noPoster.has(p.id)"
+                :src="posterOf(p.media_urls[0])!"
+                alt=""
+                loading="lazy"
+                draggable="false"
+                @error="noPoster.add(p.id)"
+              >
+              <div
+                v-else
+                class="lib-video-ph"
+              >
+                ▶
+              </div>
             </template>
-            <img v-else-if="p.media_urls?.[0]" :src="thumbOf(p.media_urls[0], 360)!" alt="" loading="lazy" draggable="false">
-            <div v-else class="lib-text" :style="{ background: QUOTE_BACKGROUNDS[parsePostStyle(p.post_style)?.bg ?? 'night'] }">{{ (p.content || '').slice(0, 80) }}</div>
+            <img
+              v-else-if="p.media_urls?.[0]"
+              :src="thumbOf(p.media_urls[0], 360)!"
+              alt=""
+              loading="lazy"
+              draggable="false"
+            >
+            <div
+              v-else
+              class="lib-text"
+              :style="{ background: QUOTE_BACKGROUNDS[parsePostStyle(p.post_style)?.bg ?? 'night'] }"
+            >
+              {{ (p.content || '').slice(0, 80) }}
+            </div>
             <span>▶ {{ n(p.views_count || 0) }}</span>
           </NuxtLink>
-          <p v-if="!library.length" class="muted">Nothing here yet</p>
+          <p
+            v-if="!library.length"
+            class="muted"
+          >
+            Nothing here yet
+          </p>
         </div>
       </div>
     </div>
@@ -152,6 +438,7 @@
 import VerifiedBadge from '~/components/VerifiedBadge.vue'
 import { useStatusRings } from '~/composables/useStatusRings'
 import VeepPlayer from '~/components/veep/veep-player.vue'
+import VeepCinema from '~/components/veep/cinema.vue'
 import { posterOf, thumbOf } from '~/shared/media-poster'
 import { QUOTE_BACKGROUNDS, parsePostStyle } from '~/shared/post-style'
 import type { FeedItem, RankedPost } from '~/server/utils/feed-ranker'
@@ -163,9 +450,12 @@ useHead({ title: 'Veep · Viorp' })
 
 const route = useRoute()
 const { hasUnseen } = useStatusRings()
-const tabs = [{ key: 'veep', label: 'Veep' }, { key: 'global', label: 'Global' }, { key: 'trend', label: 'Trend' }, { key: 'hood', label: 'Hood' }] as const
+const tabs = [{ key: 'veep', label: 'Veep' }, { key: 'trend', label: 'Trend' }, { key: 'movies', label: 'Movies & Films' }, { key: 'music', label: 'Music Videos' }, { key: 'global', label: 'Global' }, { key: 'hood', label: 'Hood' }] as const
 type TabKey = typeof tabs[number]['key']
 const tab = ref<TabKey>('veep')
+const cinemaKind = computed(() => tab.value === 'movies' ? 'movie' as const : tab.value === 'music' ? 'music' as const : null)
+const tabStrip = ref<HTMLElement | null>(null)
+const revealTab = () => nextTick(() => tabStrip.value?.querySelector<HTMLElement>(`[data-tab="${tab.value}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }))
 const items = ref<FeedItem[]>([])
 const page = ref(0)
 const hasMore = ref(true)
@@ -224,7 +514,10 @@ const load = async () => {
 
 const switchTab = (k: TabKey) => {
   if (tab.value === k) return
-  tab.value = k; items.value = []; page.value = 0; hasMore.value = true; active.value = 0
+  tab.value = k
+  revealTab()
+  if (cinemaKind.value) { document.querySelectorAll<HTMLVideoElement>('.veep-scroll video').forEach(v => v.pause()); return }
+  items.value = []; page.value = 0; hasMore.value = true; active.value = 0
   scroller.value?.scrollTo({ top: 0 })
   load()
 }
@@ -382,14 +675,15 @@ watch(active, (i) => {
   if (it?.type === 'ad' && !adSeen.has(it.ad.id)) { adSeen.add(it.ad.id); adTrack(it.ad.id, 'IMPRESSION') }
 })
 
-watch(() => route.query.start, () => { commentsFor.value = null; items.value = []; page.value = 0; hasMore.value = true; active.value = 0; scroller.value?.scrollTo({ top: 0 }); load() })
+watch(() => route.query.start, () => { if (cinemaKind.value) tab.value = 'veep'; commentsFor.value = null; items.value = []; page.value = 0; hasMore.value = true; active.value = 0; scroller.value?.scrollTo({ top: 0 }); load() })
 
 onMounted(() => {
   const c = (navigator as Navigator & { connection?: { downlink?: number, addEventListener?: (e: string, f: () => void) => void } }).connection
   if (c) { downlink.value = c.downlink ?? null; c.addEventListener?.('change', () => { downlink.value = c.downlink ?? null }) }
   const t = String(route.query.tab ?? '')
   if (tabs.some(x => x.key === t)) tab.value = t as TabKey
-  load()
+  revealTab()
+  if (!cinemaKind.value) load()
 })
 </script>
 
@@ -402,10 +696,12 @@ onMounted(() => {
 .veep-scroll { height: 100dvh; overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; }
 .veep-scroll::-webkit-scrollbar { display: none; }
 .veep-card { position: relative; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; }
-.veep-top { position: absolute; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: center; gap: 4px; padding: calc(env(safe-area-inset-top) + 8px) 44px 8px; background: linear-gradient(rgba(0,0,0,.45), transparent); backdrop-filter: blur(2px); }
-.veep-top button { color: rgba(255,255,255,.7); font-weight: 600; font-size: 15px; padding: 4px 10px; background: none; border: 0; }
+.veep-top { position: absolute; top: 0; left: 0; right: 0; z-index: 20; padding: calc(env(safe-area-inset-top) + 8px) 40px 8px 0; background: linear-gradient(rgba(0,0,0,.45), transparent); backdrop-filter: blur(2px); }
+.veep-tabs { display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 0 12px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 18px), transparent); }
+.veep-tabs::-webkit-scrollbar { display: none; }
+.veep-top button { flex-shrink: 0; scroll-snap-align: center; white-space: nowrap; color: rgba(255,255,255,.7); font-weight: 600; font-size: 15px; padding: 4px 10px; background: none; border: 0; }
 .veep-top button.on { color: #fff; border-bottom: 2px solid #fff; }
-.veep-top .veep-kebab { position: absolute; right: 8px; font-size: 22px; border: 0; }
+.veep-top .veep-kebab { position: absolute; right: 4px; top: calc(env(safe-area-inset-top) + 8px); font-size: 22px; border: 0; }
 .veep-meta { position: absolute; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 72px); z-index: 10; max-width: 70%; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 .veep-handle { font-weight: 700; color: #fff; text-decoration: none; display: block; margin-bottom: 4px; }
 .veep-text { font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }

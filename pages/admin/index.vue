@@ -2,33 +2,75 @@
 <template>
   <div class="control">
     <header class="top">
-      <NuxtLink to="/feed" class="back"><Icon name="arrow-left" size="18" /> Feed</NuxtLink>
+      <NuxtLink
+        to="/feed"
+        class="back"
+      >
+        <Icon
+          name="arrow-left"
+          size="18"
+        /> Feed
+      </NuxtLink>
       <div>
         <h1>Control dashboard</h1>
-        <p class="muted">Signed in as {{ staff?.role === 'admin' ? 'administrator' : 'manager' }}</p>
+        <p class="muted">
+          Signed in as {{ staff?.role === 'admin' ? 'administrator' : 'manager' }}
+        </p>
       </div>
     </header>
     <UserLookup v-if="staff?.role === 'admin'" />
 
-    <p v-if="loaded && !staff" class="error">You don't have staff access.</p>
+    <p
+      v-if="loaded && !staff"
+      class="error"
+    >
+      You don't have staff access.
+    </p>
 
     <template v-else-if="staff">
-      <section v-if="can('metrics') && metrics" class="stats">
-        <div v-for="s in statCards" :key="s.label" class="stat">
+      <section
+        v-if="can('metrics') && metrics"
+        class="stats"
+      >
+        <div
+          v-for="s in statCards"
+          :key="s.label"
+          class="stat"
+        >
           <span class="value">{{ s.value }}</span>
           <span class="label">{{ s.label }}</span>
         </div>
       </section>
-      <p v-else-if="metricsError" class="error">{{ metricsError }}</p>
+      <p
+        v-else-if="metricsError"
+        class="error"
+      >
+        {{ metricsError }}
+      </p>
 
-      <section v-for="group in visibleGroups" :key="group.title" class="group">
+      <section
+        v-for="group in visibleGroups"
+        :key="group.title"
+        class="group"
+      >
         <h2>{{ group.title }}</h2>
         <div class="tiles">
-          <NuxtLink v-for="t in group.tiles" :key="t.to" :to="t.to" class="tile">
-            <Icon :name="t.icon" size="20" />
+          <NuxtLink
+            v-for="t in group.tiles"
+            :key="t.to"
+            :to="t.to"
+            class="tile"
+          >
+            <Icon
+              :name="t.icon"
+              size="20"
+            />
             <span class="t-title">{{ t.title }}</span>
             <span class="t-desc">{{ t.desc }}</span>
-            <span v-if="t.queue && metrics && metrics.queues[t.queue] > 0" class="queue">{{ metrics.queues[t.queue] }}</span>
+            <span
+              v-if="t.queue && metrics && metrics.queues[t.queue] > 0"
+              class="queue"
+            >{{ metrics.queues[t.queue] }}</span>
           </NuxtLink>
         </div>
       </section>
@@ -62,6 +104,7 @@ const GROUPS: { title: string, tiles: Tile[] }[] = [
     { to: '/admin/users', icon: 'users', title: 'Roles & privileges', desc: 'Make managers and choose what each can do', perm: null },
     { to: '/admin/verified', icon: 'badge-check', title: 'Verification badges', desc: 'Approve requests, assign or remove badges', perm: 'verification', queue: 'pendingBadges' },
     { to: '/admin/veep', icon: 'play', title: 'Veep views', desc: 'View-tier seconds and monetization target', perm: null },
+    { to: '/admin/cinema', icon: 'play', title: 'Movies & Music', desc: 'Prices, margins, escrow, auto-free; copyright review and claims', perm: 'compliance' },
     { to: '/admin/creator-revenue', icon: 'trending-up', title: 'Creator revenue', desc: 'Creator share %, eCPM, DAU gate, render rate', perm: null },
   { to: '/admin/creator-payouts', icon: 'wallet', title: 'Creator payouts', desc: 'Review, adjust and release creator earnings', perm: null },
     { to: '/admin/username-requests', icon: 'users', title: 'Username changes', desc: 'Approve or reject username change requests', perm: 'security' },
