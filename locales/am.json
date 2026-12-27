@@ -815,7 +815,8 @@
     "status_pending_review": "በመጠባበቅ ላይ ያለ ግምገማ",
     "status_published": "የታተመ",
     "status_rejected": "ተቀባይነት አላገኘም።",
-    "status_taken_down": "ወርዷል"
+    "status_taken_down": "ወርዷል",
+    "proof_https": "የማረጋገጫ አገናኝ (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

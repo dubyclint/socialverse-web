@@ -815,7 +815,8 @@
     "status_pending_review": "na-echere nyochaa",
     "status_published": "bipụtara",
     "status_rejected": "jụrụ",
-    "status_taken_down": "wedata ala"
+    "status_taken_down": "wedata ala",
+    "proof_https": "Njikọ na akaebe (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

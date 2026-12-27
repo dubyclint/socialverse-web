@@ -815,7 +815,8 @@
     "status_pending_review": "בהמתנה לבדיקה",
     "status_published": "פורסם",
     "status_rejected": "נדחה",
-    "status_taken_down": "הורידו"
+    "status_taken_down": "הורידו",
+    "proof_https": "קישור להוכחה (https://...)"
   },
   "veep": {
     "tab_veep": "Veep",

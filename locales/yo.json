@@ -815,7 +815,8 @@
     "status_pending_review": "ni isunmọtosi ni awotẹlẹ",
     "status_published": "atejade",
     "status_rejected": "kọ",
-    "status_taken_down": "gba sile"
+    "status_taken_down": "gba sile",
+    "proof_https": "Ọna asopọ si ẹri (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

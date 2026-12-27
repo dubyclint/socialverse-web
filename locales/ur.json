@@ -815,7 +815,8 @@
     "status_pending_review": "زیر التواء جائزہ",
     "status_published": "شائع",
     "status_rejected": "مسترد کر دیا",
-    "status_taken_down": "اتار لیا"
+    "status_taken_down": "اتار لیا",
+    "proof_https": "ثبوت کا لنک (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

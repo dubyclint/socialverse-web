@@ -815,7 +815,8 @@
     "status_pending_review": "ожидает рассмотрения",
     "status_published": "опубликовано",
     "status_rejected": "отклонено",
-    "status_taken_down": "снят"
+    "status_taken_down": "снят",
+    "proof_https": "Ссылка на доказательство (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

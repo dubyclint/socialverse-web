@@ -815,7 +815,8 @@
     "status_pending_review": "รอการตรวจสอบ",
     "status_published": "เผยแพร่แล้ว",
     "status_rejected": "ถูกปฏิเสธ",
-    "status_taken_down": "นำลง"
+    "status_taken_down": "นำลง",
+    "proof_https": "ลิงค์หลักฐาน (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

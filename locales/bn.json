@@ -815,7 +815,8 @@
     "status_pending_review": "মুলতুবি পর্যালোচনা",
     "status_published": "প্রকাশিত",
     "status_rejected": "প্রত্যাখ্যাত",
-    "status_taken_down": "নামিয়ে নেওয়া"
+    "status_taken_down": "নামিয়ে নেওয়া",
+    "proof_https": "প্রমাণের লিঙ্ক (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

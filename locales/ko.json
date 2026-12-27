@@ -815,7 +815,8 @@
     "status_pending_review": "검토 대기 중",
     "status_published": "출판됨",
     "status_rejected": "거부됨",
-    "status_taken_down": "철거됨"
+    "status_taken_down": "철거됨",
+    "proof_https": "증명사진 링크(https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

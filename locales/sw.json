@@ -815,7 +815,8 @@
     "status_pending_review": "inasubiri ukaguzi",
     "status_published": "iliyochapishwa",
     "status_rejected": "kukataliwa",
-    "status_taken_down": "kuchukuliwa chini"
+    "status_taken_down": "kuchukuliwa chini",
+    "proof_https": "Unganisha kwa uthibitisho ( https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

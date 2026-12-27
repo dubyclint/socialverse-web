@@ -815,7 +815,8 @@
     "status_pending_review": "in afwachting van beoordeling",
     "status_published": "gepubliceerd",
     "status_rejected": "afgewezen",
-    "status_taken_down": "neergehaald"
+    "status_taken_down": "neergehaald",
+    "proof_https": "Link naar bewijs (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

@@ -350,6 +350,7 @@ const put = (url: string, f: File) => new Promise<void>((resolve, reject) => {
 const submit = async () => {
   if (!file.value) { msg.value = tr('pick_file', 'Choose a file'); return }
   if (!form.attest) { msg.value = tr('need_attest', 'Confirm you hold the rights'); return }
+  if (form.rights.proof_url && !/^https:\/\//i.test(form.rights.proof_url)) { msg.value = tr('proof_https', 'Proof must be an https link'); return }
   busy.value = true; msg.value = ''; progress.value = 1
   try {
     const content_hash = await fingerprint(file.value)

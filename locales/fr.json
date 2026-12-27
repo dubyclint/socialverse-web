@@ -815,7 +815,8 @@
     "status_pending_review": "en attente d'examen",
     "status_published": "publié",
     "status_rejected": "rejeté",
-    "status_taken_down": "démonté"
+    "status_taken_down": "démonté",
+    "proof_https": "Lien vers la preuve (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

@@ -815,7 +815,8 @@
     "status_pending_review": "در انتظار بررسی",
     "status_published": "منتشر شده است",
     "status_rejected": "رد شد",
-    "status_taken_down": "پایین کشیده شده است"
+    "status_taken_down": "پایین کشیده شده است",
+    "proof_https": "پیوند به اثبات (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

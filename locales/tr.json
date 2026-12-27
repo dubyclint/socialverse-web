@@ -815,7 +815,8 @@
     "status_pending_review": "inceleme bekleniyor",
     "status_published": "yayınlandı",
     "status_rejected": "reddedildi",
-    "status_taken_down": "indirildi"
+    "status_taken_down": "indirildi",
+    "proof_https": "Kanıt bağlantısı (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

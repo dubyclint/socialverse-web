@@ -815,7 +815,8 @@
     "status_pending_review": "審査待ち",
     "status_published": "出版された",
     "status_rejected": "拒否されました",
-    "status_taken_down": "取り下げられた"
+    "status_taken_down": "取り下げられた",
+    "proof_https": "証拠へのリンク (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

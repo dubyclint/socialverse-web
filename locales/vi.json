@@ -815,7 +815,8 @@
     "status_pending_review": "đang chờ xem xét",
     "status_published": "được xuất bản",
     "status_rejected": "bị từ chối",
-    "status_taken_down": "gỡ xuống"
+    "status_taken_down": "gỡ xuống",
+    "proof_https": "Liên kết đến bằng chứng (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

@@ -815,7 +815,8 @@
     "status_pending_review": "ukubuyekezwa okulindile",
     "status_published": "eshicilelwe",
     "status_rejected": "kwaliwe",
-    "status_taken_down": "kwehliswe"
+    "status_taken_down": "kwehliswe",
+    "proof_https": "Isixhumanisi sobufakazi (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

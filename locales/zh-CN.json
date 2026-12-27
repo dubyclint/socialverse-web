@@ -815,7 +815,8 @@
     "status_pending_review": "待审查",
     "status_published": "发表",
     "status_rejected": "被拒绝",
-    "status_taken_down": "取下来"
+    "status_taken_down": "取下来",
+    "proof_https": "证明链接（https://…）"
   },
   "veep": {
     "tab_veep": "Veep",

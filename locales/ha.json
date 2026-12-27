@@ -815,7 +815,8 @@
     "status_pending_review": "na jiran nazari",
     "status_published": "aka buga",
     "status_rejected": "ƙi",
-    "status_taken_down": "saukar"
+    "status_taken_down": "saukar",
+    "proof_https": "Hanyar zuwa hujja (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

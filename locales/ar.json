@@ -815,7 +815,8 @@
     "status_pending_review": "في انتظار المراجعة",
     "status_published": "نشرت",
     "status_rejected": "مرفوض",
-    "status_taken_down": "إنزال"
+    "status_taken_down": "إنزال",
+    "proof_https": "رابط الإثبات (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

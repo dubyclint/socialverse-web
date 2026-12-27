@@ -815,7 +815,8 @@
     "status_pending_review": "menunggu peninjauan",
     "status_published": "diterbitkan",
     "status_rejected": "ditolak",
-    "status_taken_down": "diturunkan"
+    "status_taken_down": "diturunkan",
+    "proof_https": "Tautan ke bukti (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",

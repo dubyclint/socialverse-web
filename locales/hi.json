@@ -815,7 +815,8 @@
     "status_pending_review": "समीक्षा लंबित है",
     "status_published": "प्रकाशित",
     "status_rejected": "अस्वीकृत",
-    "status_taken_down": "नीचे ले जाया गया"
+    "status_taken_down": "नीचे ले जाया गया",
+    "proof_https": "सबूत के लिए लिंक (https://…)"
   },
   "veep": {
     "tab_veep": "Veep",
