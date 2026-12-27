@@ -98,7 +98,7 @@ export default defineEventHandler(async (event) => {
   const { data: replyRows } = replyIds.length
     ? await client
       .from('chat_messages')
-      .select('id, sender_id, message_text, deleted_at, metadata')
+      .select('id, sender_id, message_text, deleted_at, metadata, expires_at')
       .in('id', replyIds)
     : { data: [] }
 
@@ -127,7 +127,11 @@ export default defineEventHandler(async (event) => {
     const sender = senderById.get(row.sender_id)
     const timestamp = new Date(row.created_at).getTime()
     const own = row.sender_id === user.id
-    const quoted = row.reply_to_id ? replyById.get(row.reply_to_id) : undefined
+    const quotedRow = row.reply_to_id ? replyById.get(row.reply_to_id) : undefined
+    // An expired (disappeared) original shows as deleted in quotes too.
+    const quoted = quotedRow && quotedRow.expires_at && new Date(quotedRow.expires_at).getTime() <= Date.now()
+      ? { ...quotedRow, deleted_at: quotedRow.expires_at }
+      : quotedRow
 
     return {
       id: row.id,
