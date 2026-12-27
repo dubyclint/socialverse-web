@@ -284,6 +284,7 @@
           />
           <input
             v-model="claimEvidence"
+            required
             type="url"
             :placeholder="tr('claim_evidence', 'Link to proof (https://…)')"
           >
@@ -362,9 +363,10 @@ const load = async () => {
 
 const open = async (id: string) => {
   msg.value = ''; playing.value = false; liked.value = false; claimOpen.value = false
+  lastSent = 0; adShowing.value = false; adLeft.value = 0; clearInterval(adTimer)
   try { detail.value = await $fetch<Detail>(`/api/cinema/titles/${id}`) } catch (e) { error.value = errText(e) }
 }
-const close = () => { player.value?.pause(); detail.value = null; playing.value = false; clearInterval(adTimer) }
+const close = () => { player.value?.pause(); detail.value = null; playing.value = false; lastSent = 0; adShowing.value = false; adLeft.value = 0; clearInterval(adTimer) }
 
 const track = (event: string, seconds = 0) => {
   if (!detail.value) return
@@ -401,8 +403,8 @@ const after = async (fn: () => Promise<unknown>, ok: string) => {
   busy.value = true; msg.value = ''
   try { await fn(); msg.value = ok; await open(detail.value.title.id) } catch (e) { msg.value = errText(e) } finally { busy.value = false }
 }
-const unlock = () => after(() => $fetch(`/api/cinema/titles/${detail.value!.title.id}/unlock`, { method: 'POST' }), tr('unlocked', 'Unlocked. Enjoy!'))
-const subscribe = () => after(() => $fetch('/api/cinema/subscribe', { method: 'POST' }), tr('subscribed', 'Subscribed for 30 days.'))
+const unlock = () => after(() => $fetch(`/api/cinema/titles/${detail.value!.title.id}/unlock`, { method: 'POST', body: { price: detail.value!.title.price_pew } }), tr('unlocked', 'Unlocked. Enjoy!'))
+const subscribe = () => after(() => $fetch('/api/cinema/subscribe', { method: 'POST', body: { price: detail.value!.subscription_price_pew } }), tr('subscribed', 'Subscribed for 30 days.'))
 const claim = async () => {
   if (!detail.value) return
   busy.value = true
