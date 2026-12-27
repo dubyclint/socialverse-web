@@ -1,5 +1,7 @@
 -- Veep Movies & Films / Music Videos: catalogue, free/paid/subscription access, auto-free dates,
 -- wallet unlocks with escrowed creator earnings, copyright review and claims, playback analytics.
+create extension if not exists pg_trgm;
+
 alter type wallet_transaction_ledger_type add value if not exists 'MEDIA_PURCHASE';
 alter type wallet_transaction_ledger_type add value if not exists 'MEDIA_SUBSCRIPTION';
 alter type wallet_transaction_ledger_type add value if not exists 'MEDIA_SALE';
