@@ -304,14 +304,14 @@ export default defineNitroPlugin((nitroApp: any) => {
         if (replyToId) {
           const { data: quoted } = await admin
             .from('chat_messages')
-            .select('id, sender_id, message_text, metadata')
+            .select('id, sender_id, message_text, metadata, deleted_at')
             .eq('id', replyToId)
             .eq('room_id', chatId)
             .maybeSingle()
           if (quoted) {
             const quotedSender = { ...(await senderOf(quoted.sender_id)), ...pageSenderOverride(pageRoom, quoted.sender_id) }
-            const quotedE2ee = (quoted.metadata as { e2ee?: unknown } | null)?.e2ee
-            replyTo = { id: quoted.id, senderId: quoted.sender_id, senderName: quotedSender.senderName, content: quoted.message_text, ...(quotedE2ee ? { e2ee: JSON.stringify(quotedE2ee) } : {}) }
+            const quotedE2ee = quoted.deleted_at ? null : (quoted.metadata as { e2ee?: unknown } | null)?.e2ee
+            replyTo = { id: quoted.id, senderId: quoted.sender_id, senderName: quotedSender.senderName, content: quoted.deleted_at ? null : quoted.message_text, ...(quotedE2ee ? { e2ee: JSON.stringify(quotedE2ee) } : {}) }
           }
         }
         const payload = {
@@ -409,13 +409,17 @@ export default defineNitroPlugin((nitroApp: any) => {
           return ack?.({ success: true })
         }
 
+        // Delete for everyone also drops the ciphertext of an encrypted message.
+        const { data: current } = await admin.from('chat_messages').select('metadata').eq('id', messageId).eq('room_id', chatId).maybeSingle()
+        const { e2ee: _ciphertext, ...keptMeta } = ((current as { metadata?: Record<string, unknown> | null } | null)?.metadata ?? {}) as Record<string, unknown>
         const { data: deleted, error } = await admin
           .from('chat_messages')
           .update({
             deleted_at: new Date().toISOString(),
             deleted_for_everyone: forEveryone,
             message_text: null,
-            attachment_urls: []
+            attachment_urls: [],
+            ...(_ciphertext ? { metadata: keptMeta } : {})
           })
           .eq('id', messageId)
           .eq('room_id', chatId)
