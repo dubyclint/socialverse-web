@@ -14,7 +14,8 @@ export default defineEventHandler(async (event) => {
   await enforceRateLimit(event, 'cinema:event', { limit: 120, windowMs: 60_000 }, user?.id)
   const t = await loadTitle(String(getRouterParam(event, 'id')))
   if (t.status !== 'published') throw createError({ statusCode: 404, statusMessage: 'Title not found' })
-  if (name === 'like' || name === 'share' ? !user : !(await entitlement(user?.id ?? null, t)).entitled) {
+  // Progress needs only sign-in, so a subscription that lapses mid-film still saves the resume point.
+  if (name === 'play' || name === 'complete' ? !(await entitlement(user?.id ?? null, t)).entitled : !user) {
     throw createError({ statusCode: 403, statusMessage: 'Not allowed' })
   }
   const { error } = await getServiceClient().rpc('cinema_track' as never, {
