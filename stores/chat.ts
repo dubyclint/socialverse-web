@@ -138,16 +138,25 @@ export const useChatStore = defineStore('chat', {
       }
       const list = this.messages.get(chatId) || []
       const byId = new Map(list.map(m => [m.id, m]))
-      let changed = false
-      const next = list.map((m) => {
-        if (!m.replyTo?.e2ee || m.replyTo.content) return m
-        const original = byId.get(m.replyTo.id)
-        if (original?.e2eeState !== 'ok') return m
-        changed = true
-        return { ...m, replyTo: { ...m.replyTo, content: original.content } }
-      })
-      if (changed) {
-        this.messages.set(chatId, next)
+      const quoted = new Map<string, string>()
+      for (const m of list) {
+        const q = m.replyTo
+        if (!q?.e2ee || q.content || quoted.has(q.id)) continue
+        const original = byId.get(q.id)
+        if (original?.e2eeState === 'ok') quoted.set(q.id, original.content)
+        else if (uid && !original && !decrypting.has(`q:${q.id}`)) {
+          // The quoted message is older than the loaded page: decrypt the quote's own ciphertext.
+          decrypting.add(`q:${q.id}`)
+          const { e2eeDecrypt } = await import('~/composables/use-e2ee')
+          const content = await e2eeDecrypt(uid, { id: q.id, chatId, senderId: q.senderId, timestamp: 0, e2ee: q.e2ee }).catch(() => null)
+          decrypting.delete(`q:${q.id}`)
+          if (content && typeof content.body === 'string') quoted.set(q.id, content.body)
+        }
+      }
+      if (quoted.size) {
+        this.messages.set(chatId, (this.messages.get(chatId) || []).map(m => (m.replyTo && quoted.has(m.replyTo.id) && !m.replyTo.content
+          ? { ...m, replyTo: { ...m.replyTo, content: quoted.get(m.replyTo.id)! } }
+          : m)))
         this.cacheChatState()
       }
     },
