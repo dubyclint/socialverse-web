@@ -342,11 +342,13 @@ export const registerCallHandlers = (ctx: CallContext) => {
   })
 
   // Room token for someone who has joined (answered) a LiveKit call. The room name is the call id.
-  socket.on('call:livekit-token', async (data: { callId?: string }, ack?: (result: unknown) => void) => {
+  socket.on('call:livekit-token', async (data: { callId?: string, e2ee?: boolean }, ack?: (result: unknown) => void) => {
     const userId = socket.userId
     const call = data?.callId ? liveCalls.get(data.callId) : undefined
     if (!userId || !call || !call.joined.has(userId)) return ack?.({ success: false, error: 'Not on this call' })
     if (call.provider !== 'livekit' || !livekitAvailable()) return ack?.({ success: false, provider: call.provider, error: 'LiveKit unavailable' })
+    // An app without media encryption couldn't play encrypted tracks: refusing it moves the call to WebRTC.
+    if (data.e2ee !== true) return ack?.({ success: false, provider: call.provider, error: 'Update the app for encrypted calls' })
     try {
       const [me] = await lookupPeople(admin, [userId])
       ack?.({

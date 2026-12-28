@@ -821,7 +821,7 @@ export const useWebrtcCall = () => {
     const stillHere = () => call.value?.id === current.id && provider.value === 'livekit' && livekitJoining === current.id
     const access = await new Promise<LivekitAccess>(resolve => {
       const timer = setTimeout(() => resolve({ success: false, error: 'token timeout' }), 5000)
-      socket?.emit('call:livekit-token', { callId: current.id }, (res: LivekitAccess) => {
+      socket?.emit('call:livekit-token', { callId: current.id, e2ee: true }, (res: LivekitAccess) => {
         clearTimeout(timer)
         resolve(res ?? { success: false })
       })
