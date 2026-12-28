@@ -52,7 +52,7 @@ const buildHls = async (id: string, src: string, info: Awaited<ReturnType<typeof
     const dir = join(work, r.name)
     await run('mkdir', ['-p', dir])
     await ffmpeg(['-y', '-i', src, '-map', '0:v:0', ...(info.hasAudio ? ['-map', '0:a:0'] : []),
-      '-vf', `scale=-2:${height}`, '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'main', '-pix_fmt', 'yuv420p',
+      '-vf', `scale=-2:'trunc(min(ih,${height})/2)*2'`, '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'main', '-pix_fmt', 'yuv420p',
       '-b:v', `${r.video}k`, '-maxrate', `${Math.round(r.video * 1.15)}k`, '-bufsize', `${r.video * 2}k`,
       '-g', '48', '-keyint_min', '48', '-sc_threshold', '0',
       ...(info.hasAudio ? ['-c:a', 'aac', '-b:a', `${r.audio}k`, '-ac', '2'] : []),
