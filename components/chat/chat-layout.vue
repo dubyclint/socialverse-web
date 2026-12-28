@@ -642,16 +642,26 @@ const saveOutbox = () => {
   try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(outbox.value)) } catch { /* storage full or disabled */ }
 }
 const isNetworkFailure = (error?: string) => !navigator.onLine || error === 'Timed out' || error === 'No acknowledgement'
-// Direct chats: text is end-to-end encrypted when the other person has an encryption device; the outbox
+// Direct and group chats: text and files are end-to-end encrypted when every member has an encryption device; the outbox
 // holds the plain text only on this device. A network error while encrypting retries; it never sends plain text.
+/** Who a chat's messages are encrypted for: the contact of a direct chat or every member of a group (Pages excluded). */
+const e2eeMembers = (chat?: Chat): string[] | null => {
+  if (!chat || chat.pageId) return null
+  if (chat.isGroup || chat.type === 'group') {
+    const ids = (chat.members ?? []).map(m => m.userId).filter(Boolean)
+    return ids.length && ids.length <= 100 ? ids : null
+  }
+  return chat.userId ? [chat.userId] : null
+}
 const seal = async (item: OutboxItem): Promise<OutboxItem['payload'] | null> => {
   const p = item.payload
   const chat = chatStore.chats.get(item.chatId)
   const uid = currentUserId.value
-  if (p.e2ee || p.viewOnce || !uid || !chat?.userId || chat.pageId || chat.isGroup || chat.type === 'group') return p
+  const members = e2eeMembers(chat)
+  if (p.e2ee || p.viewOnce || !uid || !members) return p
   if (p.e2eeFiles?.length) {
     try {
-      const sealed = await e2eeEncrypt(uid, item.chatId, [chat.userId], { msgtype: 'm.file', body: p.content, files: p.e2eeFiles })
+      const sealed = await e2eeEncrypt(uid, item.chatId, members, { msgtype: 'm.file', body: p.content, files: p.e2eeFiles })
       // File keys never leave the device in the clear: without encryption the files simply can't be opened.
       const { e2eeFiles: _keys, ...rest } = p
       return sealed ? { ...rest, content: '', e2ee: sealed } : rest
@@ -661,7 +671,7 @@ const seal = async (item: OutboxItem): Promise<OutboxItem['payload'] | null> => 
   }
   if (!p.content || p.attachments?.length) return p
   try {
-    const sealed = await e2eeEncrypt(uid, item.chatId, [chat.userId], { msgtype: 'm.text', body: p.content })
+    const sealed = await e2eeEncrypt(uid, item.chatId, members, { msgtype: 'm.text', body: p.content })
     return sealed ? { ...p, content: '', e2ee: sealed } : p
   } catch {
     return null

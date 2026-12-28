@@ -1309,13 +1309,16 @@ const uploadBlob = async (blob, filename) => {
   }
 }
 
-/** Direct chats whose contact has an encryption device get end-to-end encrypted files and voice notes. */
+/** Direct and group chats whose members all have an encryption device get end-to-end encrypted files and voice notes. */
 const encryptTarget = async () => {
   const c = props.chat
   const me = useSupabaseUser().value?.id
-  if (!me || !c?.userId || c.pageId || c.isGroup || c.type === 'group') return false
+  if (!me || !c || c.pageId) return false
+  const group = c.isGroup || c.type === 'group'
+  const members = group ? (c.members ?? []).map(m => m.userId).filter(Boolean) : [c.userId].filter(Boolean)
+  if (!members.length || members.length > 100) return false
   const { e2eeCanEncrypt } = await import('~/composables/use-e2ee')
-  return await e2eeCanEncrypt(me, [c.userId]).catch(() => false)
+  return await e2eeCanEncrypt(me, members).catch(() => false)
 }
 
 /** Encrypts on this device (AES-256-GCM) and uploads only ciphertext; the key goes inside the encrypted message. */
