@@ -825,7 +825,8 @@
     "allow_sound": "Let others use this sound in their posts (15-second clips, credited to you)",
     "sound_reuse_on": "Sound reuse on",
     "sound_reuse_off": "Sound reuse off",
-    "sound_credit": "Sound"
+    "sound_credit": "Sound",
+    "original_track": "original music video"
   },
   "veep": {
     "tab_veep": "Veep",
