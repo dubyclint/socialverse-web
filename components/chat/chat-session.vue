@@ -1195,8 +1195,17 @@ const startVideoCall = () => {
   })
 }
 
+let voiceEncrypt = false
 const startVoiceRecording = async () => {
   if (isRecording.value || mediaRecorder.value) return
+
+  // Checked before recording, so a failed check never throws away a recorded voice note.
+  try {
+    voiceEncrypt = await encryptTarget()
+  } catch (error) {
+    uploadError.value = error?.message || 'Could not check encryption'
+    return
+  }
 
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -1247,13 +1256,7 @@ const stopVoiceRecording = async () => {
   if (!blob.size) return
 
   const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm'
-  let encrypt
-  try {
-    encrypt = await encryptTarget()
-  } catch (error) {
-    uploadError.value = error?.message || 'Could not check encryption'
-    return
-  }
+  const encrypt = voiceEncrypt
   const sealedVoice = encrypt ? await uploadSealed(blob, `voice-note.${ext}`, 'audio') : null
   const uploaded = encrypt ? sealedVoice?.url : await uploadBlob(blob, `voice-note-${Date.now()}.${ext}`)
   if (!uploaded) return
