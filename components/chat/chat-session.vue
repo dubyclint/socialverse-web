@@ -1196,12 +1196,14 @@ const startVideoCall = () => {
 }
 
 let voiceEncrypt = false
+let voiceChatId = ''
 const startVoiceRecording = async () => {
   if (isRecording.value || mediaRecorder.value) return
 
   // Checked before recording, so a failed check never throws away a recorded voice note.
   try {
     voiceEncrypt = await encryptTarget()
+    voiceChatId = props.chat.id
   } catch (error) {
     uploadError.value = error?.message || 'Could not check encryption'
     return
@@ -1256,6 +1258,11 @@ const stopVoiceRecording = async () => {
   if (!blob.size) return
 
   const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm'
+  // The encryption decision belongs to the chat the note was recorded in.
+  if (props.chat.id !== voiceChatId) {
+    uploadError.value = 'You switched chats, so the voice note was not sent'
+    return
+  }
   const encrypt = voiceEncrypt
   const sealedVoice = encrypt ? await uploadSealed(blob, `voice-note.${ext}`, 'audio') : null
   const uploaded = encrypt ? sealedVoice?.url : await uploadBlob(blob, `voice-note-${Date.now()}.${ext}`)
