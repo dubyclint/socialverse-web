@@ -58,6 +58,8 @@ export const STORAGE_CONFIG: any = {
         'image/webp',
         'image/gif',
         'image/heic',
+        // End-to-end encrypted attachments (.e2ee ciphertext)
+        'application/octet-stream',
         'video/mp4',
         'video/webm',
         'video/quicktime',
@@ -331,7 +333,8 @@ const ALLOWED_EXTENSIONS = new Set(Object.values({
   image: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
   video: ['.mp4', '.webm', '.mov'],
   audio: ['.mp3', '.ogg', '.weba', '.m4a', '.wav'],
-  document: ['.pdf']
+  document: ['.pdf'],
+  encrypted: ['.e2ee']
 }).flat())
 
 /**
@@ -371,6 +374,11 @@ export function validateFile(
         valid: false,
         error: `File extension ${extension || '(none)'} is not allowed`
       }
+    }
+
+    // Opaque ciphertext only as an encrypted chat attachment, and .e2ee only as ciphertext.
+    if ((mimeType === 'application/octet-stream') !== (extension === '.e2ee')) {
+      return { valid: false, error: 'Encrypted files must be .e2ee' }
     }
 
     // Check size (a bucket may cap specific mime types lower than its default)

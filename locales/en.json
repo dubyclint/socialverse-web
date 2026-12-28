@@ -96,7 +96,10 @@
     "selectChat": "Select a chat to start messaging",
     "messageTo": "Message {name}",
     "editMessage": "Edit message...",
-    "searchConversations": "Search conversations"
+    "searchConversations": "Search conversations",
+    "decryptingFile": "Decrypting…",
+    "fileUnavailable": "Encrypted file could not be opened",
+    "encryptedFile": "Encrypted attachment"
   },
   "feed": {
     "searchPlaceholder": "Search posts, people..."

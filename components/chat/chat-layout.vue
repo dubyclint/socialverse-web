@@ -1,7 +1,13 @@
 <template>
-  <div class="chat-layout" :class="{ 'in-chat': chatStore.currentChatId }">
+  <div
+    class="chat-layout"
+    :class="{ 'in-chat': chatStore.currentChatId }"
+  >
     <!-- Connection Status Indicator -->
-    <div v-if="!chatStore.isConnected" class="connection-banner">
+    <div
+      v-if="!chatStore.isConnected"
+      class="connection-banner"
+    >
       <Icon name="alert-circle" />
       <span>Connecting to chat...</span>
     </div>
@@ -10,26 +16,46 @@
     <div class="chat-header">
       <div class="header-left">
         <h1>{{ $t('chat.messages') }}</h1>
-        <span class="online-count" v-if="chatStore.onlineUsersCount > 0">
+        <span
+          v-if="chatStore.onlineUsersCount > 0"
+          class="online-count"
+        >
           {{ chatStore.onlineUsersCount }} online
         </span>
       </div>
       <div class="header-right">
-        <div class="balance-display" v-if="chatStore.userBalance > 0">
-          <Icon name="gift" size="18" />
+        <div
+          v-if="chatStore.userBalance > 0"
+          class="balance-display"
+        >
+          <Icon
+            name="gift"
+            size="18"
+          />
           <span>{{ chatStore.userBalance }} PEW</span>
         </div>
-        <button @click="openNewChat" class="btn-icon" title="New Chat">
+        <button
+          class="btn-icon"
+          title="New Chat"
+          @click="openNewChat"
+        >
           <Icon name="plus" />
         </button>
-        <button @click="openSettings" class="btn-icon" title="Settings">
+        <button
+          class="btn-icon"
+          title="Settings"
+          @click="openSettings"
+        >
           <Icon name="settings" />
         </button>
       </div>
     </div>
 
     <!-- Main Content -->
-    <div class="chat-content" :class="{ 'has-active': chatStore.currentChatId }">
+    <div
+      class="chat-content"
+      :class="{ 'has-active': chatStore.currentChatId }"
+    >
       <!-- Chat List Sidebar -->
       <div class="chat-sidebar">
         <!-- Search Bar -->
@@ -40,12 +66,15 @@
             type="text" 
             :placeholder="$t('chat.searchChats')"
             @input="filterChats"
-          />
+          >
         </div>
 
         <!-- Chat List -->
         <div class="chat-list">
-          <div v-if="filteredChats.length === 0" class="empty-state">
+          <div
+            v-if="filteredChats.length === 0"
+            class="empty-state"
+          >
             <p>No chats yet. Start a conversation!</p>
           </div>
 
@@ -57,27 +86,48 @@
             @click="selectChat(chat.id)"
           >
             <!-- Chat Avatar -->
-            <div class="chat-avatar" :class="{ 'status-ring': hasUnseen(chat.userId) }" @click.stop="hasUnseen(chat.userId) ? navigateTo(`/status?u=${chat.userId}`) : selectChat(chat.id)">
+            <div
+              class="chat-avatar"
+              :class="{ 'status-ring': hasUnseen(chat.userId) }"
+              @click.stop="hasUnseen(chat.userId) ? navigateTo(`/status?u=${chat.userId}`) : selectChat(chat.id)"
+            >
               <img 
                 :src="chat.avatar || '/default-avatar.svg'"
                 :alt="chat.name"
+              >
+              <div
+                v-if="isUserOnline(chat)"
+                class="online-indicator"
               />
-              <div v-if="isUserOnline(chat)" class="online-indicator"></div>
             </div>
 
             <!-- Chat Info -->
             <div class="chat-info">
               <div class="chat-header-row">
-                <h3>{{ chat.name }}<VerifiedBadge v-if="chat.isVerified" :type="chat.verifiedType" :size="16" /></h3>
-                <span v-if="chat.lastMessageTime" class="time">
+                <h3>
+                  {{ chat.name }}<VerifiedBadge
+                    v-if="chat.isVerified"
+                    :type="chat.verifiedType"
+                    :size="16"
+                  />
+                </h3>
+                <span
+                  v-if="chat.lastMessageTime"
+                  class="time"
+                >
                   {{ formatTime(chat.lastMessageTime) }}
                 </span>
               </div>
-              <p class="last-message">{{ chat.lastMessage || 'No messages yet' }}</p>
+              <p class="last-message">
+                {{ chat.lastMessage || 'No messages yet' }}
+              </p>
             </div>
 
             <!-- Unread Badge -->
-            <div v-if="(chatStore.unreadCounts.get(chat.id) ?? 0) > 0" class="unread-badge">
+            <div
+              v-if="(chatStore.unreadCounts.get(chat.id) ?? 0) > 0"
+              class="unread-badge"
+            >
               {{ (chatStore.unreadCounts.get(chat.id) ?? 0) > 99 ? '99+' : chatStore.unreadCounts.get(chat.id) }}
             </div>
           </div>
@@ -86,8 +136,14 @@
 
       <!-- Chat Session -->
       <div class="chat-session">
-        <div v-if="!chatStore.currentChatId" class="empty-chat">
-          <Icon name="message-circle" size="64" />
+        <div
+          v-if="!chatStore.currentChatId"
+          class="empty-chat"
+        >
+          <Icon
+            name="message-circle"
+            size="64"
+          />
           <h2>{{ $t('chat.selectChat') }}</h2>
           <p>Choose a conversation from the list or start a new one</p>
         </div>
@@ -97,7 +153,7 @@
           :chat="currentChat"
           :current-user="{ id: currentUserId }"
           :messages="chatStore.currentChatMessages"
-          :typingUsers="chatStore.currentChatTypingUsers"
+          :typing-users="chatStore.currentChatTypingUsers"
           :translations="chatStore.currentChatTranslations"
           :gifts="chatStore.currentChatGifts"
           @send-message="sendMessage"
@@ -117,18 +173,48 @@
     </div>
 
     <!-- Modals -->
-    <div v-if="forwarding" class="new-chat-overlay" @click.self="forwarding = null">
+    <div
+      v-if="forwarding"
+      class="new-chat-overlay"
+      @click.self="forwarding = null"
+    >
       <div class="new-chat-modal">
         <div class="new-chat-header">
           <h3>Forward to…</h3>
-          <button class="btn-icon" @click="forwarding = null"><Icon name="x" /></button>
+          <button
+            class="btn-icon"
+            @click="forwarding = null"
+          >
+            <Icon name="x" />
+          </button>
         </div>
-        <input v-model="forwardSearch" class="new-chat-search" type="text" :placeholder="$t('chat.searchConversations')" />
-        <p v-if="forwardError" class="new-chat-hint">{{ forwardError }}</p>
+        <input
+          v-model="forwardSearch"
+          class="new-chat-search"
+          type="text"
+          :placeholder="$t('chat.searchConversations')"
+        >
+        <p
+          v-if="forwardError"
+          class="new-chat-hint"
+        >
+          {{ forwardError }}
+        </p>
         <ul class="new-chat-results">
-          <li v-for="target in forwardTargets" :key="target.id">
-            <button class="new-chat-result" :disabled="forwardSent.has(target.id)" @click="forwardTo(target.id)">
-              <img :src="target.avatar || '/default-avatar.svg'" alt="" class="new-chat-avatar" />
+          <li
+            v-for="target in forwardTargets"
+            :key="target.id"
+          >
+            <button
+              class="new-chat-result"
+              :disabled="forwardSent.has(target.id)"
+              @click="forwardTo(target.id)"
+            >
+              <img
+                :src="target.avatar || '/default-avatar.svg'"
+                alt=""
+                class="new-chat-avatar"
+              >
               <span class="new-chat-name">{{ target.name }}</span>
               <span class="new-chat-username">{{ forwardSent.has(target.id) ? 'Sent' : target.type === 'group' ? 'Group' : '' }}</span>
             </button>
@@ -137,68 +223,144 @@
       </div>
     </div>
 
-    <div v-if="showNewChat" class="new-chat-overlay" @click.self="closeNewChat">
+    <div
+      v-if="showNewChat"
+      class="new-chat-overlay"
+      @click.self="closeNewChat"
+    >
       <div class="new-chat-modal">
         <div class="new-chat-header">
           <h3>New chat</h3>
-          <button class="btn-icon" @click="closeNewChat"><Icon name="x" /></button>
+          <button
+            class="btn-icon"
+            @click="closeNewChat"
+          >
+            <Icon name="x" />
+          </button>
         </div>
-        <button type="button" class="new-chat-option" @click="closeNewChat(); openGroupCreator()">
-          <span class="new-chat-option-icon"><Icon name="users" size="18" /></span>
+        <button
+          type="button"
+          class="new-chat-option"
+          @click="closeNewChat(); openGroupCreator()"
+        >
+          <span class="new-chat-option-icon"><Icon
+            name="users"
+            size="18"
+          /></span>
           <span class="new-chat-option-text"><strong>Create new group</strong><small>Pick members, name and photo</small></span>
-          <Icon name="chevron-right" size="16" class="new-chat-chevron" />
+          <Icon
+            name="chevron-right"
+            size="16"
+            class="new-chat-chevron"
+          />
         </button>
         <div class="new-chat-search-wrap">
-          <Icon name="search" size="16" />
+          <Icon
+            name="search"
+            size="16"
+          />
           <input
             v-model="userSearch"
             class="new-chat-search"
             type="search"
             placeholder="Search friends, contacts or conversations"
             @input="searchUsers"
-          />
+          >
         </div>
         <div class="new-chat-body">
           <template v-if="conversationResults.length">
-            <h4 class="new-chat-section">Conversations</h4>
+            <h4 class="new-chat-section">
+              Conversations
+            </h4>
             <ul class="new-chat-results">
-              <li v-for="chat in conversationResults" :key="chat.id">
-                <button class="new-chat-result" @click="closeNewChat(); selectChat(chat.id)">
-                  <img :src="chat.avatar || '/default-avatar.svg'" alt="" class="new-chat-avatar" />
+              <li
+                v-for="chat in conversationResults"
+                :key="chat.id"
+              >
+                <button
+                  class="new-chat-result"
+                  @click="closeNewChat(); selectChat(chat.id)"
+                >
+                  <img
+                    :src="chat.avatar || '/default-avatar.svg'"
+                    alt=""
+                    class="new-chat-avatar"
+                  >
                   <span class="new-chat-text"><span class="new-chat-name">{{ chat.name }}</span><span class="new-chat-username">{{ chat.type === 'group' ? 'Group' : chat.lastMessage || 'Direct message' }}</span></span>
                 </button>
               </li>
             </ul>
           </template>
-          <h4 class="new-chat-section">{{ userSearch.trim() ? 'Friends & contacts' : 'Your friends & contacts' }}</h4>
-          <p v-if="isSearching" class="new-chat-hint">Searching…</p>
-          <p v-else-if="userResults.length === 0" class="new-chat-hint">
+          <h4 class="new-chat-section">
+            {{ userSearch.trim() ? 'Friends & contacts' : 'Your friends & contacts' }}
+          </h4>
+          <p
+            v-if="isSearching"
+            class="new-chat-hint"
+          >
+            Searching…
+          </p>
+          <p
+            v-else-if="userResults.length === 0"
+            class="new-chat-hint"
+          >
             No one in your contacts matches. Direct messages are limited to people you follow, your
             contacts and existing conversations — use Find Friends to meet someone new.
           </p>
           <ul class="new-chat-results">
-            <li v-for="result in userResults" :key="result.user_id">
-              <button class="new-chat-result" :disabled="isStartingChat" @click="startDirectChat(result.user_id)">
-                <img :src="result.avatar_url || '/default-avatar.svg'" alt="" class="new-chat-avatar" />
+            <li
+              v-for="result in userResults"
+              :key="result.user_id"
+            >
+              <button
+                class="new-chat-result"
+                :disabled="isStartingChat"
+                @click="startDirectChat(result.user_id)"
+              >
+                <img
+                  :src="result.avatar_url || '/default-avatar.svg'"
+                  alt=""
+                  class="new-chat-avatar"
+                >
                 <span class="new-chat-text"><span class="new-chat-name">{{ result.display_name || result.username }}</span><span class="new-chat-username">@{{ result.username }}</span></span>
-                <Icon name="message-circle" size="16" class="new-chat-chevron" />
+                <Icon
+                  name="message-circle"
+                  size="16"
+                  class="new-chat-chevron"
+                />
               </button>
             </li>
           </ul>
 
-        <div v-if="suggestions.length" class="new-chat-suggestions">
-          <h4 class="new-chat-section">Suggestions</h4>
-          <ul class="new-chat-results">
-            <li v-for="person in suggestions" :key="person.id">
-              <NuxtLink class="new-chat-result" :to="`/profile/${person.username}`" @click="closeNewChat">
-                <img :src="person.avatar_url || '/default-avatar.svg'" alt="" class="new-chat-avatar" />
-                <span class="new-chat-text"><span class="new-chat-name">{{ person.full_name }}</span><span class="new-chat-username">
-                  {{ person.mutual_count ? `${person.mutual_count} mutual` : person.location || `@${person.username}` }}
-                </span></span>
-              </NuxtLink>
-            </li>
-          </ul>
-        </div>
+          <div
+            v-if="suggestions.length"
+            class="new-chat-suggestions"
+          >
+            <h4 class="new-chat-section">
+              Suggestions
+            </h4>
+            <ul class="new-chat-results">
+              <li
+                v-for="person in suggestions"
+                :key="person.id"
+              >
+                <NuxtLink
+                  class="new-chat-result"
+                  :to="`/profile/${person.username}`"
+                  @click="closeNewChat"
+                >
+                  <img
+                    :src="person.avatar_url || '/default-avatar.svg'"
+                    alt=""
+                    class="new-chat-avatar"
+                  >
+                  <span class="new-chat-text"><span class="new-chat-name">{{ person.full_name }}</span><span class="new-chat-username">
+                    {{ person.mutual_count ? `${person.mutual_count} mutual` : person.location || `@${person.username}` }}
+                  </span></span>
+                </NuxtLink>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -226,6 +388,7 @@ import { useChat } from '~/composables/use-chat'
 import { useWebrtcCall } from '~/composables/use-webrtc-call'
 import type { ApiResponse } from '~/types/api'
 import type { Chat, ChatMessage, QuotedMessage } from '~/types/chat'
+import type { E2eeFile } from '~/utils/e2ee-file'
 
 interface SendMessagePayload {
   content: string
@@ -235,6 +398,8 @@ interface SendMessagePayload {
   messageType?: ChatMessage['messageType']
   viewOnce?: { path: string, kind: 'image' | 'video' }
   chatId?: string
+  /** Keys of end-to-end encrypted attachments; sent only inside the encrypted message. */
+  e2eeFiles?: E2eeFile[]
 }
 
 interface DirectoryUser {
@@ -448,6 +613,7 @@ const sendMessage = async (payload: string | SendMessagePayload) => {
     senderName: 'You',
     content,
     attachments,
+    e2eeFiles: object?.e2eeFiles,
     replyTo: object?.replyTo,
     timestamp: Date.now(),
     messageType,
@@ -461,14 +627,14 @@ const sendMessage = async (payload: string | SendMessagePayload) => {
   outbox.value.push({
     chatId,
     tempId,
-    payload: { content, recipientId: object?.recipientId, attachments, replyToId: object?.replyTo?.id, messageType, tempId, viewOnce }
+    payload: { content, recipientId: object?.recipientId, attachments, replyToId: object?.replyTo?.id, messageType, tempId, viewOnce, e2eeFiles: object?.e2eeFiles }
   })
   saveOutbox()
   await flushOutbox()
 }
 
 // Offline-safe FIFO outbox: one message at a time, next only after the server acks.
-interface OutboxItem { chatId: string, tempId: string, payload: Parameters<typeof emitMessage>[1] }
+interface OutboxItem { chatId: string, tempId: string, payload: Parameters<typeof emitMessage>[1] & { e2eeFiles?: E2eeFile[] } }
 const OUTBOX_KEY = 'viorp-chat-outbox'
 const outbox = ref<OutboxItem[]>([])
 let flushing = false
@@ -482,7 +648,18 @@ const seal = async (item: OutboxItem): Promise<OutboxItem['payload'] | null> => 
   const p = item.payload
   const chat = chatStore.chats.get(item.chatId)
   const uid = currentUserId.value
-  if (p.e2ee || !p.content || p.attachments?.length || p.viewOnce || !uid || !chat?.userId || chat.pageId || chat.isGroup || chat.type === 'group') return p
+  if (p.e2ee || p.viewOnce || !uid || !chat?.userId || chat.pageId || chat.isGroup || chat.type === 'group') return p
+  if (p.e2eeFiles?.length) {
+    try {
+      const sealed = await e2eeEncrypt(uid, item.chatId, [chat.userId], { msgtype: 'm.file', body: p.content, files: p.e2eeFiles })
+      // File keys never leave the device in the clear: without encryption the files simply can't be opened.
+      const { e2eeFiles: _keys, ...rest } = p
+      return sealed ? { ...rest, content: '', e2ee: sealed } : rest
+    } catch {
+      return null
+    }
+  }
+  if (!p.content || p.attachments?.length) return p
   try {
     const sealed = await e2eeEncrypt(uid, item.chatId, [chat.userId], { msgtype: 'm.text', body: p.content })
     return sealed ? { ...p, content: '', e2ee: sealed } : p
@@ -505,7 +682,8 @@ const flushOutbox = async () => {
         item.payload = sealed
         saveOutbox()
       }
-      const ack = await emitMessage(item.chatId, item.payload)
+      const { e2eeFiles: _keys, ...wire } = item.payload
+      const ack = await emitMessage(item.chatId, wire)
       if (!ack.success && isNetworkFailure(ack.error)) {
         setTimeout(() => { void flushOutbox() }, 5000)
         break

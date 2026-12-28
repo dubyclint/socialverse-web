@@ -2,7 +2,14 @@
 <!-- UPDATED MESSAGE BUBBLE COMPONENT WITH PEWGIFT INTEGRATION -->
 
 <template>
-  <div class="message-bubble" :class="messageClasses" :style="senderStyle" @contextmenu="handleContextMenu" @click="toggleActions" @dblclick="openActions">
+  <div
+    class="message-bubble"
+    :class="messageClasses"
+    :style="senderStyle"
+    @contextmenu="handleContextMenu"
+    @click="toggleActions"
+    @dblclick="openActions"
+  >
     <!-- Sender Avatar (for group chats) -->
     <NuxtLink
       v-if="showAvatar && !isOwn"
@@ -11,22 +18,49 @@
       @click.prevent="avatarClick"
       @dblclick.prevent="openLightbox(message.senderAvatar || '/default-avatar.svg')"
     >
-      <img :src="message.senderAvatar || '/default-avatar.svg'" :alt="message.senderName" />
-      <PresenceDot v-if="!message.senderPageId" :user-id="message.senderId" :size="9" />
+      <img
+        :src="message.senderAvatar || '/default-avatar.svg'"
+        :alt="message.senderName"
+      >
+      <PresenceDot
+        v-if="!message.senderPageId"
+        :user-id="message.senderId"
+        :size="9"
+      />
     </NuxtLink>
 
     <!-- Message Content -->
     <div class="message-content">
       <!-- Sender Name (for group chats) -->
-      <div v-if="showSenderName && !isOwn" class="sender-name">
+      <div
+        v-if="showSenderName && !isOwn"
+        class="sender-name"
+      >
         {{ message.senderName }}
-        <VerifiedBadge v-if="message.senderVerified" :type="message.senderVerifiedType" :size="14" />
+        <VerifiedBadge
+          v-if="message.senderVerified"
+          :type="message.senderVerifiedType"
+          :size="14"
+        />
       </div>
-      <div v-if="message.forwarded && !isDeleted" class="forwarded-label">
-        <Icon name="forward" size="12" /> Forwarded
+      <div
+        v-if="message.forwarded && !isDeleted"
+        class="forwarded-label"
+      >
+        <Icon
+          name="forward"
+          size="12"
+        /> Forwarded
       </div>
-      <div v-if="message.e2ee && !isDeleted" class="forwarded-label" title="End-to-end encrypted">
-        <Icon name="lock" size="12" /> Encrypted
+      <div
+        v-if="message.e2ee && !isDeleted"
+        class="forwarded-label"
+        title="End-to-end encrypted"
+      >
+        <Icon
+          name="lock"
+          size="12"
+        /> Encrypted
       </div>
 
       <!-- View Once: no preview and no file URL in the chat; opening is a one-time server call -->
@@ -43,8 +77,72 @@
       </button>
 
       <!-- Attachments -->
-      <div v-if="attachments.length" class="message-attachments">
-        <template v-for="url in attachments" :key="url">
+      <!-- End-to-end encrypted attachments, decrypted on this device -->
+      <div
+        v-if="sealedFiles.length"
+        class="message-attachments"
+      >
+        <template
+          v-for="f in sealedFiles"
+          :key="f.url"
+        >
+          <span
+            v-if="!openedFiles[f.url]"
+            class="attachment-file"
+          >🔒 {{ t('chat.decryptingFile', 'Decrypting…') }}</span>
+          <span
+            v-else-if="openedFiles[f.url] === 'error'"
+            class="attachment-file"
+          >🔒 {{ t('chat.fileUnavailable', 'Encrypted file could not be opened') }}</span>
+          <img
+            v-else-if="f.kind === 'image'"
+            :src="openedFiles[f.url]"
+            alt=""
+            class="attachment-image"
+            title="Tap to view full photo"
+            @click.stop="openLightbox(openedFiles[f.url]!)"
+          >
+          <video
+            v-else-if="f.kind === 'video'"
+            :src="openedFiles[f.url]"
+            controls
+            playsinline
+            class="attachment-video"
+          />
+          <audio
+            v-else-if="f.kind === 'audio'"
+            :src="openedFiles[f.url]"
+            controls
+            class="attachment-audio"
+          />
+          <a
+            v-else
+            :href="openedFiles[f.url]"
+            :download="f.name"
+            class="attachment-file"
+          >
+            <Icon
+              name="paperclip"
+              size="16"
+            />
+            {{ f.name }}
+          </a>
+        </template>
+      </div>
+      <div
+        v-else-if="message.e2ee && attachments.length"
+        class="message-attachments"
+      >
+        <span class="attachment-file">🔒 {{ t('chat.encryptedFile', 'Encrypted attachment') }}</span>
+      </div>
+      <div
+        v-else-if="attachments.length"
+        class="message-attachments"
+      >
+        <template
+          v-for="url in attachments"
+          :key="url"
+        >
           <img
             v-if="kindOf(url) === 'image'"
             :src="url"
@@ -52,28 +150,40 @@
             class="attachment-image"
             title="Tap to view full photo"
             @click.stop="openLightbox(url)"
-          />
+          >
           <video
             v-else-if="kindOf(url) === 'video'"
             :src="url"
             controls
             playsinline
             class="attachment-video"
-          ></video>
+          />
           <audio
             v-else-if="kindOf(url) === 'audio'"
             :src="url"
             controls
             class="attachment-audio"
-          ></audio>
-          <a v-else :href="url" target="_blank" rel="noopener" class="attachment-file">
-            <Icon name="paperclip" size="16" />
+          />
+          <a
+            v-else
+            :href="url"
+            target="_blank"
+            rel="noopener"
+            class="attachment-file"
+          >
+            <Icon
+              name="paperclip"
+              size="16"
+            />
             {{ fileName(url) }}
           </a>
         </template>
       </div>
 
-      <div v-if="message.gift && !isDeleted" class="gift-card">
+      <div
+        v-if="message.gift && !isDeleted"
+        class="gift-card"
+      >
         <span class="gift-card-icon">🎁</span>
         <span class="gift-card-body">
           <strong>{{ message.gift.name }}<template v-if="message.gift.quantity > 1"> ×{{ message.gift.quantity }}</template></strong>
@@ -81,44 +191,106 @@
         </span>
       </div>
 
-      <div v-if="contactCard && !isDeleted" class="contact-card">
-        <span class="contact-card-avatar"><Icon name="user" size="20" /></span>
+      <div
+        v-if="contactCard && !isDeleted"
+        class="contact-card"
+      >
+        <span class="contact-card-avatar"><Icon
+          name="user"
+          size="20"
+        /></span>
         <span class="contact-card-body">
           <strong>{{ contactCard.name }}</strong>
           <span>{{ contactCard.phone }}</span>
         </span>
-        <a :href="`tel:${contactCard.phone.replace(/[^+\d]/g, '')}`" class="contact-card-action" title="Call" @click.stop><Icon name="phone" size="16" /></a>
-        <button type="button" class="contact-card-action" title="Copy number" @click.stop="copyContact"><Icon name="copy" size="16" /></button>
+        <a
+          :href="`tel:${contactCard.phone.replace(/[^+\d]/g, '')}`"
+          class="contact-card-action"
+          title="Call"
+          @click.stop
+        ><Icon
+          name="phone"
+          size="16"
+        /></a>
+        <button
+          type="button"
+          class="contact-card-action"
+          title="Copy number"
+          @click.stop="copyContact"
+        >
+          <Icon
+            name="copy"
+            size="16"
+          />
+        </button>
       </div>
 
       <!-- Main Message -->
-      <div v-if="!contactCard && (message.content || isDeleted || message.replyTo)" class="message-text">
-        <div v-if="statusReply && !isDeleted" class="quoted-message status-quote">
-          <span class="quoted-bar"></span>
+      <div
+        v-if="!contactCard && (message.content || isDeleted || message.replyTo)"
+        class="message-text"
+      >
+        <div
+          v-if="statusReply && !isDeleted"
+          class="quoted-message status-quote"
+        >
+          <span class="quoted-bar" />
           <span class="quoted-body">
             <strong class="quoted-sender">Status</strong>
             <span class="quoted-text">{{ statusReply.preview }}</span>
           </span>
         </div>
-        <div v-if="message.replyTo && !isDeleted" class="quoted-message">
-          <span class="quoted-bar"></span>
+        <div
+          v-if="message.replyTo && !isDeleted"
+          class="quoted-message"
+        >
+          <span class="quoted-bar" />
           <span class="quoted-body">
-            <strong v-if="message.replyTo.senderName" class="quoted-sender">{{ message.replyTo.senderName }}</strong>
+            <strong
+              v-if="message.replyTo.senderName"
+              class="quoted-sender"
+            >{{ message.replyTo.senderName }}</strong>
             <span class="quoted-text">{{ quotedText }}</span>
           </span>
         </div>
-        <p v-if="isDeleted" class="deleted-text">This message was deleted</p>
-        <p v-else :class="{ 'translated-text': isTranslated }">
-          <template v-for="(seg, i) in linkSegments(isTranslated ? translatedContent : (statusReply ? statusReply.text : message.content))" :key="i">
-            <a v-if="seg.href" :href="seg.href" target="_blank" rel="noopener noreferrer nofollow" class="message-link" @click.stop="openLink(seg.href, $event)">{{ seg.text }}</a>
-            <template v-else>{{ seg.text }}</template>
+        <p
+          v-if="isDeleted"
+          class="deleted-text"
+        >
+          This message was deleted
+        </p>
+        <p
+          v-else
+          :class="{ 'translated-text': isTranslated }"
+        >
+          <template
+            v-for="(seg, i) in linkSegments(isTranslated ? translatedContent : (statusReply ? statusReply.text : message.content))"
+            :key="i"
+          >
+            <a
+              v-if="seg.href"
+              :href="seg.href"
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              class="message-link"
+              @click.stop="openLink(seg.href, $event)"
+            >{{ seg.text }}</a>
+            <template v-else>
+              {{ seg.text }}
+            </template>
           </template>
         </p>
-        <span v-if="isEdited" class="edited-badge">(edited)</span>
+        <span
+          v-if="isEdited"
+          class="edited-badge"
+        >(edited)</span>
       </div>
 
       <!-- Reactions -->
-      <div v-if="message.reactions?.length" class="message-reactions">
+      <div
+        v-if="message.reactions?.length"
+        class="message-reactions"
+      >
         <button
           v-for="reaction in message.reactions"
           :key="reaction.emoji"
@@ -131,34 +303,113 @@
       </div>
 
       <!-- Message Actions: text actions first, reactions last (WhatsApp order) -->
-      <div v-if="showActions" class="message-actions-backdrop" @click.stop="closeActions" />
-      <div v-if="showActions" class="message-actions" @click.stop="closeActions">
-        <button v-if="!isDeleted" class="action-btn reply-btn" title="Reply" @click="$emit('reply', message)">
-          Reply <Icon name="corner-up-left" size="14" />
+      <div
+        v-if="showActions"
+        class="message-actions-backdrop"
+        @click.stop="closeActions"
+      />
+      <div
+        v-if="showActions"
+        class="message-actions"
+        @click.stop="closeActions"
+      >
+        <button
+          v-if="!isDeleted"
+          class="action-btn reply-btn"
+          title="Reply"
+          @click="$emit('reply', message)"
+        >
+          Reply <Icon
+            name="corner-up-left"
+            size="14"
+          />
         </button>
-        <button v-if="!isDeleted && (message.content || attachments.length)" class="action-btn copy-btn" title="Copy" @click="copyMessage">
-          {{ copied ? 'Copied' : 'Copy' }} <Icon name="copy" size="14" />
+        <button
+          v-if="!isDeleted && (message.content || attachments.length)"
+          class="action-btn copy-btn"
+          title="Copy"
+          @click="copyMessage"
+        >
+          {{ copied ? 'Copied' : 'Copy' }} <Icon
+            name="copy"
+            size="14"
+          />
         </button>
-        <button v-if="!isDeleted && !message.gift && (message.content || attachments.length)" class="action-btn forward-btn" title="Forward" @click="$emit('forward', message)">
-          Forward <Icon name="forward" size="14" />
+        <button
+          v-if="!isDeleted && !message.gift && !sealedFiles.length && !(message.e2ee && attachments.length) && (message.content || attachments.length)"
+          class="action-btn forward-btn"
+          title="Forward"
+          @click="$emit('forward', message)"
+        >
+          Forward <Icon
+            name="forward"
+            size="14"
+          />
         </button>
-        <button v-if="message.id" class="action-btn delete-btn" title="Delete message" @click="$emit('delete', message.id)">
-          Delete <Icon name="trash-2" size="14" />
+        <button
+          v-if="message.id"
+          class="action-btn delete-btn"
+          title="Delete message"
+          @click="$emit('delete', message.id)"
+        >
+          Delete <Icon
+            name="trash-2"
+            size="14"
+          />
         </button>
-        <button v-if="!isTranslated && !isDeleted && message.content && !message.e2ee" class="action-btn translate-btn" :disabled="isTranslating" title="Translate message" @click="translateMessage">
-          {{ isTranslating ? 'Translating...' : 'Translate' }} <Icon name="globe" size="14" />
+        <button
+          v-if="!isTranslated && !isDeleted && message.content && !message.e2ee"
+          class="action-btn translate-btn"
+          :disabled="isTranslating"
+          title="Translate message"
+          @click="translateMessage"
+        >
+          {{ isTranslating ? 'Translating...' : 'Translate' }} <Icon
+            name="globe"
+            size="14"
+          />
         </button>
-        <button v-if="isOwn && !isDeleted && canEdit()" class="action-btn edit-btn" title="Edit message" @click="$emit('edit', message)">
-          Edit <Icon name="edit-2" size="14" />
+        <button
+          v-if="isOwn && !isDeleted && canEdit()"
+          class="action-btn edit-btn"
+          title="Edit message"
+          @click="$emit('edit', message)"
+        >
+          Edit <Icon
+            name="edit-2"
+            size="14"
+          />
         </button>
-        <button v-if="message.id" class="action-btn select-btn" title="Select messages" @click="$emit('select', message.id)">
-          Select <Icon name="check-square" size="14" />
+        <button
+          v-if="message.id"
+          class="action-btn select-btn"
+          title="Select messages"
+          @click="$emit('select', message.id)"
+        >
+          Select <Icon
+            name="check-square"
+            size="14"
+          />
         </button>
-        <button v-if="!isOwn && !isDeleted" class="action-btn pewgift-btn" title="Send pewgift to sender" @click="openGiftModal">
-          Pewgift <Icon name="gift" size="14" />
+        <button
+          v-if="!isOwn && !isDeleted"
+          class="action-btn pewgift-btn"
+          title="Send pewgift to sender"
+          @click="openGiftModal"
+        >
+          Pewgift <Icon
+            name="gift"
+            size="14"
+          />
         </button>
         <template v-if="!isDeleted">
-          <button v-for="emoji in quickReactions" :key="emoji" class="action-btn reaction-btn" :title="`React ${emoji}`" @click="react(emoji)">
+          <button
+            v-for="emoji in quickReactions"
+            :key="emoji"
+            class="action-btn reaction-btn"
+            :title="`React ${emoji}`"
+            @click="react(emoji)"
+          >
             {{ emoji }}
           </button>
         </template>
@@ -167,7 +418,12 @@
       <!-- Timestamp -->
       <div class="message-time">
         <span>{{ formatTime(message.timestamp) }}</span>
-        <span v-if="isOwn && message.status" class="message-status" :class="message.status" :title="statusLabel">
+        <span
+          v-if="isOwn && message.status"
+          class="message-status"
+          :class="message.status"
+          :title="statusLabel"
+        >
           <template v-if="message.status === 'sending'">🕘</template>
           <template v-else-if="message.status === 'failed'">!</template>
           <template v-else-if="message.status === 'sent'">✓</template>
@@ -177,12 +433,25 @@
     </div>
 
     <!-- Pewgift Modal -->
-    <div v-if="showGiftModal" class="modal-overlay" @click="showGiftModal = false">
-      <div class="gift-modal" @click.stop>
+    <div
+      v-if="showGiftModal"
+      class="modal-overlay"
+      @click="showGiftModal = false"
+    >
+      <div
+        class="gift-modal"
+        @click.stop
+      >
         <div class="modal-header">
           <h4>🎁 Send Pewgift to {{ message.senderName }}</h4>
-          <button @click="showGiftModal = false" class="close-btn">
-            <Icon name="x" size="20" />
+          <button
+            class="close-btn"
+            @click="showGiftModal = false"
+          >
+            <Icon
+              name="x"
+              size="20"
+            />
           </button>
         </div>
 
@@ -196,15 +465,29 @@
               :class="{ selected: selectedGift?.id === gift.id }"
               @click="selectedGift = gift"
             >
-              <img v-if="gift.icon_url" :src="gift.icon_url" alt="" class="gift-icon" />
+              <img
+                v-if="gift.icon_url"
+                :src="gift.icon_url"
+                alt=""
+                class="gift-icon"
+              >
               <div class="gift-info">
-                <div class="gift-name">{{ gift.name }}</div>
-                <div class="gift-value">{{ gift.cost_credits }} PEW</div>
+                <div class="gift-name">
+                  {{ gift.name }}
+                </div>
+                <div class="gift-value">
+                  {{ gift.cost_credits }} PEW
+                </div>
               </div>
             </div>
           </div>
 
-          <p v-if="!availableGifts.length" class="gift-empty">Loading gifts…</p>
+          <p
+            v-if="!availableGifts.length"
+            class="gift-empty"
+          >
+            Loading gifts…
+          </p>
 
           <!-- Quantity -->
           <div class="custom-amount-section">
@@ -215,30 +498,44 @@
               min="1" 
               placeholder="1"
               class="amount-input"
-            />
+            >
           </div>
 
           <!-- Send Button -->
           <button 
-            @click="sendPewgift" 
-            class="send-btn"
+            class="send-btn" 
             :disabled="!selectedGift || loading"
+            @click="sendPewgift"
           >
-            <Icon v-if="!loading" name="send" size="16" />
+            <Icon
+              v-if="!loading"
+              name="send"
+              size="16"
+            />
             {{ loading ? 'Sending...' : 'Send Pewgift' }}
           </button>
         </div>
 
         <!-- Success/Error Messages -->
-        <div v-if="giftError" class="error-message">
+        <div
+          v-if="giftError"
+          class="error-message"
+        >
           {{ giftError }}
         </div>
-        <div v-if="giftSuccess" class="success-message">
+        <div
+          v-if="giftSuccess"
+          class="success-message"
+        >
           ✓ Pewgift sent successfully!
         </div>
       </div>
     </div>
-    <MediaLightbox :src="lightboxSrc" :alt="message.senderName" @close="lightboxSrc = null" />
+    <MediaLightbox
+      :src="lightboxSrc"
+      :alt="message.senderName"
+      @close="lightboxSrc = null"
+    />
   </div>
 </template>
 
@@ -248,6 +545,7 @@ import MediaLightbox from './media-lightbox.vue'
 import PresenceDot from '~/components/presence-dot.vue'
 import VerifiedBadge from '~/components/VerifiedBadge.vue'
 import { t } from '~/composables/use-I18n'
+import { openFile, type E2eeFile } from '~/utils/e2ee-file'
 
 interface Message {
   e2ee?: string
@@ -265,6 +563,7 @@ interface Message {
   messageType?: string
   gift?: { name: string, quantity: number }
   attachments?: string[]
+  e2eeFiles?: E2eeFile[]
   viewOnce?: { kind: 'image' | 'video', openedByMe?: boolean, openedCount?: number, burned?: boolean }
   replyTo?: { id: string, senderId: string, content: string, senderName?: string, deleted?: boolean }
   reactions?: { emoji: string, count: number, reacted: boolean }[]
@@ -410,6 +709,16 @@ const senderStyle = computed(() => {
 })
 
 const attachments = computed(() => props.message.attachments ?? [])
+const sealedFiles = computed(() => props.message.e2eeFiles ?? [])
+const openedFiles = ref<Record<string, string>>({})
+watch(sealedFiles, (files) => {
+  for (const f of files) {
+    if (openedFiles.value[f.url]) continue
+    openFile(f)
+      .then((url) => { openedFiles.value = { ...openedFiles.value, [f.url]: url } })
+      .catch(() => { openedFiles.value = { ...openedFiles.value, [f.url]: 'error' } })
+  }
+}, { immediate: true })
 const viewOnceDone = computed(() => {
   const v = props.message.viewOnce
   return Boolean(v && (v.burned || (props.isOwn ? false : v.openedByMe)))

@@ -33,6 +33,8 @@ export interface ChatMessage {
   e2ee?: string
   /** Decryption state of an encrypted message. */
   e2eeState?: 'pending' | 'ok' | 'failed'
+  /** Decryption keys of end-to-end encrypted attachments (from the decrypted message, never from the server). */
+  e2eeFiles?: import('~/utils/e2ee-file').E2eeFile[]
   timestamp: number
   messageType?: 'text' | 'image' | 'video' | 'audio' | 'file' | 'system' | 'gift' | 'contact'
   gift?: { name: string, quantity: number }

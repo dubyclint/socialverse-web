@@ -135,6 +135,29 @@ export const e2eeEncrypt = async (userId: string, roomId: string, memberIds: str
   return await m.encryptRoomEvent(room(), 'm.room.message', JSON.stringify(content))
 }
 
+/** True when every member has at least one encryption device, so a message to them can be end-to-end encrypted. */
+export const e2eeCanEncrypt = async (userId: string, memberIds: string[]): Promise<boolean> => {
+  const m = await startE2ee(userId)
+  if (!m || !sdk) return false
+  try {
+    const members = [...new Set([userId, ...memberIds])]
+    await m.updateTrackedUsers(members.map(u => new sdk!.UserId(mxid(u))))
+    await flush()
+    for (const u of members) {
+      if (u === userId) continue
+      let devices = await m.getUserDevices(new sdk.UserId(mxid(u)), 5)
+      if (!devices.devices().length) {
+        await e2eeSync()
+        devices = await m.getUserDevices(new sdk.UserId(mxid(u)), 5)
+      }
+      if (!devices.devices().length) return false
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** Decrypts a stored message. Returns null if the key has not arrived yet (call again after a sync). */
 export const e2eeDecrypt = async (userId: string, msg: { id: string, chatId: string, senderId: string, timestamp: number, e2ee: string }): Promise<Record<string, unknown> | null> => {
   const m = await startE2ee(userId)

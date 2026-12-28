@@ -259,7 +259,8 @@ export default defineNitroPlugin((nitroApp: any) => {
         if (viewOnce && (!viewOnce.path.startsWith(`${chatId}/${socket.userId}/`) || viewOnce.path.includes('..') || attachments.length)) {
           return fail('Invalid view once media')
         }
-        if (data?.e2ee !== undefined && (!e2ee || text || attachments.length || viewOnce)) return fail('Invalid encrypted message')
+        // Encrypted attachments are .e2ee ciphertext whose keys are inside the Megolm message.
+        if (data?.e2ee !== undefined && (!e2ee || text || viewOnce || attachments.some(url => !/\.e2ee(\?|$)/.test(url)))) return fail('Invalid encrypted message')
         if (!text && !attachments.length && !viewOnce && !e2ee) return fail('Invalid message')
         if (text.length > 2000) return fail('Message too long')
         if (!(await isMember(chatId, socket.userId))) return fail('Not a member of this chat')

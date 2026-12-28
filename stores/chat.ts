@@ -1,5 +1,6 @@
 // stores/chat.ts
 import { defineStore } from 'pinia'
+import { isE2eeFileList } from '~/utils/e2ee-file'
 import { ref } from 'vue'
 import { chatService } from '~/services/chatService'
 import { chatCacheService } from '~/services/chatCacheService'
@@ -132,7 +133,7 @@ export const useChatStore = defineStore('chat', {
           const content = await e2eeDecrypt(uid, { id: m.id, chatId, senderId: m.senderId, timestamp: m.timestamp, e2ee: m.e2ee! }).catch(() => null)
           decrypting.delete(m.id)
           this.updateMessage(chatId, m.id, content && typeof content.body === 'string'
-            ? { content: content.body, e2eeState: 'ok' }
+            ? { content: content.body, e2eeState: 'ok', ...(isE2eeFileList(content.files) ? { e2eeFiles: content.files } : {}) }
             : { content: 'Encrypted message. It can only be read on the device it was sent to.', e2eeState: 'failed' })
         }
       }
