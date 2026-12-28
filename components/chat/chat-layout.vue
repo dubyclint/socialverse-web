@@ -1014,7 +1014,8 @@ onMounted(async () => {
       content: '',
       attachments: [],
       deleted: true,
-      isDeleted: true
+      isDeleted: true,
+      e2eeFiles: []
     })
     for (const message of chatStore.messages.get(event.chatId) ?? []) {
       if (message.replyTo?.id === event.messageId) {
