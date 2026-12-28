@@ -363,7 +363,7 @@ export const registerCallHandlers = (ctx: CallContext) => {
   socket.on('call:e2ee-key', (data: { callId?: string, id?: string, ciphertext?: string }) => {
     const userId = socket.userId
     const call = data?.callId ? liveCalls.get(data.callId) : undefined
-    if (!userId || !call || call.hostId !== userId || call.provider !== 'livekit') return
+    if (!userId || !call || call.hostId !== userId || !call.joined.has(userId) || call.provider !== 'livekit') return
     if (typeof data.ciphertext !== 'string' || data.ciphertext.length > 64_000 || !/^[\w-]{8,64}$/.test(String(data.id))) return
     call.keyBox = { id: String(data.id), sender: userId, ciphertext: data.ciphertext, ts: Date.now() }
     for (const other of new Set([...call.joined, ...call.invited.keys()])) {
