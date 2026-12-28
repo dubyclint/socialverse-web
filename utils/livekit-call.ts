@@ -71,7 +71,7 @@ export const connectLivekit = async (
     ])
   } catch (err) {
     leaving = true
-    void room.disconnect()
+    void room.disconnect(false)
     throw new Error(describe(err))
   } finally {
     clearTimeout(timer)
@@ -86,7 +86,7 @@ export const connectLivekit = async (
     for (const track of stream?.getTracks() ?? []) await publish(track)
   } catch (err) {
     leaving = true
-    void room.disconnect()
+    void room.disconnect(false)
     throw new Error(`publish ${describe(err)}`)
   }
   for (const p of room.remoteParticipants.values()) {
@@ -103,7 +103,7 @@ export const connectLivekit = async (
     },
     disconnect: async () => {
       leaving = true
-      await room.disconnect()
+      await room.disconnect(false)
     }
   }
 }
