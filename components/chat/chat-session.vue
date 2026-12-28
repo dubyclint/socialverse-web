@@ -2,35 +2,113 @@
 <!-- All imports fixed: ~ changed to @, kebab-case component names -->
 
 <template>
-  <div class="chat-session" :style="themeStyle" data-no-ptr data-keep-mounted>
+  <div
+    class="chat-session"
+    :style="themeStyle"
+    data-no-ptr
+    data-keep-mounted
+  >
     <Teleport to="body">
-      <div v-if="restrictOpen" class="restrict-backdrop" @click.self="restrictOpen = false">
-        <form class="restrict-sheet" @submit.prevent="saveRestrict()">
+      <div
+        v-if="restrictOpen"
+        class="restrict-backdrop"
+        @click.self="restrictOpen = false"
+      >
+        <form
+          class="restrict-sheet"
+          @submit.prevent="saveRestrict()"
+        >
           <h3>Restrict {{ chat.name }}</h3>
-          <p class="restrict-hint">They won't know. Blocked messages and calls fail on their side until the time ends.</p>
-          <label class="restrict-row"><input v-model="restrictForm.messages" type="checkbox"> Messages</label>
-          <label class="restrict-row"><input v-model="restrictForm.voice" type="checkbox"> Voice calls</label>
-          <label class="restrict-row"><input v-model="restrictForm.video" type="checkbox"> Video calls</label>
-          <select v-model.number="restrictForm.minutes" class="restrict-select" aria-label="For how long">
-            <option v-for="d in RESTRICT_DURATIONS" :key="d.minutes" :value="d.minutes">{{ d.label }}</option>
+          <p class="restrict-hint">
+            They won't know. Blocked messages and calls fail on their side until the time ends.
+          </p>
+          <label class="restrict-row"><input
+            v-model="restrictForm.messages"
+            type="checkbox"
+          > Messages</label>
+          <label class="restrict-row"><input
+            v-model="restrictForm.voice"
+            type="checkbox"
+          > Voice calls</label>
+          <label class="restrict-row"><input
+            v-model="restrictForm.video"
+            type="checkbox"
+          > Video calls</label>
+          <select
+            v-model.number="restrictForm.minutes"
+            class="restrict-select"
+            aria-label="For how long"
+          >
+            <option
+              v-for="d in RESTRICT_DURATIONS"
+              :key="d.minutes"
+              :value="d.minutes"
+            >
+              {{ d.label }}
+            </option>
           </select>
-          <p v-if="activeRestriction" class="restrict-hint">Active until {{ new Date(activeRestriction.until).toLocaleString() }}</p>
-          <p v-if="restrictError" class="restrict-error">{{ restrictError }}</p>
+          <p
+            v-if="activeRestriction"
+            class="restrict-hint"
+          >
+            Active until {{ new Date(activeRestriction.until).toLocaleString() }}
+          </p>
+          <p
+            v-if="restrictError"
+            class="restrict-error"
+          >
+            {{ restrictError }}
+          </p>
           <div class="restrict-actions">
-            <button v-if="activeRestriction" type="button" class="restrict-btn ghost" :disabled="restrictBusy" @click="liftRestrict">Lift restriction</button>
-            <button type="submit" class="restrict-btn" :disabled="restrictBusy || !(restrictForm.messages || restrictForm.voice || restrictForm.video)">Save</button>
+            <button
+              v-if="activeRestriction"
+              type="button"
+              class="restrict-btn ghost"
+              :disabled="restrictBusy"
+              @click="liftRestrict"
+            >
+              Lift restriction
+            </button>
+            <button
+              type="submit"
+              class="restrict-btn"
+              :disabled="restrictBusy || !(restrictForm.messages || restrictForm.voice || restrictForm.video)"
+            >
+              Save
+            </button>
           </div>
         </form>
       </div>
-      <div v-if="disappearingOpen" class="restrict-backdrop" @click.self="disappearingOpen = false">
+      <div
+        v-if="disappearingOpen"
+        class="restrict-backdrop"
+        @click.self="disappearingOpen = false"
+      >
         <div class="restrict-sheet">
           <h3>{{ $t('chat.disappearingTitle', 'Disappearing messages') }}</h3>
-          <p class="restrict-hint">{{ $t('chat.disappearingHint', 'Applies to new messages in this chat only. Everyone in the chat sees the change.') }}</p>
-          <label v-for="o in DISAPPEARING_CHOICES" :key="o.seconds" class="restrict-row">
-            <input type="radio" name="disappearing" :checked="(chat.disappearingSeconds || 0) === o.seconds" :disabled="disappearingBusy" @change="setDisappearing(o.seconds)">
+          <p class="restrict-hint">
+            {{ $t('chat.disappearingHint', 'Applies to new messages in this chat only. Everyone in the chat sees the change.') }}
+          </p>
+          <label
+            v-for="o in DISAPPEARING_CHOICES"
+            :key="o.seconds"
+            class="restrict-row"
+          >
+            <input
+              type="radio"
+              name="disappearing"
+              :checked="(chat.disappearingSeconds || 0) === o.seconds"
+              :disabled="disappearingBusy"
+              @change="setDisappearing(o.seconds)"
+            >
             {{ o.label }}
           </label>
-          <p v-if="disappearingError" class="restrict-error">{{ disappearingError }}</p>
+          <p
+            v-if="disappearingError"
+            class="restrict-error"
+          >
+            {{ disappearingError }}
+          </p>
         </div>
       </div>
       <ViewOnceViewer
@@ -43,48 +121,149 @@
 
     <!-- Chat Header -->
     <div class="session-header">
-      <div v-if="selectionMode" class="selection-bar">
-        <button class="header-btn" title="Cancel selection" @click="clearSelection"><icon name="x" /></button>
+      <div
+        v-if="selectionMode"
+        class="selection-bar"
+      >
+        <button
+          class="header-btn"
+          title="Cancel selection"
+          @click="clearSelection"
+        >
+          <icon name="x" />
+        </button>
         <span class="selection-count">{{ selectedMessages.length }} selected</span>
         <div class="selection-actions">
-          <button v-if="singleSelected && !isGone(singleSelected)" class="sel-btn" title="Reply" aria-label="Reply" @click="replySelected"><icon name="corner-up-left" size="18" /></button>
-          <button v-if="copyableSelected.length" class="sel-btn" :title="selectionCopied ? 'Copied' : 'Copy'" aria-label="Copy" @click="copySelected"><icon :name="selectionCopied ? 'check' : 'copy'" size="18" /></button>
-          <button v-if="forwardableSelected.length" class="sel-btn" title="Forward" aria-label="Forward" @click="forwardSelected"><icon name="forward" size="18" /></button>
-          <button v-if="singleSelected && !isGone(singleSelected) && singleSelected.content" class="sel-btn" title="Translate" aria-label="Translate" @click="translateSelected"><icon name="globe" size="18" /></button>
-          <button v-if="canEditSelected" class="sel-btn" title="Edit" aria-label="Edit" @click="editSelected"><icon name="edit-2" size="18" /></button>
-          <button class="sel-btn danger" title="Delete" aria-label="Delete" @click="askDelete([...selectedIds])"><icon name="trash-2" size="18" /></button>
+          <button
+            v-if="singleSelected && !isGone(singleSelected)"
+            class="sel-btn"
+            title="Reply"
+            aria-label="Reply"
+            @click="replySelected"
+          >
+            <icon
+              name="corner-up-left"
+              size="18"
+            />
+          </button>
+          <button
+            v-if="copyableSelected.length"
+            class="sel-btn"
+            :title="selectionCopied ? 'Copied' : 'Copy'"
+            aria-label="Copy"
+            @click="copySelected"
+          >
+            <icon
+              :name="selectionCopied ? 'check' : 'copy'"
+              size="18"
+            />
+          </button>
+          <button
+            v-if="forwardableSelected.length"
+            class="sel-btn"
+            title="Forward"
+            aria-label="Forward"
+            @click="forwardSelected"
+          >
+            <icon
+              name="forward"
+              size="18"
+            />
+          </button>
+          <button
+            v-if="singleSelected && !isGone(singleSelected) && singleSelected.content"
+            class="sel-btn"
+            title="Translate"
+            aria-label="Translate"
+            @click="translateSelected"
+          >
+            <icon
+              name="globe"
+              size="18"
+            />
+          </button>
+          <button
+            v-if="canEditSelected"
+            class="sel-btn"
+            title="Edit"
+            aria-label="Edit"
+            @click="editSelected"
+          >
+            <icon
+              name="edit-2"
+              size="18"
+            />
+          </button>
+          <button
+            class="sel-btn danger"
+            title="Delete"
+            aria-label="Delete"
+            @click="askDelete([...selectedIds])"
+          >
+            <icon
+              name="trash-2"
+              size="18"
+            />
+          </button>
         </div>
       </div>
       <div class="header-left">
-        <button class="back-btn" @click="$emit('back')" v-if="isMobile">
+        <button
+          v-if="isMobile"
+          class="back-btn"
+          @click="$emit('back')"
+        >
           <icon name="arrow-left" />
         </button>
         
-        <div class="chat-avatar" title="Tap for profile, double-tap for photo" @click="avatarTap" @dblclick="avatarDoubleTap">
+        <div
+          class="chat-avatar"
+          title="Tap for profile, double-tap for photo"
+          @click="avatarTap"
+          @dblclick="avatarDoubleTap"
+        >
           <img 
             v-if="chat.type === 'direct'"
             :src="chat.avatar || '/default-avatar.svg'" 
             :alt="chat.name"
+          >
+          <PresenceDot
+            v-if="chat.type === 'direct'"
+            :user-id="chat.userId"
+            :size="10"
           />
-          <PresenceDot v-if="chat.type === 'direct'" :user-id="chat.userId" :size="10" />
-          <img v-else-if="chat.avatar" :src="chat.avatar" :alt="chat.name" />
-          <div v-else class="group-avatar">
+          <img
+            v-else-if="chat.avatar"
+            :src="chat.avatar"
+            :alt="chat.name"
+          >
+          <div
+            v-else
+            class="group-avatar"
+          >
             <icon name="users" />
           </div>
           
           <div 
             v-if="chat.type === 'direct' && chat.isOnline" 
             class="online-indicator"
-          ></div>
+          />
         </div>
         
         <div class="chat-info">
           <div class="chat-name">
             {{ chat.name }}
-            <VerifiedBadge v-if="chat.isVerified" :type="chat.verifiedType" :size="16" />
+            <VerifiedBadge
+              v-if="chat.isVerified"
+              :type="chat.verifiedType"
+              :size="16"
+            />
           </div>
           <div class="chat-status">
-            <span v-if="typingUsers.length > 0" class="typing-text">
+            <span
+              v-if="typingUsers.length > 0"
+              class="typing-text"
+            >
               {{ getTypingText(typingUsers) }}
             </span>
             <span v-else-if="chat.type === 'direct'">
@@ -106,51 +285,99 @@
         >
           <icon name="gift" />
         </button>
-        <button class="header-btn" title="Video call" @click="startVideoCall" v-if="chat.type !== 'group' && chat.userId">
+        <button
+          v-if="chat.type !== 'group' && chat.userId"
+          class="header-btn"
+          title="Video call"
+          @click="startVideoCall"
+        >
           <icon name="video" />
         </button>
-        <button class="header-btn" title="Voice call" @click="startVoiceCall" v-if="chat.type !== 'group' && chat.userId">
+        <button
+          v-if="chat.type !== 'group' && chat.userId"
+          class="header-btn"
+          title="Voice call"
+          @click="startVoiceCall"
+        >
           <icon name="phone" />
         </button>
-        <div class="more-menu" ref="moreMenu">
-          <button class="header-btn" @click="toggleMoreMenu">
+        <div
+          ref="moreMenu"
+          class="more-menu"
+        >
+          <button
+            class="header-btn"
+            @click="toggleMoreMenu"
+          >
             <icon name="more-vertical" />
           </button>
           
-          <div class="dropdown-menu" v-if="showMoreMenu">
-            <button @click="viewProfile" class="menu-item">
+          <div
+            v-if="showMoreMenu"
+            class="dropdown-menu"
+          >
+            <button
+              class="menu-item"
+              @click="viewProfile"
+            >
               <icon name="user" />
               {{ chat.type === 'direct' ? 'View Contact' : 'Group Info' }}
             </button>
-            <button @click="viewSharedMedia" class="menu-item">
+            <button
+              class="menu-item"
+              @click="viewSharedMedia"
+            >
               <icon name="image" />
               Media, Links, Docs
             </button>
-            <button @click="openAppearance" class="menu-item">
+            <button
+              class="menu-item"
+              @click="openAppearance"
+            >
               <icon name="palette" />
               Theme &amp; background
             </button>
-            <button @click="togglePin" class="menu-item">
+            <button
+              class="menu-item"
+              @click="togglePin"
+            >
               <icon name="pin" />
               {{ chat.isPinned ? 'Unpin chat' : 'Pin chat' }}
             </button>
-            <button @click="openDisappearing" class="menu-item">
+            <button
+              class="menu-item"
+              @click="openDisappearing"
+            >
               <icon name="clock" />
               {{ $t('chat.disappearingTitle', 'Disappearing messages') }}: {{ disappearingLabel }}
             </button>
-            <button @click="toggleMute" class="menu-item">
+            <button
+              class="menu-item"
+              @click="toggleMute"
+            >
               <icon :name="chat.isMuted ? 'volume-2' : 'volume-x'" />
               {{ chat.isMuted ? 'Unmute' : 'Mute' }}
             </button>
-            <button v-if="chat.type === 'direct'" @click="blockUser" class="menu-item danger">
+            <button
+              v-if="chat.type === 'direct'"
+              class="menu-item danger"
+              @click="blockUser"
+            >
               <icon name="user-x" />
               Block User
             </button>
-            <button v-if="chat.type === 'direct' && chat.userId" @click="openRestrict" class="menu-item">
+            <button
+              v-if="chat.type === 'direct' && chat.userId"
+              class="menu-item"
+              @click="openRestrict"
+            >
               <icon name="clock" />
               {{ activeRestriction ? 'Edit restriction' : 'Restrict messages & calls' }}
             </button>
-            <button @click="clearChat" class="menu-item danger">
+            <button
+              class="menu-item danger"
+              @click="clearChat"
+            >
               <icon name="trash-2" />
               Clear Chat
             </button>
@@ -159,17 +386,47 @@
       </div>
     </div>
 
-    <div v-if="pendingDelete" class="delete-overlay" @click.self="pendingDelete = null">
-      <div class="delete-dialog" role="dialog" aria-modal="true">
-        <p class="delete-title">Delete {{ pendingDelete.length === 1 ? 'message' : `${pendingDelete.length} messages` }}?</p>
-        <button v-if="canDeleteForEveryone" class="dlg-btn danger" @click="confirmDelete(true)">Delete for everyone</button>
-        <button class="dlg-btn danger-soft" @click="confirmDelete(false)">Delete for me</button>
-        <button class="dlg-btn" @click="pendingDelete = null">Cancel</button>
+    <div
+      v-if="pendingDelete"
+      class="delete-overlay"
+      @click.self="pendingDelete = null"
+    >
+      <div
+        class="delete-dialog"
+        role="dialog"
+        aria-modal="true"
+      >
+        <p class="delete-title">
+          Delete {{ pendingDelete.length === 1 ? 'message' : `${pendingDelete.length} messages` }}?
+        </p>
+        <button
+          v-if="canDeleteForEveryone"
+          class="dlg-btn danger"
+          @click="confirmDelete(true)"
+        >
+          Delete for everyone
+        </button>
+        <button
+          class="dlg-btn danger-soft"
+          @click="confirmDelete(false)"
+        >
+          Delete for me
+        </button>
+        <button
+          class="dlg-btn"
+          @click="pendingDelete = null"
+        >
+          Cancel
+        </button>
       </div>
     </div>
 
     <!-- Messages Container -->
-    <div class="messages-container" ref="messagesContainer" :style="wallpaperStyle">
+    <div
+      ref="messagesContainer"
+      class="messages-container"
+      :style="wallpaperStyle"
+    >
       <div class="messages-list">
         <!-- Date separator -->
         <div 
@@ -194,15 +451,20 @@
             }"
             @click="selectionMode && message.id && toggleSelect(message.id)"
           >
-            <span v-if="selectionMode" class="select-check" :class="{ on: selectedIds.has(message.id) }" aria-hidden="true">✓</span>
+            <span
+              v-if="selectionMode"
+              class="select-check"
+              :class="{ on: selectedIds.has(message.id) }"
+              aria-hidden="true"
+            >✓</span>
             <message-bubble
               :message="message"
               :chat-id="chat.id"
-              :isOwn="message.senderId === currentUser?.id"
-              :showAvatar="shouldShowAvatar(message, group)"
-              :showSenderName="shouldShowName(message, group)"
-              @edit="editMessage"
+              :is-own="message.senderId === currentUser?.id"
+              :show-avatar="shouldShowAvatar(message, group)"
+              :show-sender-name="shouldShowName(message, group)"
               :selection-mode="selectionMode"
+              @edit="editMessage"
               @select="toggleSelect"
               @delete="id => askDelete([id])"
               @reply="replyToMessage"
@@ -213,21 +475,30 @@
           </div>
         </div>
         
-        <div v-if="typingUsers.length > 0" class="typing-bubble-row">
+        <div
+          v-if="typingUsers.length > 0"
+          class="typing-bubble-row"
+        >
           <div class="typing-bubble">
-            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="dot" /><span class="dot" /><span class="dot" />
           </div>
           <span class="typing-bubble-text">{{ getTypingText(typingUsers) }}</span>
         </div>
 
         <!-- Loading indicator -->
-        <div v-if="isLoading" class="loading-messages">
-          <div class="loading-spinner"></div>
+        <div
+          v-if="isLoading"
+          class="loading-messages"
+        >
+          <div class="loading-spinner" />
           <span>Loading messages...</span>
         </div>
         
         <!-- No messages -->
-        <div v-if="!isLoading && messages.length === 0" class="no-messages">
+        <div
+          v-if="!isLoading && messages.length === 0"
+          class="no-messages"
+        >
           <icon name="message-circle" />
           <p>No messages yet</p>
           <p>Send a message to start the conversation</p>
@@ -238,43 +509,69 @@
     <!-- Message Input -->
     <div class="message-input-container">
       <!-- Reply preview -->
-      <div v-if="replyingTo" class="reply-preview">
+      <div
+        v-if="replyingTo"
+        class="reply-preview"
+      >
         <div class="reply-content">
           <div class="reply-header">
             <icon name="corner-up-left" />
             <span>Replying to {{ replyingTo.senderName }}</span>
           </div>
-          <div class="reply-message">{{ getMessagePreview(replyingTo) }}</div>
+          <div class="reply-message">
+            {{ getMessagePreview(replyingTo) }}
+          </div>
         </div>
-        <button @click="cancelReply" class="cancel-reply">
+        <button
+          class="cancel-reply"
+          @click="cancelReply"
+        >
           <icon name="x" />
         </button>
       </div>
       
       <!-- Editing preview -->
-      <div v-if="editingMessage" class="edit-preview">
+      <div
+        v-if="editingMessage"
+        class="edit-preview"
+      >
         <div class="edit-content">
           <div class="edit-header">
             <icon name="edit-3" />
             <span>Edit message</span>
           </div>
         </div>
-        <button @click="cancelEdit" class="cancel-edit">
+        <button
+          class="cancel-edit"
+          @click="cancelEdit"
+        >
           <icon name="x" />
         </button>
       </div>
       
       <!-- Pending attachments -->
-      <div v-if="pendingAttachments.length || isUploading || uploadError" class="attachment-tray">
-        <span v-if="isUploading" class="attachment-chip">Uploading…</span>
-        <span v-if="uploadError" class="attachment-error">{{ uploadError }}</span>
+      <div
+        v-if="pendingAttachments.length || isUploading || uploadError"
+        class="attachment-tray"
+      >
+        <span
+          v-if="isUploading"
+          class="attachment-chip"
+        >Uploading…</span>
+        <span
+          v-if="uploadError"
+          class="attachment-error"
+        >{{ uploadError }}</span>
         <span
           v-for="(attachment, index) in pendingAttachments"
           :key="attachment.url"
           class="attachment-chip"
         >
           {{ attachment.name }}
-          <button class="attachment-remove" @click="removeAttachment(index)">
+          <button
+            class="attachment-remove"
+            @click="removeAttachment(index)"
+          >
             <icon name="x" />
           </button>
         </span>
@@ -283,23 +580,36 @@
       <!-- Input area: WhatsApp-style pill (emoji · text · attach · camera) + send/mic -->
       <div class="input-area">
         <div class="text-input-container">
-          <button class="input-btn pill-btn" title="Emoji" @click="toggleEmojiPicker">
+          <button
+            class="input-btn pill-btn"
+            title="Emoji"
+            @click="toggleEmojiPicker"
+          >
             <icon name="smile" />
           </button>
           <textarea
             ref="messageInput"
             v-model="messageText"
             :placeholder="getInputPlaceholder()"
+            class="message-input"
+            rows="1"
             @keydown="handleKeyDown"
             @input="handleInput"
             @paste="handlePaste"
-            class="message-input"
-            rows="1"
-          ></textarea>
-          <button class="input-btn pill-btn" title="Attach a file" @click="toggleAttachmentMenu">
+          />
+          <button
+            class="input-btn pill-btn"
+            title="Attach a file"
+            @click="toggleAttachmentMenu"
+          >
             <icon name="paperclip" />
           </button>
-          <button v-if="!messageText.trim()" class="input-btn pill-btn" title="Take a photo or video" @click="openCamera">
+          <button
+            v-if="!messageText.trim()"
+            class="input-btn pill-btn"
+            title="Take a photo or video"
+            @click="openCamera"
+          >
             <icon name="camera" />
           </button>
         </div>
@@ -307,8 +617,8 @@
         <button 
           v-if="messageText.trim() || hasAttachment"
           class="send-btn"
-          @click="sendMessage"
           :disabled="isSending"
+          @click="sendMessage"
         >
           <icon name="send" />
         </button>
@@ -317,20 +627,26 @@
           v-else
           class="voice-btn"
           :title="isRecording ? 'Stop and send voice note' : 'Record voice note'"
-          @click="isRecording ? stopVoiceRecording() : startVoiceRecording()"
           :class="{ 'recording': isRecording }"
+          @click="isRecording ? stopVoiceRecording() : startVoiceRecording()"
         >
           <icon name="mic" />
         </button>
       </div>
       
       <!-- Voice recording indicator -->
-      <div v-if="isRecording" class="voice-recording">
+      <div
+        v-if="isRecording"
+        class="voice-recording"
+      >
         <div class="recording-indicator">
-          <div class="recording-dot"></div>
+          <div class="recording-dot" />
           <span>Recording... {{ recordingDuration }}s</span>
         </div>
-        <button @click="cancelVoiceRecording" class="cancel-recording">
+        <button
+          class="cancel-recording"
+          @click="cancelVoiceRecording"
+        >
           <icon name="x" />
         </button>
       </div>
@@ -343,19 +659,56 @@
       capture="environment"
       class="hidden-input"
       @change="handleCameraCapture"
-    />
+    >
 
     <!-- Shared media -->
-    <ChatSettings v-if="showAppearance" initial-section="bubbleTheme" @close="showAppearance = false" />
+    <ChatSettings
+      v-if="showAppearance"
+      initial-section="bubbleTheme"
+      @close="showAppearance = false"
+    />
 
-    <div v-if="showContactForm" class="contact-form-backdrop" @click.self="showContactForm = false">
-      <form class="contact-form" @submit.prevent="submitManualContact">
+    <div
+      v-if="showContactForm"
+      class="contact-form-backdrop"
+      @click.self="showContactForm = false"
+    >
+      <form
+        class="contact-form"
+        @submit.prevent="submitManualContact"
+      >
         <h3>Share a contact</h3>
-        <input v-model="manualContact.name" type="text" placeholder="Name" maxlength="80" required autocomplete="name" />
-        <input v-model="manualContact.phone" type="tel" placeholder="Phone number" maxlength="32" required autocomplete="tel" />
+        <input
+          v-model="manualContact.name"
+          type="text"
+          placeholder="Name"
+          maxlength="80"
+          required
+          autocomplete="name"
+        >
+        <input
+          v-model="manualContact.phone"
+          type="tel"
+          placeholder="Phone number"
+          maxlength="32"
+          required
+          autocomplete="tel"
+        >
         <div class="contact-form-actions">
-          <button type="button" class="contact-cancel" @click="showContactForm = false">Cancel</button>
-          <button type="submit" class="contact-send" :disabled="!manualContact.name.trim() || !manualContact.phone.trim()">Send</button>
+          <button
+            type="button"
+            class="contact-cancel"
+            @click="showContactForm = false"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="contact-send"
+            :disabled="!manualContact.name.trim() || !manualContact.phone.trim()"
+          >
+            Send
+          </button>
         </div>
       </form>
     </div>
@@ -369,14 +722,31 @@
       @close="showGiftSheet = false"
     />
 
-    <div v-if="showSharedMedia" class="shared-media-overlay" @click.self="showSharedMedia = false">
+    <div
+      v-if="showSharedMedia"
+      class="shared-media-overlay"
+      @click.self="showSharedMedia = false"
+    >
       <div class="shared-media-panel">
         <div class="shared-media-header">
           <h3>Media, links and docs</h3>
-          <button class="header-btn" @click="showSharedMedia = false"><icon name="x" /></button>
+          <button
+            class="header-btn"
+            @click="showSharedMedia = false"
+          >
+            <icon name="x" />
+          </button>
         </div>
-        <p v-if="!sharedMedia.length" class="shared-media-empty">Nothing shared in this chat yet</p>
-        <div v-else class="shared-media-grid">
+        <p
+          v-if="!sharedMedia.length"
+          class="shared-media-empty"
+        >
+          Nothing shared in this chat yet
+        </p>
+        <div
+          v-else
+          class="shared-media-grid"
+        >
           <a
             v-for="item in sharedMedia"
             :key="`${item.messageId}-${item.url}`"
@@ -386,9 +756,19 @@
             class="shared-media-item"
             @click="item.messageType === 'image' && ($event.preventDefault(), headerPhoto = item.url)"
           >
-            <img v-if="item.messageType === 'image'" :src="item.url" alt="" />
-            <video v-else-if="item.messageType === 'video'" :src="item.url" />
-            <span v-else class="shared-media-file"><icon name="file" /></span>
+            <img
+              v-if="item.messageType === 'image'"
+              :src="item.url"
+              alt=""
+            >
+            <video
+              v-else-if="item.messageType === 'video'"
+              :src="item.url"
+            />
+            <span
+              v-else
+              class="shared-media-file"
+            ><icon name="file" /></span>
           </a>
         </div>
       </div>
@@ -398,11 +778,11 @@
     <attachment-menu
       v-if="showAttachmentMenu"
       @close="showAttachmentMenu = false"
-      @selectFile="handleFileSelect"
-      @selectViewOnce="sendViewOnce"
-      @selectCamera="openCamera"
-      @selectLocation="shareLocation"
-      @selectContact="shareContact"
+      @select-file="handleFileSelect"
+      @select-view-once="sendViewOnce"
+      @select-camera="openCamera"
+      @select-location="shareLocation"
+      @select-contact="shareContact"
     />
 
     <!-- Emoji Picker -->
@@ -411,7 +791,11 @@
       @close="showEmojiPicker = false"
       @select="insertEmoji"
     />
-    <MediaLightbox :src="headerPhoto" :alt="chat.name" @close="headerPhoto = null" />
+    <MediaLightbox
+      :src="headerPhoto"
+      :alt="chat.name"
+      @close="headerPhoto = null"
+    />
   </div>
 </template>
 
@@ -427,6 +811,7 @@ import MessageBubble from './message-bubble.vue'
 import AttachmentMenu from './attachment-menu.vue'
 import ViewOnceViewer from './view-once-viewer.vue'
 import { normalizeMediaFile } from '~/utils/media-normalize'
+import { sealFile, rememberFile } from '~/utils/e2ee-file'
 import EmojiPicker from './emoji-picker.vue'
 import { useUserSettings } from '@/composables/use-user-settings'
 import { Capacitor } from '@capacitor/core'
@@ -643,16 +1028,22 @@ const sendTypingIndicator = (isTyping) => {
 
 const sendMessage = async () => {
   if ((!messageText.value.trim() && !hasAttachment.value) || isSending.value) return
+  if (pendingAttachments.value.length > 10) {
+    uploadError.value = 'You can send up to 10 files at once'
+    return
+  }
   
   isSending.value = true
   
   try {
     const attachments = pendingAttachments.value.map(item => item.url)
+    const e2eeFiles = pendingAttachments.value.filter(item => item.e2ee).map(item => item.e2ee)
     const messageData = {
       chatId: props.chat.id,
       content: messageText.value.trim(),
       messageType: attachments.length ? pendingAttachments.value[0].type : 'text',
       attachments,
+      e2eeFiles: e2eeFiles.length ? e2eeFiles : undefined,
       replyTo: replyingTo.value
         ? {
             id: replyingTo.value.id,
@@ -714,7 +1105,8 @@ const selectedMessages = computed(() => props.messages.filter(m => selectedIds.v
 const isGone = m => Boolean(m?.deleted ?? m?.isDeleted)
 const singleSelected = computed(() => (selectedMessages.value.length === 1 ? selectedMessages.value[0] : null))
 const copyableSelected = computed(() => selectedMessages.value.filter(m => !isGone(m) && (m.content || m.attachments?.length)))
-const forwardableSelected = computed(() => copyableSelected.value.filter(m => !m.gift))
+// Encrypted files can't be forwarded: their keys belong to this chat's encrypted message.
+const forwardableSelected = computed(() => copyableSelected.value.filter(m => !m.gift && !m.e2eeFiles?.length && !(m.e2ee && m.attachments?.length)))
 const canEditSelected = computed(() => {
   const m = singleSelected.value
   return Boolean(m && !isGone(m) && !m.gift && !m.e2ee && m.senderId === props.currentUser?.id && Date.now() - new Date(m.timestamp).getTime() < EDIT_WINDOW_MS)
@@ -803,8 +1195,19 @@ const startVideoCall = () => {
   })
 }
 
+let voiceEncrypt = false
+let voiceChatId = ''
 const startVoiceRecording = async () => {
   if (isRecording.value || mediaRecorder.value) return
+
+  // Checked before recording, so a failed check never throws away a recorded voice note.
+  try {
+    voiceEncrypt = await encryptTarget()
+    voiceChatId = props.chat.id
+  } catch (error) {
+    uploadError.value = error?.message || 'Could not check encryption'
+    return
+  }
 
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -855,14 +1258,22 @@ const stopVoiceRecording = async () => {
   if (!blob.size) return
 
   const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm'
-  const uploaded = await uploadBlob(blob, `voice-note-${Date.now()}.${ext}`)
+  // The encryption decision belongs to the chat the note was recorded in.
+  if (props.chat.id !== voiceChatId) {
+    uploadError.value = 'You switched chats, so the voice note was not sent'
+    return
+  }
+  const encrypt = voiceEncrypt
+  const sealedVoice = encrypt ? await uploadSealed(blob, `voice-note.${ext}`, 'audio') : null
+  const uploaded = encrypt ? sealedVoice?.url : await uploadBlob(blob, `voice-note-${Date.now()}.${ext}`)
   if (!uploaded) return
 
   await emit('sendMessage', {
     chatId: props.chat.id,
     content: '',
     messageType: 'audio',
-    attachments: [uploaded]
+    attachments: [uploaded],
+    e2eeFiles: sealedVoice ? [sealedVoice] : undefined
   })
   scrollToBottom()
 }
@@ -917,6 +1328,33 @@ const uploadBlob = async (blob, filename) => {
   } finally {
     isUploading.value = false
   }
+}
+
+/** Direct and group chats whose members all have an encryption device get end-to-end encrypted files and voice notes. */
+const encryptTarget = async () => {
+  const c = props.chat
+  const me = useSupabaseUser().value?.id
+  if (!me || !c || c.pageId) return false
+  const group = c.isGroup || c.type === 'group'
+  const members = group ? (c.members ?? []).map(m => m.userId).filter(Boolean) : [c.userId].filter(Boolean)
+  if (!members.length || members.length > 100) return false
+  const { e2eeCanEncrypt } = await import('~/composables/use-e2ee')
+  return await e2eeCanEncrypt(me, members)
+}
+
+/** Encrypts on this device (AES-256-GCM) and uploads only ciphertext; the key goes inside the encrypted message. */
+const uploadSealed = async (blob, name, kind) => {
+  let sealed
+  try {
+    sealed = await sealFile(blob)
+  } catch {
+    uploadError.value = 'Could not encrypt that file'
+    return null
+  }
+  const url = await uploadBlob(sealed.blob, `${crypto.randomUUID()}.e2ee`)
+  if (!url) return null
+  rememberFile(url, blob)
+  return { url, key: sealed.key, iv: sealed.iv, mime: blob.type || 'application/octet-stream', name, kind: ['image', 'video', 'audio'].includes(kind) ? kind : 'file' }
 }
 
 /** View Once goes to the private bucket via a one-time signed upload, then is sent straight away. */
@@ -993,6 +1431,21 @@ const handleFileSelect = async (fileData) => {
   showAttachmentMenu.value = false
   const file = fileData?.file ?? fileData
   if (!file) return
+
+  const kind = fileData?.type || attachmentKind(file)
+  let encrypt
+  try {
+    encrypt = await encryptTarget()
+  } catch (error) {
+    uploadError.value = error?.message || 'Could not check encryption'
+    return
+  }
+  if (encrypt) {
+    const sealed = await uploadSealed(file, file.name || 'attachment', kind)
+    if (!sealed) return
+    pendingAttachments.value.push({ url: sealed.url, name: sealed.name, type: kind, e2ee: sealed })
+    return
+  }
 
   const url = await uploadBlob(file, file.name || `upload-${Date.now()}`)
   if (!url) return
@@ -1149,7 +1602,8 @@ const viewSharedMedia = async () => {
   showSharedMedia.value = true
   try {
     const response = await $fetch(`/api/chat/${props.chat.id}/media`)
-    sharedMedia.value = response.data ?? []
+    // Encrypted files are ciphertext in storage; they open only from their message.
+    sharedMedia.value = (response.data ?? []).filter(item => !/\.e2ee(\?|$)/.test(item.url ?? ''))
   } catch (error) {
     console.error('Failed to load shared media:', error)
     sharedMedia.value = []

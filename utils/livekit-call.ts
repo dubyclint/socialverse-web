@@ -1,4 +1,4 @@
-import { Room, RoomEvent, Track, type RemoteParticipant } from 'livekit-client'
+import { ExternalE2EEKeyProvider, Room, RoomEvent, Track, type RemoteParticipant, type RoomOptions } from 'livekit-client'
 
 export interface LivekitHandlers {
   /** All live media tracks of one remote person (identity = Viorp user id). */
@@ -30,9 +30,12 @@ export const connectLivekit = async (
   token: string,
   stream: MediaStream | null,
   h: LivekitHandlers,
-  timeoutMs = 5000
+  timeoutMs = 5000,
+  /** End-to-end media encryption: frames are encrypted on this device with a key the LiveKit server never sees. */
+  e2ee?: { key: string, worker: Worker }
 ): Promise<LivekitCall> => {
-  const room = new Room({
+  const keyProvider = e2ee ? new ExternalE2EEKeyProvider() : null
+  const options: RoomOptions = {
     // Tracks are rendered by the call UI's own <video>/<audio>, not LiveKit's attach(), so never pause them.
     adaptiveStream: false,
     dynacast: true,
@@ -44,8 +47,15 @@ export const connectLivekit = async (
       videoEncoding: { maxBitrate: 900_000, maxFramerate: 24 },
       simulcast: true,
       degradationPreference: 'balanced'
-    }
-  })
+    },
+    ...(e2ee && keyProvider ? { e2ee: { keyProvider, worker: e2ee.worker } } : {})
+  }
+  const room = new Room(options)
+  if (e2ee && keyProvider) {
+    await keyProvider.setKey(e2ee.key)
+    await room.setE2EEEnabled(true)
+    room.on(RoomEvent.EncryptionError, err => console.warn('[livekit] e2ee', err?.message))
+  }
   let leaving = false
   const emit = (p: RemoteParticipant) => {
     const tracks = [...p.trackPublications.values()]

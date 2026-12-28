@@ -1,5 +1,6 @@
 // stores/chat.ts
 import { defineStore } from 'pinia'
+import { isE2eeFileList } from '~/utils/e2ee-file'
 import { ref } from 'vue'
 import { chatService } from '~/services/chatService'
 import { chatCacheService } from '~/services/chatCacheService'
@@ -132,7 +133,7 @@ export const useChatStore = defineStore('chat', {
           const content = await e2eeDecrypt(uid, { id: m.id, chatId, senderId: m.senderId, timestamp: m.timestamp, e2ee: m.e2ee! }).catch(() => null)
           decrypting.delete(m.id)
           this.updateMessage(chatId, m.id, content && typeof content.body === 'string'
-            ? { content: content.body, e2eeState: 'ok' }
+            ? { content: content.body, e2eeState: 'ok', ...(isE2eeFileList(content.files) ? { e2eeFiles: content.files } : {}) }
             : { content: 'Encrypted message. It can only be read on the device it was sent to.', e2eeState: 'failed' })
         }
       }
@@ -196,8 +197,11 @@ export const useChatStore = defineStore('chat', {
 
     addMessages(chatId: string, messages: ChatMessage[]) {
       // Keep text this device already decrypted instead of decrypting the history again.
-      const known = new Map((this.messages.get(chatId) || []).filter(m => m.e2eeState === 'ok').map(m => [m.id, m.content]))
-      const merged = messages.map(m => (m.e2ee && known.has(m.id) ? { ...m, content: known.get(m.id)!, e2eeState: 'ok' as const } : m))
+      const known = new Map((this.messages.get(chatId) || []).filter(m => m.e2eeState === 'ok').map(m => [m.id, m]))
+      const merged = messages.map((m) => {
+        const k = m.e2ee ? known.get(m.id) : undefined
+        return k ? { ...m, content: k.content, e2eeState: 'ok' as const, ...(k.e2eeFiles ? { e2eeFiles: k.e2eeFiles } : {}) } : m
+      })
       this.messages.set(chatId, merged.sort((a, b) => a.timestamp - b.timestamp))
       this.cacheChatState()
       void this.revealEncrypted(chatId)

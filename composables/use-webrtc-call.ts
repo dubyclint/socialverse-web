@@ -153,6 +153,23 @@ const call = ref<ActiveCall | null>(null)
 const provider = ref<'livekit' | 'webrtc'>('webrtc')
 let livekit: import('~/utils/livekit-call').LivekitCall | null = null
 let livekitJoining: string | null = null
+type KeyBox = { id: string, sender: string, ciphertext: string, ts: number }
+type LivekitAccess = { success: boolean, url?: string, token?: string, error?: string, you?: string, host?: string, members?: string[], keyBox?: KeyBox | null }
+/** LiveKit calls are end-to-end encrypted: the host's random media key travels to each device inside Megolm. */
+const callKeys = new Map<string, string>()
+const keyBoxes = new Map<string, KeyBox>()
+const keyWaiters = new Map<string, (box: KeyBox) => void>()
+let lkSelf = ''
+const randomMediaKey = () => {
+  const bytes = crypto.getRandomValues(new Uint8Array(32))
+  return btoa(String.fromCharCode(...bytes))
+}
+const waitForKeyBox = (callId: string, ms: number) => new Promise<KeyBox | null>((resolve) => {
+  const have = keyBoxes.get(callId)
+  if (have) return resolve(have)
+  const timer = setTimeout(() => { keyWaiters.delete(callId); resolve(null) }, ms)
+  keyWaiters.set(callId, (box) => { clearTimeout(timer); keyWaiters.delete(callId); resolve(box) })
+})
 // Shallow: a reactive proxy around a MediaStream is rejected by `srcObject`
 // and breaks its native methods.
 const localStream = shallowRef<MediaStream | null>(null)
@@ -402,6 +419,9 @@ export const useWebrtcCall = () => {
     void livekit?.disconnect().catch(() => undefined)
     livekit = null
     livekitJoining = null
+    callKeys.clear()
+    keyBoxes.clear()
+    for (const done of keyWaiters.values()) done({ id: '', sender: '', ciphertext: '', ts: 0 })
     provider.value = 'webrtc'
     localStream.value = null
     participants.value = []
@@ -465,6 +485,7 @@ export const useWebrtcCall = () => {
       socket?.emit('call:add', { callId: call.value.id, userIds }, (result: { success: boolean, invited?: CallPerson[], error?: string }) => {
         if (!result?.success) error.value = result?.error || 'Could not add people'
         for (const person of result?.invited ?? []) setParticipant(person.userId, { ...person, state: 'ringing' })
+        if (result?.invited?.length && call.value) reshareCallKey(call.value.id)
         resolve()
       })
     })
@@ -654,6 +675,58 @@ export const useWebrtcCall = () => {
   const onParticipantsInvited = (data: { callId: string, people: CallPerson[] }) => {
     if (!call.value || data.callId !== call.value.id) return
     for (const person of data.people) setParticipant(person.userId, { ...person, state: 'ringing' })
+    reshareCallKey(data.callId)
+  }
+
+  /** Host: give newly rung people the media key too; someone who can't decrypt moves the call to WebRTC. */
+  const reshareCallKey = (id: string) => {
+    if (provider.value !== 'livekit' || !callKeys.has(id) || !lkSelf) return
+    void shareCallKey(id, lkSelf, participants.value.map(p => p.userId)).then((ok) => {
+      if (!ok && call.value?.id === id) fallBackToMesh('a participant cannot use end-to-end encryption', 'e2ee')
+    })
+  }
+
+  const onE2eeKey = (data: KeyBox & { callId: string }) => {
+    if (!data?.callId || !data.ciphertext) return
+    const box = { id: data.id, sender: data.sender, ciphertext: data.ciphertext, ts: data.ts }
+    keyBoxes.set(data.callId, box)
+    keyWaiters.get(data.callId)?.(box)
+  }
+
+  const shareCallKey = async (callId: string, self: string, members: string[]) => {
+    const key = callKeys.get(callId)
+    if (!key) return false
+    try {
+      const { e2eeEncrypt } = await import('~/composables/use-e2ee')
+      const others = [...new Set(members)].filter(m => m && m !== self)
+      const ciphertext = await e2eeEncrypt(self, `call-${callId}`, others, { type: 'viorp.call_key', callId, key })
+      if (!ciphertext) return false
+      socket?.emit('call:e2ee-key', { callId, id: crypto.randomUUID().replace(/-/g, ''), ciphertext })
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  /** The call's media key: created and shared by the host, decrypted by everyone else. Null = no E2EE possible. */
+  const callMediaKey = async (callId: string, access: LivekitAccess): Promise<string | null> => {
+    const { isE2EESupported } = await import('livekit-client')
+    if (!isE2EESupported() || !access.you || !access.host) return null
+    lkSelf = access.you
+    if (access.you === access.host) {
+      if (!callKeys.has(callId)) callKeys.set(callId, randomMediaKey())
+      return (await shareCallKey(callId, access.you, access.members ?? [])) ? callKeys.get(callId)! : null
+    }
+    if (access.keyBox) keyBoxes.set(callId, access.keyBox)
+    const box = await waitForKeyBox(callId, 10_000)
+    if (!box?.ciphertext) return null
+    try {
+      const { e2eeDecrypt } = await import('~/composables/use-e2ee')
+      const content = await e2eeDecrypt(access.you, { id: box.id, chatId: `call-${callId}`, senderId: box.sender, timestamp: box.ts, e2ee: box.ciphertext })
+      return content?.type === 'viorp.call_key' && content.callId === callId && typeof content.key === 'string' ? content.key : null
+    } catch {
+      return null
+    }
   }
 
   const onParticipantLeft = (data: { callId: string, userId: string }) => {
@@ -738,10 +811,10 @@ export const useWebrtcCall = () => {
     }
   }
 
-  const fallBackToMesh = (reason: string) => {
+  const fallBackToMesh = (reason: string, kind?: 'e2ee') => {
     if (!call.value || provider.value !== 'livekit') return
     console.warn('[call] LiveKit unavailable, switching to WebRTC:', reason)
-    socket?.emit('call:fallback', { callId: call.value.id, reason })
+    socket?.emit('call:fallback', { callId: call.value.id, reason, kind })
   }
 
   const joinLivekit = async () => {
@@ -749,9 +822,9 @@ export const useWebrtcCall = () => {
     if (!current || livekit || livekitJoining === current.id) return
     livekitJoining = current.id
     const stillHere = () => call.value?.id === current.id && provider.value === 'livekit' && livekitJoining === current.id
-    const access = await new Promise<{ success: boolean, url?: string, token?: string, error?: string }>(resolve => {
+    const access = await new Promise<LivekitAccess>(resolve => {
       const timer = setTimeout(() => resolve({ success: false, error: 'token timeout' }), 5000)
-      socket?.emit('call:livekit-token', { callId: current.id }, (res: { success: boolean, url?: string, token?: string, error?: string }) => {
+      socket?.emit('call:livekit-token', { callId: current.id, e2ee: true }, (res: LivekitAccess) => {
         clearTimeout(timer)
         resolve(res ?? { success: false })
       })
@@ -761,8 +834,17 @@ export const useWebrtcCall = () => {
       livekitJoining = null
       return fallBackToMesh(`token ${access.error ?? ''}`)
     }
+    // No end-to-end key (old app, unsupported WebView, peer without encryption device) → peer-to-peer WebRTC,
+    // which is encrypted between the devices themselves (DTLS-SRTP).
+    const mediaKey = await callMediaKey(current.id, access)
+    if (!stillHere()) return
+    if (!mediaKey) {
+      livekitJoining = null
+      return fallBackToMesh('end-to-end encryption unavailable', 'e2ee')
+    }
     try {
       const { connectLivekit } = await import('~/utils/livekit-call')
+      const { default: E2eeWorker } = await import('livekit-client/e2ee-worker?worker')
       const lk = await connectLivekit(access.url, access.token, localStream.value, {
         onTracks: (userId, tracks) => {
           if (tracks.some(t => t.kind === 'video') && call.value && call.value.callType !== 'video') {
@@ -787,7 +869,7 @@ export const useWebrtcCall = () => {
           livekit = null
           fallBackToMesh(reason)
         }
-      })
+      }, 5000, { key: mediaKey, worker: new E2eeWorker() })
       if (!stillHere()) {
         await lk.disconnect()
         return
@@ -815,6 +897,7 @@ export const useWebrtcCall = () => {
     socket.on('call:participant-left', onParticipantLeft)
     socket.on('call:ended', onEnded)
     socket.on('call:provider', onProvider)
+    socket.on('call:e2ee-key', onE2eeKey)
     if (typeof window !== 'undefined') {
       window.addEventListener('viorp:answer-call', onAnswerFromNotification)
       watch(isInCall, on => void keepAwake(on, call.value?.peerName ? `Call with ${call.value.peerName}` : 'Viorp call'))
