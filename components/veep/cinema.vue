@@ -371,6 +371,7 @@ const player = ref<HTMLVideoElement | null>(null)
 const levels = ref<string[]>([]); const quality = ref(-1)
 let hls: import('hls.js').default | null = null
 let usingFallback = false
+let mediaRecovered = false
 
 type BackgroundMediaPlugin = {
   start: (o: { title: string, artist: string }) => Promise<void>
@@ -412,6 +413,7 @@ const attachSource = async (v: HTMLVideoElement) => {
   const d = detail.value
   if (!d?.playUrl) return
   usingFallback = false
+  mediaRecovered = false
   destroyHls()
   v.onerror = () => { if (d.hlsUrl && v.src !== d.playUrl) useOriginal(v) }
   if (d.hlsUrl) {
@@ -425,7 +427,10 @@ const attachSource = async (v: HTMLVideoElement) => {
       })
       h.on(Hls.Events.ERROR, (_e, data) => {
         if (!data.fatal) return
-        if (data.type === Hls.ErrorTypes.MEDIA_ERROR) h.recoverMediaError()
+        if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRecovered) {
+          mediaRecovered = true
+          h.recoverMediaError()
+        }
         else useOriginal(v)
       })
       h.loadSource(d.hlsUrl)
