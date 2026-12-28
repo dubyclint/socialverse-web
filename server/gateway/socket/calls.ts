@@ -339,11 +339,11 @@ export const registerCallHandlers = (ctx: CallContext) => {
     socket.to(userRoom(userId)).emit('call:ended', { callId: call.id })
   })
 
-  // Room token for someone on (or being rung for) a LiveKit call. The room name is the call id.
+  // Room token for someone who has joined (answered) a LiveKit call. The room name is the call id.
   socket.on('call:livekit-token', async (data: { callId?: string }, ack?: (result: unknown) => void) => {
     const userId = socket.userId
     const call = data?.callId ? liveCalls.get(data.callId) : undefined
-    if (!userId || !call || !(call.joined.has(userId) || call.invited.has(userId))) return ack?.({ success: false, error: 'Not on this call' })
+    if (!userId || !call || !call.joined.has(userId)) return ack?.({ success: false, error: 'Not on this call' })
     if (call.provider !== 'livekit' || !livekitAvailable()) return ack?.({ success: false, provider: call.provider, error: 'LiveKit unavailable' })
     try {
       const [me] = await lookupPeople(admin, [userId])
