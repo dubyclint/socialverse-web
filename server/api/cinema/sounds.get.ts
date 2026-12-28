@@ -1,13 +1,13 @@
 import { requireUser } from '~/server/utils/auth'
 import { getServiceClient } from '~/server/utils/supabase-admin'
-import { CINEMA_BUCKET } from '~/server/utils/cinema'
+import { CINEMA_BUCKET, ageAllows, viewerAge } from '~/server/utils/cinema'
 
 /** Music videos whose creators allow their sound in other posts (first 60 s, clipped to 15 s by the composer). */
 export default defineEventHandler(async (event) => {
-  await requireUser(event)
+  const user = await requireUser(event)
   const q = getQuery(event)
   const db = getServiceClient()
-  let query = db.from('media_titles' as never).select('id, title, credits, poster_url, creator_id, sound_path')
+  let query = db.from('media_titles' as never).select('id, title, credits, poster_url, creator_id, sound_path, age_rating')
     .eq('kind', 'music').eq('status', 'published').eq('allow_sound_reuse', true).not('sound_path', 'is', null)
   const id = String(q.id ?? '')
   if (/^[0-9a-f-]{36}$/i.test(id)) query = query.eq('id', id)
@@ -15,8 +15,13 @@ export default defineEventHandler(async (event) => {
     const term = String(q.q ?? '').trim().replace(/[%_,()]/g, ' ').slice(0, 60)
     if (term) query = query.or(`title.ilike.%${term}%,credits.ilike.%${term}%`)
   }
-  const { data } = await query.order('published_at', { ascending: false }).limit(30)
-  const rows = (data ?? []) as { id: string, title: string, credits: string | null, poster_url: string | null, creator_id: string, sound_path: string }[]
+  const [{ data }, { data: me }] = await Promise.all([
+    query.order('published_at', { ascending: false }).limit(30),
+    db.from('user').select('birth_date').eq('user_id', user.id).maybeSingle()
+  ])
+  const age = viewerAge((me as { birth_date?: string | null } | null)?.birth_date)
+  const rows = ((data ?? []) as { id: string, title: string, credits: string | null, poster_url: string | null, creator_id: string, sound_path: string, age_rating: string }[])
+    .filter(r => ageAllows(r.age_rating, age))
   if (!rows.length) return { sounds: [] }
   const [{ data: signed }, { data: people }] = await Promise.all([
     db.storage.from(CINEMA_BUCKET).createSignedUrls(rows.map(r => r.sound_path), 2 * 3600),
