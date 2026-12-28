@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
 
   const { data: rows, error, count } = await service
     .from('posts')
-    .select('id, content, created_at, media_urls, hashtags, likes_count, comments_count, shares_count, comments_locked, post_style', { count: 'exact' })
+    .select('id, content, created_at, media_urls, hashtags, likes_count, comments_count, shares_count, comments_locked, post_style, sound_title_id' as 'id, content, created_at, media_urls, hashtags, likes_count, comments_count, shares_count, comments_locked, post_style', { count: 'exact' })
     .eq('page_id', page.id)
     .eq('privacy', 'public')
     .eq('is_draft', false)
@@ -49,7 +49,8 @@ export default defineEventHandler(async (event) => {
     author,
     repost_of: null,
     comments_locked: (row as { comments_locked?: boolean }).comments_locked === true,
-    post_style: (row as { post_style?: unknown }).post_style ?? null
+    post_style: (row as { post_style?: unknown }).post_style ?? null,
+    sound_title_id: (row as { sound_title_id?: string | null }).sound_title_id ?? null
   }))
   return { posts, total: count ?? 0, hasMore: offset + limit < (count ?? 0) }
 })
