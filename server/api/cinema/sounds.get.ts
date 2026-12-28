@@ -16,12 +16,13 @@ export default defineEventHandler(async (event) => {
     if (term) query = query.or(`title.ilike.%${term}%,credits.ilike.%${term}%`)
   }
   const [{ data }, { data: me }] = await Promise.all([
-    query.order('published_at', { ascending: false }).limit(30),
+    // Over-fetch so age-restricted titles don't crowd out eligible ones.
+    query.order('published_at', { ascending: false }).limit(150),
     db.from('user').select('birth_date').eq('user_id', user.id).maybeSingle()
   ])
   const age = viewerAge((me as { birth_date?: string | null } | null)?.birth_date)
   const rows = ((data ?? []) as { id: string, title: string, credits: string | null, poster_url: string | null, creator_id: string, sound_path: string, age_rating: string }[])
-    .filter(r => ageAllows(r.age_rating, age))
+    .filter(r => ageAllows(r.age_rating, age)).slice(0, 30)
   if (!rows.length) return { sounds: [] }
   const [{ data: signed }, { data: people }] = await Promise.all([
     db.storage.from(CINEMA_BUCKET).createSignedUrls(rows.map(r => r.sound_path), 2 * 3600),
