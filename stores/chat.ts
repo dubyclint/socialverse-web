@@ -197,8 +197,11 @@ export const useChatStore = defineStore('chat', {
 
     addMessages(chatId: string, messages: ChatMessage[]) {
       // Keep text this device already decrypted instead of decrypting the history again.
-      const known = new Map((this.messages.get(chatId) || []).filter(m => m.e2eeState === 'ok').map(m => [m.id, m.content]))
-      const merged = messages.map(m => (m.e2ee && known.has(m.id) ? { ...m, content: known.get(m.id)!, e2eeState: 'ok' as const } : m))
+      const known = new Map((this.messages.get(chatId) || []).filter(m => m.e2eeState === 'ok').map(m => [m.id, m]))
+      const merged = messages.map((m) => {
+        const k = m.e2ee ? known.get(m.id) : undefined
+        return k ? { ...m, content: k.content, e2eeState: 'ok' as const, ...(k.e2eeFiles ? { e2eeFiles: k.e2eeFiles } : {}) } : m
+      })
       this.messages.set(chatId, merged.sort((a, b) => a.timestamp - b.timestamp))
       this.cacheChatState()
       void this.revealEncrypted(chatId)
