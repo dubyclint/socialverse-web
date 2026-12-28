@@ -711,7 +711,9 @@
     "your_kyc_is_under_review_f2a7": "Twój KYC jest sprawdzany.",
     "your_notifications_3f60": "Twoje powiadomienia",
     "your_wallet_balance_must_be_zero_265a": "Saldo Twojego portfela musi wynosić zero — najpierw wypłać lub wydaj pozostałe PEW.",
-    "kyc_low_balance_debt_7c21": "Nadal możesz się zweryfikować: opłata jest pobierana po zatwierdzeniu, a brakująca kwota staje się ujemnym saldem spłacanym z następnej wpłaty lub prezentu."
+    "kyc_low_balance_debt_7c21": "Nadal możesz się zweryfikować: opłata jest pobierana po zatwierdzeniu, a brakująca kwota staje się ujemnym saldem spłacanym z następnej wpłaty lub prezentu.",
+    "viorp_sounds": "Viorp brzmi",
+    "no_viorp_sounds": "Żaden teledysk nie pozwala jeszcze na ponowne wykorzystanie dźwięku"
   },
   "cinema": {
     "search_movies": "Wyszukaj tytuł, aktora, gatunek",
@@ -816,7 +818,15 @@
     "status_published": "opublikowane",
     "status_rejected": "odrzucony",
     "status_taken_down": "zdjęte",
-    "proof_https": "Link do dowodu (https://…)"
+    "proof_https": "Link do dowodu (https://…)",
+    "use_sound": "Użyj tego dźwięku",
+    "quality": "Jakość",
+    "quality_auto": "Automat",
+    "allow_sound": "Pozwól innym używać tego dźwięku w swoich postach (15-sekundowe klipy, przypisane Tobie)",
+    "sound_reuse_on": "Włącz ponowne wykorzystanie dźwięku",
+    "sound_reuse_off": "Ponowne wykorzystanie dźwięku wyłączone",
+    "sound_credit": "Dźwięk",
+    "original_track": "oryginalny teledysk"
   },
   "veep": {
     "tab_veep": "Veep",

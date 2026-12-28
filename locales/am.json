@@ -711,7 +711,9 @@
     "your_kyc_is_under_review_f2a7": "የእርስዎ KYC በግምገማ ላይ ነው።",
     "your_notifications_3f60": "የእርስዎ ማሳወቂያዎች",
     "your_wallet_balance_must_be_zero_265a": "የኪስ ቦርሳዎ ቀሪ ሒሳብ ዜሮ መሆን አለበት - መጀመሪያ ቀሪውን PEW ያውጡ ወይም ያወጡት።",
-    "kyc_low_balance_debt_7c21": "አሁንም ማረጋገጥ ይችላሉ፦ ክፍያው በሚጸድቅበት ጊዜ ይከፈላል፣ የጎደለው መጠን ደግሞ ከሚቀጥለው ተቀማጭዎ ወይም ስጦታዎ የሚከፈል አሉታዊ ቀሪ ሂሳብ ይሆናል።"
+    "kyc_low_balance_debt_7c21": "አሁንም ማረጋገጥ ይችላሉ፦ ክፍያው በሚጸድቅበት ጊዜ ይከፈላል፣ የጎደለው መጠን ደግሞ ከሚቀጥለው ተቀማጭዎ ወይም ስጦታዎ የሚከፈል አሉታዊ ቀሪ ሂሳብ ይሆናል።",
+    "viorp_sounds": "Viorp ድምጾች",
+    "no_viorp_sounds": "ምንም የሙዚቃ ቪዲዮዎች እስካሁን ድምጽን እንደገና መጠቀምን አይፈቅዱም።"
   },
   "cinema": {
     "search_movies": "ርዕስ፣ ተዋናይ፣ ዘውግ ይፈልጉ",
@@ -816,7 +818,15 @@
     "status_published": "የታተመ",
     "status_rejected": "ተቀባይነት አላገኘም።",
     "status_taken_down": "ወርዷል",
-    "proof_https": "የማረጋገጫ አገናኝ (https://…)"
+    "proof_https": "የማረጋገጫ አገናኝ (https://…)",
+    "use_sound": "ይህንን ድምጽ ይጠቀሙ",
+    "quality": "ጥራት",
+    "quality_auto": "መኪና",
+    "allow_sound": "ሌሎች ይህን ድምጽ በልጥፎቻቸው ውስጥ እንዲጠቀሙ ይፍቀዱ (የ15 ሰከንድ ቅንጥቦች፣ ለእርስዎ እውቅና የተሰጡ)",
+    "sound_reuse_on": "የድምጽ ድጋሚ ጥቅም ላይ ሊውል ይችላል።",
+    "sound_reuse_off": "የድምጽ ዳግም መጠቀም ጠፍቷል",
+    "sound_credit": "ድምጽ",
+    "original_track": "ኦሪጅናል የሙዚቃ ቪዲዮ"
   },
   "veep": {
     "tab_veep": "Veep",

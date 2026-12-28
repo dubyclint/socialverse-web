@@ -711,7 +711,9 @@
     "your_kyc_is_under_review_f2a7": "Votre KYC est en cours d'examen.",
     "your_notifications_3f60": "Vos notifications",
     "your_wallet_balance_must_be_zero_265a": "Le solde de votre portefeuille doit être nul : retirez ou dépensez d'abord les PEW restants.",
-    "kyc_low_balance_debt_7c21": "Vous pouvez quand même vous vérifier : les frais sont prélevés à l’approbation, et tout manque devient un solde négatif réglé par votre prochain dépôt ou cadeau."
+    "kyc_low_balance_debt_7c21": "Vous pouvez quand même vous vérifier : les frais sont prélevés à l’approbation, et tout manque devient un solde négatif réglé par votre prochain dépôt ou cadeau.",
+    "viorp_sounds": "Viorp sons",
+    "no_viorp_sounds": "Aucun vidéoclip n'autorise encore la réutilisation du son"
   },
   "cinema": {
     "search_movies": "Rechercher un titre, un acteur, un genre",
@@ -816,7 +818,15 @@
     "status_published": "publié",
     "status_rejected": "rejeté",
     "status_taken_down": "démonté",
-    "proof_https": "Lien vers la preuve (https://…)"
+    "proof_https": "Lien vers la preuve (https://…)",
+    "use_sound": "Utilisez ce son",
+    "quality": "Qualité",
+    "quality_auto": "Automatique",
+    "allow_sound": "Permettez aux autres d'utiliser ce son dans leurs publications (clips de 15 secondes, crédités à vous)",
+    "sound_reuse_on": "Réutilisation du son activée",
+    "sound_reuse_off": "Réutilisation du son désactivée",
+    "sound_credit": "Son",
+    "original_track": "clip original"
   },
   "veep": {
     "tab_veep": "Veep",

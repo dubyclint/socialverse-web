@@ -420,7 +420,7 @@
     "no_notifications_b086": "Hakuna arifa",
     "no_notifications_yet_5537": "Bado hakuna arifa.",
     "no_offers_yet_add_one_per_curren_bcef": "Bado hakuna ofa. Ongeza moja kwa kila sarafu na njia ya kulipa (hadi",
-    "no_p2p_trades_yet_866a": "No P2P trades yet.",
+    "no_p2p_trades_yet_866a": "Bado hakuna P2P biashara.",
     "no_photos_yet_e694": "Bado hakuna picha.",
     "no_posts_yet_8c82": "Bado hakuna machapisho.",
     "no_posts_yet_c1d9": "Bado hakuna machapisho",
@@ -711,7 +711,9 @@
     "your_kyc_is_under_review_f2a7": "KYC yako inakaguliwa.",
     "your_notifications_3f60": "Arifa Zako",
     "your_wallet_balance_must_be_zero_265a": "Salio la mkoba wako lazima liwe sifuri - toa au utumie PEW iliyosalia kwanza.",
-    "kyc_low_balance_debt_7c21": "Bado unaweza kuthibitisha: ada inatozwa wakati wa kuidhinishwa, na upungufu wowote unakuwa salio hasi litakalolipwa kutoka kwa amana au zawadi yako ijayo."
+    "kyc_low_balance_debt_7c21": "Bado unaweza kuthibitisha: ada inatozwa wakati wa kuidhinishwa, na upungufu wowote unakuwa salio hasi litakalolipwa kutoka kwa amana au zawadi yako ijayo.",
+    "viorp_sounds": "Viorp sounds",
+    "no_viorp_sounds": "Bado hakuna video za muziki zinazoruhusu matumizi ya sauti tena"
   },
   "cinema": {
     "search_movies": "Jina la utafutaji, mwigizaji, aina",
@@ -816,7 +818,15 @@
     "status_published": "iliyochapishwa",
     "status_rejected": "kukataliwa",
     "status_taken_down": "kuchukuliwa chini",
-    "proof_https": "Unganisha kwa uthibitisho ( https://…)"
+    "proof_https": "Unganisha kwa uthibitisho ( https://…)",
+    "use_sound": "Tumia sauti hii",
+    "quality": "Ubora",
+    "quality_auto": "Otomatiki",
+    "allow_sound": "Waruhusu wengine watumie sauti hii kwenye machapisho yao (klipu za sekunde 15, zilizoangaziwa kwako)",
+    "sound_reuse_on": "Matumizi ya sauti tena yamewashwa",
+    "sound_reuse_off": "Utumiaji wa sauti tena umezimwa",
+    "sound_credit": "Sauti",
+    "original_track": "video ya muziki asilia"
   },
   "veep": {
     "tab_veep": "Veep",

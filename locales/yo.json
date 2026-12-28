@@ -711,7 +711,9 @@
     "your_kyc_is_under_review_f2a7": "KYC rẹ wa labẹ atunyẹwo.",
     "your_notifications_3f60": "Awọn iwifunni rẹ",
     "your_wallet_balance_must_be_zero_265a": "Iwontunwonsi apamọwọ rẹ gbọdọ jẹ odo - yọkuro tabi na PEW to ku ni akọkọ.",
-    "kyc_low_balance_debt_7c21": "O tun le ṣe ìmúdájú: a máa gba owó náà nígbà tí a bá fọwọ́sí i, ìyókù tí kò tó yóò di iye òdì tí a ó san láti inú owó tí o bá fi sí i tàbí ẹ̀bùn rẹ tó kàn."
+    "kyc_low_balance_debt_7c21": "O tun le ṣe ìmúdájú: a máa gba owó náà nígbà tí a bá fọwọ́sí i, ìyókù tí kò tó yóò di iye òdì tí a ó san láti inú owó tí o bá fi sí i tàbí ẹ̀bùn rẹ tó kàn.",
+    "viorp_sounds": "Viorp ohun",
+    "no_viorp_sounds": "Ko si awọn fidio orin laaye lati tun lo ohun sibẹsibẹ"
   },
   "cinema": {
     "search_movies": "Wa akọle, oṣere, oriṣi",
@@ -816,7 +818,15 @@
     "status_published": "atejade",
     "status_rejected": "kọ",
     "status_taken_down": "gba sile",
-    "proof_https": "Ọna asopọ si ẹri (https://…)"
+    "proof_https": "Ọna asopọ si ẹri (https://…)",
+    "use_sound": "Lo ohun yii",
+    "quality": "Didara",
+    "quality_auto": "Aifọwọyi",
+    "allow_sound": "Jẹ ki awọn miiran lo ohun yii ni awọn ifiweranṣẹ wọn (awọn agekuru iṣẹju-aaya 15, ti a ka si ọ)",
+    "sound_reuse_on": "Atunlo ohun lori",
+    "sound_reuse_off": "Atunlo ohun ni pipa",
+    "sound_credit": "Ohun",
+    "original_track": "atilẹba fidio orin"
   },
   "veep": {
     "tab_veep": "Veep",

@@ -711,7 +711,9 @@
     "your_kyc_is_under_review_f2a7": "KYC dosyanız inceleniyor.",
     "your_notifications_3f60": "Bildirimleriniz",
     "your_wallet_balance_must_be_zero_265a": "Cüzdan bakiyeniz sıfır olmalıdır; önce kalan PEW parayı çekin veya harcayın.",
-    "kyc_low_balance_debt_7c21": "Yine de doğrulama yapabilirsiniz: ücret onayda tahsil edilir, eksik kalan tutar bir sonraki yatırma veya hediyenizden ödenecek eksi bakiyeye dönüşür."
+    "kyc_low_balance_debt_7c21": "Yine de doğrulama yapabilirsiniz: ücret onayda tahsil edilir, eksik kalan tutar bir sonraki yatırma veya hediyenizden ödenecek eksi bakiyeye dönüşür.",
+    "viorp_sounds": "Viorp sesler",
+    "no_viorp_sounds": "Henüz sesin yeniden kullanılmasına izin veren müzik videosu yok"
   },
   "cinema": {
     "search_movies": "Arama başlığı, oyuncu, tür",
@@ -816,7 +818,15 @@
     "status_published": "yayınlandı",
     "status_rejected": "reddedildi",
     "status_taken_down": "indirildi",
-    "proof_https": "Kanıt bağlantısı (https://…)"
+    "proof_https": "Kanıt bağlantısı (https://…)",
+    "use_sound": "Bu sesi kullan",
+    "quality": "Kalite",
+    "quality_auto": "Otomatik",
+    "allow_sound": "Başkalarının bu sesi gönderilerinde kullanmasına izin verin (15 saniyelik klipler, size aittir)",
+    "sound_reuse_on": "Sesin yeniden kullanımı açık",
+    "sound_reuse_off": "Sesin yeniden kullanımı kapalı",
+    "sound_credit": "Ses",
+    "original_track": "orijinal müzik videosu"
   },
   "veep": {
     "tab_veep": "Veep",

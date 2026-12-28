@@ -711,7 +711,9 @@
     "your_kyc_is_under_review_f2a7": "Naku KYC ana dubawa",
     "your_notifications_3f60": "Fadakarwa",
     "your_wallet_balance_must_be_zero_265a": "Ma'auni na walat ɗin ku dole ne ya zama sifili - cire ko kashe sauran PEW farko.",
-    "kyc_low_balance_debt_7c21": "Har yanzu kuna iya tantancewa: ana cire kuɗin lokacin amincewa, kuma duk wani giɓi zai zama ragowar asusu mara kyau da za a biya daga ajiyarku ko kyautarku ta gaba."
+    "kyc_low_balance_debt_7c21": "Har yanzu kuna iya tantancewa: ana cire kuɗin lokacin amincewa, kuma duk wani giɓi zai zama ragowar asusu mara kyau da za a biya daga ajiyarku ko kyautarku ta gaba.",
+    "viorp_sounds": "Viorp sautuna",
+    "no_viorp_sounds": "Babu bidiyon kiɗa da ke ba da izinin sake amfani da sauti tukuna"
   },
   "cinema": {
     "search_movies": "Bincika taken, ɗan wasan kwaikwayo, nau'in",
@@ -816,7 +818,15 @@
     "status_published": "aka buga",
     "status_rejected": "ƙi",
     "status_taken_down": "saukar",
-    "proof_https": "Hanyar zuwa hujja (https://…)"
+    "proof_https": "Hanyar zuwa hujja (https://…)",
+    "use_sound": "Yi amfani da wannan sautin",
+    "quality": "inganci",
+    "quality_auto": "Mota",
+    "allow_sound": "Bari wasu su yi amfani da wannan sautin a cikin sakonnin su ( shirye-shiryen bidiyo na daƙiƙa 15, an ƙirƙira muku)",
+    "sound_reuse_on": "Sake amfani da sauti a kunne",
+    "sound_reuse_off": "An kashe sake amfani da sauti",
+    "sound_credit": "Sauti",
+    "original_track": "asali music video"
   },
   "veep": {
     "tab_veep": "Veep",

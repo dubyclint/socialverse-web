@@ -711,7 +711,9 @@
     "your_kyc_is_under_review_f2a7": "Uw KYC wordt beoordeeld.",
     "your_notifications_3f60": "Uw meldingen",
     "your_wallet_balance_must_be_zero_265a": "Het saldo in uw portemonnee moet nul zijn. Neem eerst de resterende PEW op of geef deze uit.",
-    "kyc_low_balance_debt_7c21": "U kunt zich toch verifiëren: de kosten worden bij goedkeuring in rekening gebracht en een tekort wordt een negatief saldo dat met uw volgende storting of cadeau wordt betaald."
+    "kyc_low_balance_debt_7c21": "U kunt zich toch verifiëren: de kosten worden bij goedkeuring in rekening gebracht en een tekort wordt een negatief saldo dat met uw volgende storting of cadeau wordt betaald.",
+    "viorp_sounds": "Viorp klinkt",
+    "no_viorp_sounds": "Er zijn nog geen muziekvideo's die hergebruik van geluid toestaan"
   },
   "cinema": {
     "search_movies": "Zoek titel, acteur, genre",
@@ -816,7 +818,15 @@
     "status_published": "gepubliceerd",
     "status_rejected": "afgewezen",
     "status_taken_down": "neergehaald",
-    "proof_https": "Link naar bewijs (https://…)"
+    "proof_https": "Link naar bewijs (https://…)",
+    "use_sound": "Gebruik dit geluid",
+    "quality": "Kwaliteit",
+    "quality_auto": "Automatisch",
+    "allow_sound": "Laat anderen dit geluid gebruiken in hun berichten (fragmenten van 15 seconden, aan jou toegeschreven)",
+    "sound_reuse_on": "Hergebruik van geluid aan",
+    "sound_reuse_off": "Hergebruik geluid uit",
+    "sound_credit": "Geluid",
+    "original_track": "originele muziekvideo"
   },
   "veep": {
     "tab_veep": "Veep",

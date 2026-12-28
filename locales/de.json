@@ -711,7 +711,9 @@
     "your_kyc_is_under_review_f2a7": "Ihr KYC wird derzeit überprüft.",
     "your_notifications_3f60": "Ihre Benachrichtigungen",
     "your_wallet_balance_must_be_zero_265a": "Ihr Wallet-Guthaben muss Null sein – heben Sie zuerst die restlichen PEW ab oder geben Sie sie aus.",
-    "kyc_low_balance_debt_7c21": "Sie können sich trotzdem verifizieren: Die Gebühr wird bei der Genehmigung berechnet, und ein Fehlbetrag wird zu einem negativen Guthaben, das mit Ihrer nächsten Einzahlung oder Ihrem nächsten Geschenk beglichen wird."
+    "kyc_low_balance_debt_7c21": "Sie können sich trotzdem verifizieren: Die Gebühr wird bei der Genehmigung berechnet, und ein Fehlbetrag wird zu einem negativen Guthaben, das mit Ihrer nächsten Einzahlung oder Ihrem nächsten Geschenk beglichen wird.",
+    "viorp_sounds": "Viorp klingt",
+    "no_viorp_sounds": "Noch erlauben keine Musikvideos die Wiederverwendung von Ton"
   },
   "cinema": {
     "search_movies": "Suchen Sie nach Titel, Schauspieler, Genre",
@@ -816,7 +818,15 @@
     "status_published": "veröffentlicht",
     "status_rejected": "abgelehnt",
     "status_taken_down": "abgenommen",
-    "proof_https": "Link zum Beweis (https://…)"
+    "proof_https": "Link zum Beweis (https://…)",
+    "use_sound": "Benutze diesen Ton",
+    "quality": "Qualität",
+    "quality_auto": "Automatisch",
+    "allow_sound": "Erlauben Sie anderen, diesen Sound in ihren Beiträgen zu verwenden (15-Sekunden-Clips, die Ihnen gutgeschrieben werden)",
+    "sound_reuse_on": "Tonwiederverwendung aktiviert",
+    "sound_reuse_off": "Tonwiederverwendung deaktiviert",
+    "sound_credit": "Ton",
+    "original_track": "Original-Musikvideo"
   },
   "veep": {
     "tab_veep": "Veep",

@@ -711,7 +711,9 @@
     "your_kyc_is_under_review_f2a7": "KYC của bạn đang được xem xét.",
     "your_notifications_3f60": "Thông báo của bạn",
     "your_wallet_balance_must_be_zero_265a": "Số dư trong ví của bạn phải bằng 0 — trước tiên hãy rút hoặc chi tiêu PEW còn lại.",
-    "kyc_low_balance_debt_7c21": "Bạn vẫn có thể xác minh: phí được trừ khi được duyệt, phần còn thiếu sẽ thành số dư âm và được trả từ lần nạp tiền hoặc quà tặng tiếp theo."
+    "kyc_low_balance_debt_7c21": "Bạn vẫn có thể xác minh: phí được trừ khi được duyệt, phần còn thiếu sẽ thành số dư âm và được trả từ lần nạp tiền hoặc quà tặng tiếp theo.",
+    "viorp_sounds": "Viorp âm thanh",
+    "no_viorp_sounds": "Chưa có video nhạc nào cho phép sử dụng lại âm thanh"
   },
   "cinema": {
     "search_movies": "Tìm kiếm tiêu đề, diễn viên, thể loại",
@@ -816,7 +818,15 @@
     "status_published": "được xuất bản",
     "status_rejected": "bị từ chối",
     "status_taken_down": "gỡ xuống",
-    "proof_https": "Liên kết đến bằng chứng (https://…)"
+    "proof_https": "Liên kết đến bằng chứng (https://…)",
+    "use_sound": "Sử dụng âm thanh này",
+    "quality": "chất lượng",
+    "quality_auto": "Tự động",
+    "allow_sound": "Cho phép người khác sử dụng âm thanh này trong bài đăng của họ (clip dài 15 giây, được ghi công cho bạn)",
+    "sound_reuse_on": "Bật tái sử dụng âm thanh",
+    "sound_reuse_off": "Tắt tái sử dụng âm thanh",
+    "sound_credit": "Âm thanh",
+    "original_track": "video âm nhạc gốc"
   },
   "veep": {
     "tab_veep": "Veep",

@@ -711,7 +711,9 @@
     "your_kyc_is_under_review_f2a7": "您的 KYC 正在接受审核。",
     "your_notifications_3f60": "您的通知",
     "your_wallet_balance_must_be_zero_265a": "您的钱包余额必须为零 - 首先提取或花费剩余的 PEW。",
-    "kyc_low_balance_debt_7c21": "余额不足也可以认证：费用在审核通过时扣除，不足部分将变为负余额，从你下一次充值或收到的礼物中扣还。"
+    "kyc_low_balance_debt_7c21": "余额不足也可以认证：费用在审核通过时扣除，不足部分将变为负余额，从你下一次充值或收到的礼物中扣还。",
+    "viorp_sounds": "Viorp 声音",
+    "no_viorp_sounds": "目前还没有允许声音重复使用的音乐视频"
   },
   "cinema": {
     "search_movies": "搜索标题、演员、类型",
@@ -816,7 +818,15 @@
     "status_published": "发表",
     "status_rejected": "被拒绝",
     "status_taken_down": "取下来",
-    "proof_https": "证明链接（https://…）"
+    "proof_https": "证明链接（https://…）",
+    "use_sound": "使用这个声音",
+    "quality": "品质",
+    "quality_auto": "汽车",
+    "allow_sound": "让其他人在他们的帖子中使用此声音（15 秒剪辑，归功于您）",
+    "sound_reuse_on": "声音重用开启",
+    "sound_reuse_off": "声音重用关闭",
+    "sound_credit": "声音",
+    "original_track": "原创音乐视频"
   },
   "veep": {
     "tab_veep": "Veep",

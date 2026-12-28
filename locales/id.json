@@ -711,7 +711,9 @@
     "your_kyc_is_under_review_f2a7": "KYC Anda sedang dalam peninjauan.",
     "your_notifications_3f60": "Pemberitahuan Anda",
     "your_wallet_balance_must_be_zero_265a": "Saldo dompet Anda harus nol — tarik atau belanjakan sisa PEW terlebih dahulu.",
-    "kyc_low_balance_debt_7c21": "Anda tetap bisa verifikasi: biaya ditagih saat disetujui, dan kekurangannya menjadi saldo negatif yang dibayar dari deposit atau hadiah Anda berikutnya."
+    "kyc_low_balance_debt_7c21": "Anda tetap bisa verifikasi: biaya ditagih saat disetujui, dan kekurangannya menjadi saldo negatif yang dibayar dari deposit atau hadiah Anda berikutnya.",
+    "viorp_sounds": "Viorp terdengar",
+    "no_viorp_sounds": "Belum ada video musik yang mengizinkan penggunaan kembali suara"
   },
   "cinema": {
     "search_movies": "Cari judul, aktor, genre",
@@ -816,7 +818,15 @@
     "status_published": "diterbitkan",
     "status_rejected": "ditolak",
     "status_taken_down": "diturunkan",
-    "proof_https": "Tautan ke bukti (https://…)"
+    "proof_https": "Tautan ke bukti (https://…)",
+    "use_sound": "Gunakan suara ini",
+    "quality": "Kualitas",
+    "quality_auto": "Otomatis",
+    "allow_sound": "Izinkan orang lain menggunakan suara ini dalam postingan mereka (klip berdurasi 15 detik, dikreditkan kepada Anda)",
+    "sound_reuse_on": "Penggunaan kembali suara aktif",
+    "sound_reuse_off": "Suara tidak dapat digunakan kembali",
+    "sound_credit": "Suara",
+    "original_track": "video musik asli"
   },
   "veep": {
     "tab_veep": "Veep",

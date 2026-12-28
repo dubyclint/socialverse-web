@@ -711,7 +711,9 @@
     "your_kyc_is_under_review_f2a7": "KYC שלך נמצא בבדיקה.",
     "your_notifications_3f60": "ההתראות שלך",
     "your_wallet_balance_must_be_zero_265a": "יתרת הארנק שלך חייבת להיות אפס - תחילה משך או הוצא את PEW הנותרים.",
-    "kyc_low_balance_debt_7c21": "עדיין אפשר לאמת: העמלה נגבית באישור, וכל חוסר הופך ליתרה שלילית שתשולם מההפקדה או המתנה הבאה שלך."
+    "kyc_low_balance_debt_7c21": "עדיין אפשר לאמת: העמלה נגבית באישור, וכל חוסר הופך ליתרה שלילית שתשולם מההפקדה או המתנה הבאה שלך.",
+    "viorp_sounds": "Viorp נשמע",
+    "no_viorp_sounds": "אין סרטוני מוזיקה שמאפשרים עדיין שימוש חוזר בסאונד"
   },
   "cinema": {
     "search_movies": "חפש שם, שחקן, ז'אנר",
@@ -816,7 +818,15 @@
     "status_published": "פורסם",
     "status_rejected": "נדחה",
     "status_taken_down": "הורידו",
-    "proof_https": "קישור להוכחה (https://...)"
+    "proof_https": "קישור להוכחה (https://...)",
+    "use_sound": "השתמש בצליל הזה",
+    "quality": "איכות",
+    "quality_auto": "אוטומטי",
+    "allow_sound": "תן לאחרים להשתמש בצליל הזה בפוסטים שלהם (קליפים של 15 שניות, לזכותך)",
+    "sound_reuse_on": "שימוש חוזר בסאונד מופעל",
+    "sound_reuse_off": "שימוש חוזר בסאונד כבוי",
+    "sound_credit": "צליל",
+    "original_track": "קליפ מוזיקה מקורי"
   },
   "veep": {
     "tab_veep": "Veep",
