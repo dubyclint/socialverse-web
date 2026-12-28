@@ -1592,7 +1592,8 @@ const viewSharedMedia = async () => {
   showSharedMedia.value = true
   try {
     const response = await $fetch(`/api/chat/${props.chat.id}/media`)
-    sharedMedia.value = response.data ?? []
+    // Encrypted files are ciphertext in storage; they open only from their message.
+    sharedMedia.value = (response.data ?? []).filter(item => !/\.e2ee(\?|$)/.test(item.url ?? ''))
   } catch (error) {
     console.error('Failed to load shared media:', error)
     sharedMedia.value = []
