@@ -98,7 +98,7 @@ export default defineEventHandler(async (event) => {
   const { data: replyRows } = replyIds.length
     ? await client
       .from('chat_messages')
-      .select('id, sender_id, message_text, deleted_at')
+      .select('id, sender_id, message_text, deleted_at, metadata, expires_at')
       .in('id', replyIds)
     : { data: [] }
 
@@ -127,7 +127,11 @@ export default defineEventHandler(async (event) => {
     const sender = senderById.get(row.sender_id)
     const timestamp = new Date(row.created_at).getTime()
     const own = row.sender_id === user.id
-    const quoted = row.reply_to_id ? replyById.get(row.reply_to_id) : undefined
+    const quotedRow = row.reply_to_id ? replyById.get(row.reply_to_id) : undefined
+    // An expired (disappeared) original shows as deleted in quotes too.
+    const quoted = quotedRow && quotedRow.expires_at && new Date(quotedRow.expires_at).getTime() <= Date.now()
+      ? { ...quotedRow, deleted_at: quotedRow.expires_at }
+      : quotedRow
 
     return {
       id: row.id,
@@ -139,6 +143,7 @@ export default defineEventHandler(async (event) => {
       senderVerifiedType: sender?.verified_type ?? null,
       ...pageSenderOverride(pageRoom, row.sender_id),
       content: row.deleted_at ? '' : row.message_text || '',
+      e2ee: !row.deleted_at && (row.metadata as { e2ee?: unknown } | null)?.e2ee ? JSON.stringify((row.metadata as { e2ee: unknown }).e2ee) : undefined,
       attachments: row.deleted_at || row.is_view_once ? [] : row.attachment_urls ?? [],
       viewOnce: row.deleted_at ? undefined : viewOnceOf(row),
       messageType: (giftOf(row.metadata) ? 'gift' : row.message_type || 'text') as ChatMessage['messageType'],
@@ -149,6 +154,7 @@ export default defineEventHandler(async (event) => {
             id: quoted.id,
             senderId: quoted.sender_id,
             content: quoted.deleted_at ? '' : quoted.message_text || '',
+            e2ee: !quoted.deleted_at && (quoted.metadata as { e2ee?: unknown } | null)?.e2ee ? JSON.stringify((quoted.metadata as { e2ee: unknown }).e2ee) : undefined,
             senderName: pageSenderOverride(pageRoom, quoted.sender_id)?.senderName || senderById.get(quoted.sender_id)?.display_name || senderById.get(quoted.sender_id)?.username || undefined,
             deleted: Boolean(quoted.deleted_at)
           }

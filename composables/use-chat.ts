@@ -5,6 +5,7 @@ import { useUserSettings } from '~/composables/use-user-settings'
 
 interface ChatMessagePayload {
   content: string
+  e2ee?: string
   recipientId?: string
   tempId?: string
   timestamp?: number
@@ -19,6 +20,7 @@ export interface IncomingChatMessage {
   id: string
   chatId: string
   content: string
+  e2ee?: string
   senderId: string
   senderName?: string
   senderAvatar?: string
@@ -28,7 +30,7 @@ export interface IncomingChatMessage {
   attachments?: string[]
   messageType?: string
   replyToId?: string | null
-  replyTo?: { id: string, senderId: string, senderName?: string, content: string | null }
+  replyTo?: { id: string, senderId: string, senderName?: string, content: string | null, e2ee?: string }
   gift?: { name: string, quantity: number }
   forwarded?: boolean
   expiresAt?: string | null

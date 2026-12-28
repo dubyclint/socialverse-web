@@ -25,6 +25,9 @@
       <div v-if="message.forwarded && !isDeleted" class="forwarded-label">
         <Icon name="forward" size="12" /> Forwarded
       </div>
+      <div v-if="message.e2ee && !isDeleted" class="forwarded-label" title="End-to-end encrypted">
+        <Icon name="lock" size="12" /> Encrypted
+      </div>
 
       <!-- View Once: no preview and no file URL in the chat; opening is a one-time server call -->
       <button
@@ -142,7 +145,7 @@
         <button v-if="message.id" class="action-btn delete-btn" title="Delete message" @click="$emit('delete', message.id)">
           Delete <Icon name="trash-2" size="14" />
         </button>
-        <button v-if="!isTranslated && !isDeleted && message.content" class="action-btn translate-btn" :disabled="isTranslating" title="Translate message" @click="translateMessage">
+        <button v-if="!isTranslated && !isDeleted && message.content && !message.e2ee" class="action-btn translate-btn" :disabled="isTranslating" title="Translate message" @click="translateMessage">
           {{ isTranslating ? 'Translating...' : 'Translate' }} <Icon name="globe" size="14" />
         </button>
         <button v-if="isOwn && !isDeleted && canEdit()" class="action-btn edit-btn" title="Edit message" @click="$emit('edit', message)">
@@ -247,6 +250,9 @@ import VerifiedBadge from '~/components/VerifiedBadge.vue'
 import { t } from '~/composables/use-I18n'
 
 interface Message {
+  e2ee?: string
+  forwarded?: boolean
+  senderPageId?: string
   id?: string
   senderId?: string
   senderName: string
@@ -298,7 +304,7 @@ const emit = defineEmits<{
 // Matches the server-side edit window in the socket gateway.
 const EDIT_WINDOW_MS = 10 * 60 * 1000
 const canEdit = (): boolean => {
-  if (props.message.gift || !props.message.timestamp) return false
+  if (props.message.gift || props.message.e2ee || !props.message.timestamp) return false
   return Date.now() - new Date(props.message.timestamp).getTime() < EDIT_WINDOW_MS
 }
 
@@ -524,6 +530,8 @@ const formatTime = (timestamp?: string | Date | number): string => {
 }
 
 const translateMessage = async () => {
+  // Encrypted text never goes to the server's translator.
+  if (props.message.e2ee) return
   isTranslating.value = true
   try {
     const response = await $fetch<{ success: boolean, data?: { translated: string } }>(

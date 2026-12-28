@@ -717,7 +717,7 @@ const copyableSelected = computed(() => selectedMessages.value.filter(m => !isGo
 const forwardableSelected = computed(() => copyableSelected.value.filter(m => !m.gift))
 const canEditSelected = computed(() => {
   const m = singleSelected.value
-  return Boolean(m && !isGone(m) && !m.gift && m.senderId === props.currentUser?.id && Date.now() - new Date(m.timestamp).getTime() < EDIT_WINDOW_MS)
+  return Boolean(m && !isGone(m) && !m.gift && !m.e2ee && m.senderId === props.currentUser?.id && Date.now() - new Date(m.timestamp).getTime() < EDIT_WINDOW_MS)
 })
 const toggleSelect = (id) => {
   const next = new Set(selectedIds.value)

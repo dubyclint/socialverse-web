@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   const service = getServiceClient()
   const { data, error } = await service
     .from('chat_messages')
-    .select('id, room_id, message_text, attachment_urls, message_type, created_at, edited_at')
+    .select('id, room_id, message_text, attachment_urls, message_type, created_at, edited_at, metadata')
     .eq('sender_id', user.id)
     .is('deleted_at', null)
     .order('created_at', { ascending: true })
@@ -21,6 +21,9 @@ export default defineEventHandler(async (event) => {
   return {
     exported_at: new Date().toISOString(),
     user_id: user.id,
-    messages: data ?? []
+    // End-to-end encrypted messages are unreadable to the server; they are listed as encrypted.
+    messages: (data ?? []).map(({ metadata, ...m }) => ((metadata as { e2ee?: unknown } | null)?.e2ee
+      ? { ...m, message_text: null, encrypted: true }
+      : m))
   }
 })
