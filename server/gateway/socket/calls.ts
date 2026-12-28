@@ -20,6 +20,8 @@ interface LiveCall {
   connectedAt?: number
   /** Everyone on a call uses the same engine: LiveKit (SFU) or the mesh WebRTC fallback. */
   provider: 'livekit' | 'webrtc'
+  /** LiveKit media key, Megolm-encrypted by the host for the participants' devices. The server never sees the key. */
+  keyBox?: { id: string, sender: string, ciphertext: string, ts: number }
   /** The call:incoming payload, replayed to an invitee whose app opens while it is still ringing. */
   /** What each pending invitee was rung with, so a replay never turns a voice invite into video. */
   ringPayloads?: Map<string, Record<string, unknown>>
@@ -347,21 +349,37 @@ export const registerCallHandlers = (ctx: CallContext) => {
     if (call.provider !== 'livekit' || !livekitAvailable()) return ack?.({ success: false, provider: call.provider, error: 'LiveKit unavailable' })
     try {
       const [me] = await lookupPeople(admin, [userId])
-      ack?.({ success: true, url: livekitUrl(), token: await livekitToken(call.id, userId, me?.name) })
+      ack?.({
+        success: true, url: livekitUrl(), token: await livekitToken(call.id, userId, me?.name),
+        you: userId, host: call.hostId, members: [...new Set([...call.joined, ...call.invited.keys()])], keyBox: call.keyBox ?? null
+      })
     } catch (err) {
       reportLivekitFailure(String((err as Error)?.message ?? err))
       ack?.({ success: false, error: 'LiveKit unavailable' })
     }
   })
 
-  // A client could not reach LiveKit (timeout, quota, network): the whole call moves to mesh WebRTC.
-  socket.on('call:fallback', (data: { callId?: string, reason?: string }) => {
+  // The host shares the end-to-end media key (opaque ciphertext) with everyone on the call.
+  socket.on('call:e2ee-key', (data: { callId?: string, id?: string, ciphertext?: string }) => {
+    const userId = socket.userId
+    const call = data?.callId ? liveCalls.get(data.callId) : undefined
+    if (!userId || !call || call.hostId !== userId || call.provider !== 'livekit') return
+    if (typeof data.ciphertext !== 'string' || data.ciphertext.length > 64_000 || !/^[\w-]{8,64}$/.test(String(data.id))) return
+    call.keyBox = { id: String(data.id), sender: userId, ciphertext: data.ciphertext, ts: Date.now() }
+    for (const other of new Set([...call.joined, ...call.invited.keys()])) {
+      if (other !== userId) io.to(userRoom(other)).emit('call:e2ee-key', { callId: call.id, ...call.keyBox })
+    }
+  })
+
+  // A client could not reach LiveKit (timeout, quota, network) or cannot encrypt end to end: the whole call moves to mesh WebRTC.
+  socket.on('call:fallback', (data: { callId?: string, reason?: string, kind?: string }) => {
     const userId = socket.userId
     const call = data?.callId ? liveCalls.get(data.callId) : undefined
     if (!userId || !call || !call.joined.has(userId) || call.provider !== 'livekit') return
     // The client's reason is untrusted: count it as one connection failure, never as a quota rejection.
     console.warn('[livekit] client fallback:', String(data.reason ?? '').slice(0, 200))
-    reportLivekitFailure('client connection failure')
+    // Missing end-to-end encryption on a device is not a LiveKit outage.
+    if (data.kind !== 'e2ee') reportLivekitFailure('client connection failure')
     call.provider = 'webrtc'
     for (const target of call.invited.keys()) {
       const ringPayload = call.ringPayloads?.get(target)
