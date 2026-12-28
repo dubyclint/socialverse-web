@@ -381,7 +381,8 @@ export const registerCallHandlers = (ctx: CallContext) => {
     // The client's reason is untrusted: count it as one connection failure, never as a quota rejection.
     console.warn('[livekit] client fallback:', String(data.reason ?? '').slice(0, 200))
     // Missing end-to-end encryption on a device is not a LiveKit outage.
-    if (data.kind !== 'e2ee') reportLivekitFailure('client connection failure')
+    // Token refusals were already judged here when issued; only real connection failures count.
+    if (data.kind !== 'e2ee' && !String(data.reason ?? '').startsWith('token')) reportLivekitFailure('client connection failure')
     call.provider = 'webrtc'
     for (const target of call.invited.keys()) {
       const ringPayload = call.ringPayloads?.get(target)
