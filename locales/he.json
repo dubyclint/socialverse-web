@@ -96,7 +96,10 @@
     "selectChat": "בחר צ'אט כדי להתחיל לשלוח הודעות",
     "messageTo": "הודעה אל {name}",
     "editMessage": "ערוך הודעה...",
-    "searchConversations": "חפש שיחות"
+    "searchConversations": "חפש שיחות",
+    "decryptingFile": "מפענח...",
+    "fileUnavailable": "לא ניתן היה לפתוח קובץ מוצפן",
+    "encryptedFile": "קובץ מצורף מוצפן"
   },
   "feed": {
     "searchPlaceholder": "חפש פוסטים, אנשים..."

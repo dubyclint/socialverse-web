@@ -96,7 +96,10 @@
     "selectChat": "Pilih sembang untuk memulakan pemesejan",
     "messageTo": "Mesej kepada {name}",
     "editMessage": "Edit mesej...",
-    "searchConversations": "Cari perbualan"
+    "searchConversations": "Cari perbualan",
+    "decryptingFile": "Menyahsulit…",
+    "fileUnavailable": "Fail yang disulitkan tidak dapat dibuka",
+    "encryptedFile": "Lampiran yang disulitkan"
   },
   "feed": {
     "searchPlaceholder": "Cari siaran, orang..."

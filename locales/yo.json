@@ -96,7 +96,10 @@
     "selectChat": "Yan iwiregbe lati bẹrẹ fifiranṣẹ",
     "messageTo": "Ránṣẹ́ sí {name}",
     "editMessage": "Ṣatunkọ ifiranṣẹ...",
-    "searchConversations": "Wa awọn ibaraẹnisọrọ"
+    "searchConversations": "Wa awọn ibaraẹnisọrọ",
+    "decryptingFile": "Npasọ…",
+    "fileUnavailable": "Faili ti paroko ko le ṣii",
+    "encryptedFile": "Ti paroko asomọ"
   },
   "feed": {
     "searchPlaceholder": "Wa awọn ifiweranṣẹ, eniyan..."

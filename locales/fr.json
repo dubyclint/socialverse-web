@@ -96,7 +96,10 @@
     "selectChat": "Sélectionnez une discussion pour démarrer la messagerie",
     "messageTo": "Message à {name}",
     "editMessage": "Modifier le message...",
-    "searchConversations": "Rechercher des conversations"
+    "searchConversations": "Rechercher des conversations",
+    "decryptingFile": "Décryptage…",
+    "fileUnavailable": "Le fichier crypté n'a pas pu être ouvert",
+    "encryptedFile": "Pièce jointe cryptée"
   },
   "feed": {
     "searchPlaceholder": "Rechercher des articles, des personnes..."

@@ -96,7 +96,10 @@
     "selectChat": "মেসেজিং শুরু করতে একটি চ্যাট নির্বাচন করুন",
     "messageTo": "{name}-কে বার্তা",
     "editMessage": "বার্তা সম্পাদনা করুন...",
-    "searchConversations": "কথোপকথন অনুসন্ধান করুন"
+    "searchConversations": "কথোপকথন অনুসন্ধান করুন",
+    "decryptingFile": "ডিক্রিপ্ট করা হচ্ছে...",
+    "fileUnavailable": "এনক্রিপ্ট করা ফাইল খোলা যাবে না",
+    "encryptedFile": "এনক্রিপ্ট করা সংযুক্তি"
   },
   "feed": {
     "searchPlaceholder": "পোস্ট অনুসন্ধান করুন, মানুষ..."

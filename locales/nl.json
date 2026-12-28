@@ -96,7 +96,10 @@
     "selectChat": "Selecteer een chat om berichten te starten",
     "messageTo": "Bericht aan {name}",
     "editMessage": "Bericht bewerken...",
-    "searchConversations": "Zoek gesprekken"
+    "searchConversations": "Zoek gesprekken",
+    "decryptingFile": "Ontsleutelen…",
+    "fileUnavailable": "Het gecodeerde bestand kon niet worden geopend",
+    "encryptedFile": "Gecodeerde bijlage"
   },
   "feed": {
     "searchPlaceholder": "Zoek berichten, mensen..."

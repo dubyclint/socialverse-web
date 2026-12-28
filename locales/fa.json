@@ -96,7 +96,10 @@
     "selectChat": "یک چت را برای شروع پیام‌رسانی انتخاب کنید",
     "messageTo": "پیام به {name}",
     "editMessage": "ویرایش پیام...",
-    "searchConversations": "جستجوی مکالمات"
+    "searchConversations": "جستجوی مکالمات",
+    "decryptingFile": "در حال رمزگشایی…",
+    "fileUnavailable": "فایل رمزگذاری شده باز نشد",
+    "encryptedFile": "پیوست رمزگذاری شده"
   },
   "feed": {
     "searchPlaceholder": "جستجوی پست ها، افراد..."

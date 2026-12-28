@@ -96,7 +96,10 @@
     "selectChat": "Wybierz czat, aby rozpocząć wysyłanie wiadomości",
     "messageTo": "Wiadomość do {name}",
     "editMessage": "Edytuj wiadomość...",
-    "searchConversations": "Wyszukaj rozmowy"
+    "searchConversations": "Wyszukaj rozmowy",
+    "decryptingFile": "Odszyfrowywanie…",
+    "fileUnavailable": "Nie można otworzyć zaszyfrowanego pliku",
+    "encryptedFile": "Zaszyfrowany załącznik"
   },
   "feed": {
     "searchPlaceholder": "Szukaj postów, osób..."

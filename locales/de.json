@@ -96,7 +96,10 @@
     "selectChat": "Wählen Sie einen Chat aus, um mit dem Versenden von Nachrichten zu beginnen",
     "messageTo": "Nachricht an {name}",
     "editMessage": "Nachricht bearbeiten...",
-    "searchConversations": "Gespräche durchsuchen"
+    "searchConversations": "Gespräche durchsuchen",
+    "decryptingFile": "Entschlüsseln…",
+    "fileUnavailable": "Die verschlüsselte Datei konnte nicht geöffnet werden",
+    "encryptedFile": "Verschlüsselter Anhang"
   },
   "feed": {
     "searchPlaceholder": "Durchsuchen Sie Beiträge, Personen..."

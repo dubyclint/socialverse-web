@@ -96,7 +96,10 @@
     "selectChat": "Chọn một cuộc trò chuyện để bắt đầu nhắn tin",
     "messageTo": "Nhắn tin cho {name}",
     "editMessage": "Chỉnh sửa tin nhắn...",
-    "searchConversations": "Tìm kiếm cuộc trò chuyện"
+    "searchConversations": "Tìm kiếm cuộc trò chuyện",
+    "decryptingFile": "Đang giải mã…",
+    "fileUnavailable": "Không thể mở tập tin được mã hóa",
+    "encryptedFile": "Tệp đính kèm được mã hóa"
   },
   "feed": {
     "searchPlaceholder": "Tìm kiếm bài viết nhé mọi người..."

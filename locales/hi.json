@@ -96,7 +96,10 @@
     "selectChat": "मैसेजिंग शुरू करने के लिए एक चैट चुनें",
     "messageTo": "{name} को संदेश",
     "editMessage": "संदेश संपादित करें...",
-    "searchConversations": "वार्तालाप खोजें"
+    "searchConversations": "वार्तालाप खोजें",
+    "decryptingFile": "डिक्रिप्ट किया जा रहा है...",
+    "fileUnavailable": "एन्क्रिप्टेड फ़ाइल खोली नहीं जा सकी",
+    "encryptedFile": "एन्क्रिप्टेड अनुलग्नक"
   },
   "feed": {
     "searchPlaceholder": "पोस्ट खोजें, लोग..."

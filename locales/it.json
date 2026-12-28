@@ -96,7 +96,10 @@
     "selectChat": "Seleziona una chat per iniziare a inviare messaggi",
     "messageTo": "Messaggio a {name}",
     "editMessage": "Modifica messaggio...",
-    "searchConversations": "Cerca conversazioni"
+    "searchConversations": "Cerca conversazioni",
+    "decryptingFile": "Decifrare…",
+    "fileUnavailable": "Impossibile aprire il file crittografato",
+    "encryptedFile": "Allegato crittografato"
   },
   "feed": {
     "searchPlaceholder": "Cerca post, persone..."

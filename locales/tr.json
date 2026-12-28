@@ -96,7 +96,10 @@
     "selectChat": "Mesajlaşmaya başlamak için bir sohbet seçin",
     "messageTo": "{name} kişisine mesaj",
     "editMessage": "Mesajı düzenle...",
-    "searchConversations": "Konuşmaları arayın"
+    "searchConversations": "Konuşmaları arayın",
+    "decryptingFile": "Şifre çözülüyor…",
+    "fileUnavailable": "Şifreli dosya açılamadı",
+    "encryptedFile": "Şifrelenmiş ek"
   },
   "feed": {
     "searchPlaceholder": "Gönderileri, kişileri arayın..."

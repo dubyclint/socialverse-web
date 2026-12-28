@@ -96,7 +96,10 @@
     "selectChat": "메시지를 시작하려면 채팅을 선택하세요.",
     "messageTo": "{name}님에게 메시지",
     "editMessage": "메시지 수정...",
-    "searchConversations": "대화 검색"
+    "searchConversations": "대화 검색",
+    "decryptingFile": "복호화 중…",
+    "fileUnavailable": "암호화된 파일을 열 수 없습니다",
+    "encryptedFile": "암호화된 첨부파일"
   },
   "feed": {
     "searchPlaceholder": "게시물, 사람 검색..."

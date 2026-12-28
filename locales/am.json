@@ -96,7 +96,10 @@
     "selectChat": "መልእክት መላክ ለመጀመር ውይይት ምረጥ",
     "messageTo": "ለ{name} መልእክት",
     "editMessage": "መልእክት አርትዕ...",
-    "searchConversations": "ውይይቶችን ፈልግ"
+    "searchConversations": "ውይይቶችን ፈልግ",
+    "decryptingFile": "ምስጠራ በመፍታት ላይ…",
+    "fileUnavailable": "የተመሰጠረ ፋይል ሊከፈት አልቻለም",
+    "encryptedFile": "የተመሰጠረ ዓባሪ"
   },
   "feed": {
     "searchPlaceholder": "ልጥፎችን ፈልግ ሰዎች..."

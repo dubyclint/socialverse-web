@@ -96,7 +96,10 @@
     "selectChat": "Họrọ nkata ka ịmalite izi ozi",
     "messageTo": "Zitere {name} ozi",
     "editMessage": "Dezie ozi...",
-    "searchConversations": "Chọọ mkparịta ụka"
+    "searchConversations": "Chọọ mkparịta ụka",
+    "decryptingFile": "Na-ewepụ ihe…",
+    "fileUnavailable": "Enweghị ike imepe faịlụ ezoro ezo",
+    "encryptedFile": "Mgbakwụnye ezoro ezo"
   },
   "feed": {
     "searchPlaceholder": "Chọọ posts, ndị mmadụ..."

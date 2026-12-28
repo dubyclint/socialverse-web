@@ -96,7 +96,10 @@
     "selectChat": "Selecione um bate-papo para começar a enviar mensagens",
     "messageTo": "Mensagem para {name}",
     "editMessage": "Editar mensagem...",
-    "searchConversations": "Pesquisar conversas"
+    "searchConversations": "Pesquisar conversas",
+    "decryptingFile": "Descriptografando…",
+    "fileUnavailable": "Não foi possível abrir o arquivo criptografado",
+    "encryptedFile": "Anexo criptografado"
   },
   "feed": {
     "searchPlaceholder": "Pesquise postagens, pessoas..."

@@ -96,7 +96,10 @@
     "selectChat": "Khetha ingxoxo ukuze uqale ukuthumela imiyalezo",
     "messageTo": "Thumela umlayezo ku-{name}",
     "editMessage": "Hlela umlayezo...",
-    "searchConversations": "Sesha izingxoxo"
+    "searchConversations": "Sesha izingxoxo",
+    "decryptingFile": "Isusa ukubethela...",
+    "fileUnavailable": "Ifayela elibethelwe alikwazanga ukuvulwa",
+    "encryptedFile": "Okunamathiselwe kwi-imeyili okubethelwe"
   },
   "feed": {
     "searchPlaceholder": "Sesha okuthunyelwe, abantu..."

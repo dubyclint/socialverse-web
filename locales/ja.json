@@ -96,7 +96,10 @@
     "selectChat": "チャットを選択してメッセージングを開始します",
     "messageTo": "{name} にメッセージ",
     "editMessage": "メッセージを編集...",
-    "searchConversations": "会話を検索する"
+    "searchConversations": "会話を検索する",
+    "decryptingFile": "復号中…",
+    "fileUnavailable": "暗号化されたファイルを開けませんでした",
+    "encryptedFile": "暗号化された添付ファイル"
   },
   "feed": {
     "searchPlaceholder": "投稿や人を検索..."

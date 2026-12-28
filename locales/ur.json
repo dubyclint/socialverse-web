@@ -96,7 +96,10 @@
     "selectChat": "پیغام رسانی شروع کرنے کے لیے چیٹ منتخب کریں۔",
     "messageTo": "{name} کو پیغام",
     "editMessage": "پیغام میں ترمیم کریں...",
-    "searchConversations": "مکالمات تلاش کریں۔"
+    "searchConversations": "مکالمات تلاش کریں۔",
+    "decryptingFile": "ڈکرپٹ ہو رہا ہے…",
+    "fileUnavailable": "خفیہ کردہ فائل کو نہیں کھولا جا سکا",
+    "encryptedFile": "خفیہ کردہ منسلکہ"
   },
   "feed": {
     "searchPlaceholder": "پوسٹس تلاش کریں، لوگ..."

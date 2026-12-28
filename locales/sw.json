@@ -96,7 +96,10 @@
     "selectChat": "Chagua gumzo ili kuanza kutuma ujumbe",
     "messageTo": "Ujumbe kwa {name}",
     "editMessage": "Hariri ujumbe...",
-    "searchConversations": "Tafuta mazungumzo"
+    "searchConversations": "Tafuta mazungumzo",
+    "decryptingFile": "Inasimbua...",
+    "fileUnavailable": "Faili iliyosimbwa kwa njia fiche haikuweza kufunguliwa",
+    "encryptedFile": "Kiambatisho kilichosimbwa kwa njia fiche"
   },
   "feed": {
     "searchPlaceholder": "Tafuta machapisho, watu..."

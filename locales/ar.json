@@ -96,7 +96,10 @@
     "selectChat": "حدد محادثة لبدء المراسلة",
     "messageTo": "رسالة إلى {name}",
     "editMessage": "تعديل الرسالة...",
-    "searchConversations": "بحث في المحادثات"
+    "searchConversations": "بحث في المحادثات",
+    "decryptingFile": "جارٍ فك التشفير…",
+    "fileUnavailable": "لا يمكن فتح الملف المشفر",
+    "encryptedFile": "مرفق مشفر"
   },
   "feed": {
     "searchPlaceholder": "البحث في المشاركات والناس..."

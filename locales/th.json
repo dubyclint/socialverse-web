@@ -96,7 +96,10 @@
     "selectChat": "เลือกการแชทเพื่อเริ่มส่งข้อความ",
     "messageTo": "ส่งข้อความถึง {name}",
     "editMessage": "แก้ไขข้อความ...",
-    "searchConversations": "ค้นหาการสนทนา"
+    "searchConversations": "ค้นหาการสนทนา",
+    "decryptingFile": "กำลังถอดรหัส...",
+    "fileUnavailable": "ไม่สามารถเปิดไฟล์ที่เข้ารหัสได้",
+    "encryptedFile": "ไฟล์แนบที่เข้ารหัส"
   },
   "feed": {
     "searchPlaceholder": "ค้นหาโพสต์ ผู้คน..."

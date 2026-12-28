@@ -96,7 +96,10 @@
     "selectChat": "Pilih obrolan untuk mulai mengirim pesan",
     "messageTo": "Pesan ke {name}",
     "editMessage": "Sunting pesan...",
-    "searchConversations": "Cari percakapan"
+    "searchConversations": "Cari percakapan",
+    "decryptingFile": "Mendekripsi…",
+    "fileUnavailable": "File terenkripsi tidak dapat dibuka",
+    "encryptedFile": "Lampiran terenkripsi"
   },
   "feed": {
     "searchPlaceholder": "Cari postingan, orang..."

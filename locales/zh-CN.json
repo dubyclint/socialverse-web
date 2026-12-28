@@ -96,7 +96,10 @@
     "selectChat": "选择聊天以开始发送消息",
     "messageTo": "发消息给 {name}",
     "editMessage": "编辑留言...",
-    "searchConversations": "搜索对话"
+    "searchConversations": "搜索对话",
+    "decryptingFile": "正在解密...",
+    "fileUnavailable": "加密文件无法打开",
+    "encryptedFile": "加密附件"
   },
   "feed": {
     "searchPlaceholder": "搜索帖子、人员..."

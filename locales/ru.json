@@ -96,7 +96,10 @@
     "selectChat": "Выберите чат, чтобы начать общение",
     "messageTo": "Сообщение для {name}",
     "editMessage": "Редактировать сообщение...",
-    "searchConversations": "Поиск бесед"
+    "searchConversations": "Поиск бесед",
+    "decryptingFile": "Расшифровка…",
+    "fileUnavailable": "Зашифрованный файл не может быть открыт",
+    "encryptedFile": "Зашифрованное вложение"
   },
   "feed": {
     "searchPlaceholder": "Поиск сообщений, людей..."

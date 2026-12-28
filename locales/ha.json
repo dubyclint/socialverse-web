@@ -96,7 +96,10 @@
     "selectChat": "Zaɓi taɗi don fara saƙo",
     "messageTo": "Aika saƙo ga {name}",
     "editMessage": "Gyara sako...",
-    "searchConversations": "Nemo tattaunawa"
+    "searchConversations": "Nemo tattaunawa",
+    "decryptingFile": "Ana yankewa…",
+    "fileUnavailable": "An kasa buɗe fayil ɗin da aka ɓoye",
+    "encryptedFile": "Rufaffen abin da aka makala"
   },
   "feed": {
     "searchPlaceholder": "Bincika posts, mutane..."
