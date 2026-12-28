@@ -1028,6 +1028,10 @@ const sendTypingIndicator = (isTyping) => {
 
 const sendMessage = async () => {
   if ((!messageText.value.trim() && !hasAttachment.value) || isSending.value) return
+  if (pendingAttachments.value.length > 10) {
+    uploadError.value = 'You can send up to 10 files at once'
+    return
+  }
   
   isSending.value = true
   
