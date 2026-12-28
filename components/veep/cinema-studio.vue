@@ -380,7 +380,7 @@ const submit = async () => {
       }
     })
     msg.value = tr('submitted', 'Submitted. It goes live after the copyright review.')
-    form.title = ''; form.description = ''; form.attest = false; file.value = null; poster.value = null; progress.value = 0
+    form.title = ''; form.description = ''; form.attest = false; form.allow_sound_reuse = false; file.value = null; poster.value = null; progress.value = 0
   } catch (e) { msg.value = errText(e); progress.value = 0 } finally { busy.value = false }
 }
 
