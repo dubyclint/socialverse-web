@@ -135,7 +135,10 @@ export const e2eeEncrypt = async (userId: string, roomId: string, memberIds: str
   return await m.encryptRoomEvent(room(), 'm.room.message', JSON.stringify(content))
 }
 
-/** True when every member has at least one encryption device, so a message to them can be end-to-end encrypted. */
+/**
+ * True when every member has at least one encryption device, so a message to them can be end-to-end encrypted.
+ * Throws when that can't be determined (network), so callers never silently fall back to plain uploads.
+ */
 export const e2eeCanEncrypt = async (userId: string, memberIds: string[]): Promise<boolean> => {
   const m = await startE2ee(userId)
   if (!m || !sdk) return false
@@ -154,7 +157,7 @@ export const e2eeCanEncrypt = async (userId: string, memberIds: string[]): Promi
     }
     return true
   } catch {
-    return false
+    throw new Error('Could not check encryption. Check your connection and try again.')
   }
 }
 

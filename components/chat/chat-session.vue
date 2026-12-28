@@ -1242,7 +1242,13 @@ const stopVoiceRecording = async () => {
   if (!blob.size) return
 
   const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm'
-  const encrypt = await encryptTarget()
+  let encrypt
+  try {
+    encrypt = await encryptTarget()
+  } catch (error) {
+    uploadError.value = error?.message || 'Could not check encryption'
+    return
+  }
   const sealedVoice = encrypt ? await uploadSealed(blob, `voice-note.${ext}`, 'audio') : null
   const uploaded = encrypt ? sealedVoice?.url : await uploadBlob(blob, `voice-note-${Date.now()}.${ext}`)
   if (!uploaded) return
@@ -1318,7 +1324,7 @@ const encryptTarget = async () => {
   const members = group ? (c.members ?? []).map(m => m.userId).filter(Boolean) : [c.userId].filter(Boolean)
   if (!members.length || members.length > 100) return false
   const { e2eeCanEncrypt } = await import('~/composables/use-e2ee')
-  return await e2eeCanEncrypt(me, members).catch(() => false)
+  return await e2eeCanEncrypt(me, members)
 }
 
 /** Encrypts on this device (AES-256-GCM) and uploads only ciphertext; the key goes inside the encrypted message. */
@@ -1412,7 +1418,14 @@ const handleFileSelect = async (fileData) => {
   if (!file) return
 
   const kind = fileData?.type || attachmentKind(file)
-  if (await encryptTarget()) {
+  let encrypt
+  try {
+    encrypt = await encryptTarget()
+  } catch (error) {
+    uploadError.value = error?.message || 'Could not check encryption'
+    return
+  }
+  if (encrypt) {
     const sealed = await uploadSealed(file, file.name || 'attachment', kind)
     if (!sealed) return
     pendingAttachments.value.push({ url: sealed.url, name: sealed.name, type: kind, e2ee: sealed })
