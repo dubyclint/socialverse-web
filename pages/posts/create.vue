@@ -2,8 +2,15 @@
   <div class="create-post-page">
     <header class="page-header">
       <div class="header-content">
-        <button class="back-btn" @click="goBack">{{ $t('ui.back_c32a', '← Back') }}</button>
-        <h1 class="page-title">{{ $t('ui.create_post_5808', 'Create Post') }}</h1>
+        <button
+          class="back-btn"
+          @click="goBack"
+        >
+          {{ $t('ui.back_c32a', '← Back') }}
+        </button>
+        <h1 class="page-title">
+          {{ $t('ui.create_post_5808', 'Create Post') }}
+        </h1>
         <div class="header-spacer" />
       </div>
     </header>
@@ -12,11 +19,25 @@
       <div class="create-post-container">
         <section class="form-section">
           <div class="composer-head">
-            <img v-if="userAvatar" :src="userAvatar" :alt="userName" class="user-avatar" />
-            <div v-else class="user-avatar-placeholder">{{ userInitials }}</div>
+            <img
+              v-if="userAvatar"
+              :src="userAvatar"
+              :alt="userName"
+              class="user-avatar"
+            >
+            <div
+              v-else
+              class="user-avatar-placeholder"
+            >
+              {{ userInitials }}
+            </div>
             <div class="user-details">
-              <h2 class="user-name">{{ userName }}</h2>
-              <p class="user-handle">@{{ userHandle }}</p>
+              <h2 class="user-name">
+                {{ userName }}
+              </h2>
+              <p class="user-handle">
+                @{{ userHandle }}
+              </p>
             </div>
           </div>
 
@@ -32,8 +53,21 @@
             <span :class="{ 'char-warning': postContent.length > 1800 }">{{ postContent.length }}/2000</span>
           </div>
 
-          <div v-if="!mediaItems.length && postContent.trim().length <= QUOTE_MAX_CHARS" class="quote-picker" role="radiogroup" :aria-label="$t('ui.post_background_70bf', 'Post background')">
-            <button type="button" class="quote-swatch plain" :class="{ on: !quoteBg }" :aria-label="$t('ui.no_background_4160', 'No background')" @click="quoteBg = ''">{{ $t('ui.aa_2c41', 'Aa') }}</button>
+          <div
+            v-if="!mediaItems.length && postContent.trim().length <= QUOTE_MAX_CHARS"
+            class="quote-picker"
+            role="radiogroup"
+            :aria-label="$t('ui.post_background_70bf', 'Post background')"
+          >
+            <button
+              type="button"
+              class="quote-swatch plain"
+              :class="{ on: !quoteBg }"
+              :aria-label="$t('ui.no_background_4160', 'No background')"
+              @click="quoteBg = ''"
+            >
+              {{ $t('ui.aa_2c41', 'Aa') }}
+            </button>
             <button
               v-for="(css, key) in QUOTE_BACKGROUNDS"
               :key="key"
@@ -45,48 +79,185 @@
               @click="quoteBg = String(key)"
             />
           </div>
-          <div v-if="quoteActive && postContent.trim()" class="quote-preview" :style="{ background: QUOTE_BACKGROUNDS[quoteBg] }">
+          <div
+            v-if="quoteActive && postContent.trim()"
+            class="quote-preview"
+            :style="{ background: QUOTE_BACKGROUNDS[quoteBg] }"
+          >
             <p>{{ postContent }}</p>
           </div>
 
-          <div v-if="mediaItems.length" class="media-preview-grid">
-            <div v-for="(item, index) in mediaItems" :key="item.previewUrl" class="media-preview">
-              <video v-if="item.isVideo" :src="item.previewUrl" controls playsinline preload="metadata" />
-              <img v-else :src="item.previewUrl" alt="" />
-              <button class="remove-media-btn" :aria-label="$t('ui.remove_e963', 'Remove')" @click="removeMedia(index)">✕</button>
+          <div
+            v-if="mediaItems.length"
+            class="media-preview-grid"
+          >
+            <div
+              v-for="(item, index) in mediaItems"
+              :key="item.previewUrl"
+              class="media-preview"
+            >
+              <video
+                v-if="item.isVideo"
+                :src="item.previewUrl"
+                controls
+                playsinline
+                preload="metadata"
+              />
+              <img
+                v-else
+                :src="item.previewUrl"
+                alt=""
+              >
+              <button
+                class="remove-media-btn"
+                :aria-label="$t('ui.remove_e963', 'Remove')"
+                @click="removeMedia(index)"
+              >
+                ✕
+              </button>
             </div>
           </div>
 
-          <div v-if="uploading" class="progress-bar">
-            <div class="progress-fill" :style="{ width: progressPercentage + '%' }" />
+          <div
+            v-if="uploading"
+            class="progress-bar"
+          >
+            <div
+              class="progress-fill"
+              :style="{ width: progressPercentage + '%' }"
+            />
           </div>
 
           <div class="upload-buttons">
-            <button class="upload-btn" :disabled="uploading || mediaItems.length >= POST_MEDIA_MAX_ITEMS" @click="triggerFileInput">
-              <Icon name="image" size="16" /> {{ $t('ui.add_photo_or_video_9e02', 'Add photo or video') }}
+            <button
+              class="upload-btn"
+              :disabled="uploading || mediaItems.length >= POST_MEDIA_MAX_ITEMS"
+              @click="triggerFileInput"
+            >
+              <Icon
+                name="image"
+                size="16"
+              /> {{ $t('ui.add_photo_or_video_9e02', 'Add photo or video') }}
             </button>
-            <button v-if="mediaItems.length === 1" type="button" class="upload-btn" :disabled="uploading" @click="openMusic">
+            <button
+              v-if="mediaItems.length === 1"
+              type="button"
+              class="upload-btn"
+              :disabled="uploading"
+              @click="openMusic"
+            >
               🎵 {{ selectedAudio ? 'Change music' : 'Add music' }}
             </button>
             <span class="upload-hint">{{ $t('ui.up_to_69a8', 'Up to') }} {{ POST_MEDIA_MAX_ITEMS }} {{ $t('ui.items_videos_max_4f4f', 'items · videos max') }} {{ videoLimitMb }}{{ $t('ui.mb_6e97', 'MB') }}</span>
           </div>
 
-          <div v-if="mediaItems.length === 1 && showMusic" class="music-panel">
+          <div
+            v-if="mediaItems.length === 1 && showMusic"
+            class="music-panel"
+          >
             <div class="music-tabs">
-              <button type="button" :class="{ on: musicTab === 'catalog' }" @click="musicTab = 'catalog'">{{ $t('ui.royalty_free_9897', 'Royalty-free') }}</button>
-              <button type="button" :class="{ on: musicTab === 'device' }" @click="musicTab = 'device'">{{ $t('ui.from_device_f831', 'From device') }}</button>
-              <button type="button" class="music-close" @click="clearMusic">{{ $t('ui.remove_music_17e5', 'Remove music') }}</button>
+              <button
+                type="button"
+                :class="{ on: musicTab === 'catalog' }"
+                @click="musicTab = 'catalog'"
+              >
+                {{ $t('ui.royalty_free_9897', 'Royalty-free') }}
+              </button>
+              <button
+                type="button"
+                :class="{ on: musicTab === 'device' }"
+                @click="musicTab = 'device'"
+              >
+                {{ $t('ui.from_device_f831', 'From device') }}
+              </button>
+              <button
+                type="button"
+                :class="{ on: musicTab === 'viorp' }"
+                @click="openSounds"
+              >
+                {{ $t('ui.viorp_sounds', 'Viorp sounds') }}
+              </button>
+              <button
+                type="button"
+                class="music-close"
+                @click="clearMusic"
+              >
+                {{ $t('ui.remove_music_17e5', 'Remove music') }}
+              </button>
             </div>
-            <div v-if="musicTab === 'catalog'" class="music-catalog">
-              <input v-model.trim="musicQuery" class="music-search" :placeholder="$t('ui.search_music_f985', 'Search music')" @keyup.enter="loadTracks" />
-              <p v-if="tracksError" class="publish-error">{{ tracksError }}</p>
-              <button v-for="t in tracks" :key="t.id" type="button" class="music-track" :class="{ on: selectedAudio?.id === t.id }" @click="pickTrack(t)">
-                <img v-if="t.artwork" :src="t.artwork" alt="" />
+            <div
+              v-if="musicTab === 'catalog'"
+              class="music-catalog"
+            >
+              <input
+                v-model.trim="musicQuery"
+                class="music-search"
+                :placeholder="$t('ui.search_music_f985', 'Search music')"
+                @keyup.enter="loadTracks"
+              >
+              <p
+                v-if="tracksError"
+                class="publish-error"
+              >
+                {{ tracksError }}
+              </p>
+              <button
+                v-for="t in tracks"
+                :key="t.id"
+                type="button"
+                class="music-track"
+                :class="{ on: selectedAudio?.id === t.id }"
+                @click="pickTrack(t)"
+              >
+                <img
+                  v-if="t.artwork"
+                  :src="t.artwork"
+                  alt=""
+                >
                 <span><strong>{{ t.title }}</strong><small>{{ t.artist }} · {{ Math.round(t.duration) }}s</small></span>
               </button>
             </div>
-            <label v-else class="music-device">
-              <input type="file" accept="audio/*" @change="pickDeviceAudio" />
+            <div
+              v-else-if="musicTab === 'viorp'"
+              class="music-catalog"
+            >
+              <input
+                v-model.trim="musicQuery"
+                class="music-search"
+                :placeholder="$t('ui.search_music_f985', 'Search music')"
+                @keyup.enter="loadSounds"
+              >
+              <p
+                v-if="soundsLoaded && !sounds.length"
+                class="upload-hint"
+              >
+                {{ $t('ui.no_viorp_sounds', 'No music videos allow sound reuse yet') }}
+              </p>
+              <button
+                v-for="t in sounds"
+                :key="t.id"
+                type="button"
+                class="music-track"
+                :class="{ on: selectedAudio?.soundId === t.id }"
+                @click="pickSound(t)"
+              >
+                <img
+                  v-if="t.artwork"
+                  :src="t.artwork"
+                  alt=""
+                >
+                <span><strong>{{ t.title }}</strong><small>{{ t.artist }}</small></span>
+              </button>
+            </div>
+            <label
+              v-else
+              class="music-device"
+            >
+              <input
+                type="file"
+                accept="audio/*"
+                @change="pickDeviceAudio"
+              >
               <span>{{ selectedAudio?.file ? selectedAudio.file.name : 'Choose an audio file' }}</span>
             </label>
             <AudioTrimmer
@@ -103,7 +274,7 @@
             :accept="POST_MEDIA_ACCEPT"
             class="file-input"
             @change="handleMediaSelect"
-          />
+          >
 
           <div class="settings-section">
             <div class="setting-group">
@@ -122,48 +293,129 @@
             </div>
             <div class="setting-group">
               <label class="setting-label">{{ $t('ui.language_89b8', 'Language') }}</label>
-              <select v-model="languageTag" class="schedule-input">
-                <option value="">{{ $t('ui.auto_detect_7dbc', 'Auto-detect') }}</option>
-                <option :value="NO_LANGUAGE.code">{{ NO_LANGUAGE.name }}</option>
-                <optgroup :label="$t('ui.core_languages_4d7e', 'Core languages')"><option v-for="l in CORE_LANGUAGES" :key="l.code" :value="l.code">{{ l.name }}</option></optgroup>
-                <optgroup :label="$t('ui.more_languages_48e1', 'More languages')"><option v-for="l in OFFICIAL_LANGUAGES" :key="l.code" :value="l.code">{{ l.name }}</option></optgroup>
+              <select
+                v-model="languageTag"
+                class="schedule-input"
+              >
+                <option value="">
+                  {{ $t('ui.auto_detect_7dbc', 'Auto-detect') }}
+                </option>
+                <option :value="NO_LANGUAGE.code">
+                  {{ NO_LANGUAGE.name }}
+                </option>
+                <optgroup :label="$t('ui.core_languages_4d7e', 'Core languages')">
+                  <option
+                    v-for="l in CORE_LANGUAGES"
+                    :key="l.code"
+                    :value="l.code"
+                  >
+                    {{ l.name }}
+                  </option>
+                </optgroup>
+                <optgroup :label="$t('ui.more_languages_48e1', 'More languages')">
+                  <option
+                    v-for="l in OFFICIAL_LANGUAGES"
+                    :key="l.code"
+                    :value="l.code"
+                  >
+                    {{ l.name }}
+                  </option>
+                </optgroup>
               </select>
             </div>
             <div class="setting-group">
               <label class="setting-label">{{ $t('ui.scheduling_options_2a39', 'Scheduling options') }}</label>
               <div class="schedule-mode">
-                <label class="option-checkbox"><input v-model="scheduleMode" type="radio" value="now"> <span>{{ $t('ui.publish_now_18ad', 'Publish now') }}</span></label>
-                <label class="option-checkbox"><input v-model="scheduleMode" type="radio" value="later"> <span>{{ $t('ui.schedule_for_later_69ba', 'Schedule for later') }}</span></label>
+                <label class="option-checkbox"><input
+                  v-model="scheduleMode"
+                  type="radio"
+                  value="now"
+                > <span>{{ $t('ui.publish_now_18ad', 'Publish now') }}</span></label>
+                <label class="option-checkbox"><input
+                  v-model="scheduleMode"
+                  type="radio"
+                  value="later"
+                > <span>{{ $t('ui.schedule_for_later_69ba', 'Schedule for later') }}</span></label>
               </div>
               <template v-if="scheduleMode === 'later'">
                 <div class="schedule-presets">
-                  <button v-for="pr in schedulePresets" :key="pr.label" type="button" class="schedule-chip" @click="applyPreset(pr.at)">{{ pr.label }}</button>
+                  <button
+                    v-for="pr in schedulePresets"
+                    :key="pr.label"
+                    type="button"
+                    class="schedule-chip"
+                    @click="applyPreset(pr.at)"
+                  >
+                    {{ pr.label }}
+                  </button>
                 </div>
                 <div class="schedule-dt">
-                  <input v-model="scheduleDate" type="date" class="schedule-input" :min="minScheduleParts.date" :aria-label="$t('ui.date_eb9a', 'Date')">
-                  <input v-model="scheduleTime" type="time" class="schedule-input" :aria-label="$t('ui.time_6c82', 'Time')">
+                  <input
+                    v-model="scheduleDate"
+                    type="date"
+                    class="schedule-input"
+                    :min="minScheduleParts.date"
+                    :aria-label="$t('ui.date_eb9a', 'Date')"
+                  >
+                  <input
+                    v-model="scheduleTime"
+                    type="time"
+                    class="schedule-input"
+                    :aria-label="$t('ui.time_6c82', 'Time')"
+                  >
                 </div>
-                <p class="schedule-hint">{{ scheduleAt ? `Will publish ${formatScheduleWhen(scheduleAt)}` : 'Pick a date and time at least 10 minutes from now.' }} · {{ tzLabel }}</p>
+                <p class="schedule-hint">
+                  {{ scheduleAt ? `Will publish ${formatScheduleWhen(scheduleAt)}` : 'Pick a date and time at least 10 minutes from now.' }} · {{ tzLabel }}
+                </p>
               </template>
-              <details class="schedule-queue" @toggle="queue?.load()">
-                <summary class="schedule-hint">{{ $t('ui.scheduled_posts_030f', 'Scheduled posts') }}</summary>
-                <PostsScheduledQueue ref="queue" :empty-text="$t('ui.you_have_no_scheduled_posts_afce', 'You have no scheduled posts.')" />
+              <details
+                class="schedule-queue"
+                @toggle="queue?.load()"
+              >
+                <summary class="schedule-hint">
+                  {{ $t('ui.scheduled_posts_030f', 'Scheduled posts') }}
+                </summary>
+                <PostsScheduledQueue
+                  ref="queue"
+                  :empty-text="$t('ui.you_have_no_scheduled_posts_afce', 'You have no scheduled posts.')"
+                />
               </details>
             </div>
             <div class="setting-group">
               <label class="setting-label">{{ $t('ui.options_6bf5', 'Options') }}</label>
               <div class="options-list">
-                <label class="option-checkbox"><input v-model="allowComments" type="checkbox" /> <span>{{ $t('ui.allow_comments_4d90', 'Allow comments') }}</span></label>
-                <label class="option-checkbox"><input v-model="allowSharing" type="checkbox" /> <span>{{ $t('ui.allow_sharing_9392', 'Allow sharing') }}</span></label>
+                <label class="option-checkbox"><input
+                  v-model="allowComments"
+                  type="checkbox"
+                > <span>{{ $t('ui.allow_comments_4d90', 'Allow comments') }}</span></label>
+                <label class="option-checkbox"><input
+                  v-model="allowSharing"
+                  type="checkbox"
+                > <span>{{ $t('ui.allow_sharing_9392', 'Allow sharing') }}</span></label>
               </div>
             </div>
           </div>
 
-          <p v-if="errorMessage" class="publish-error">{{ errorMessage }}</p>
-          <p v-if="successMessage" class="publish-success">{{ successMessage }}</p>
+          <p
+            v-if="errorMessage"
+            class="publish-error"
+          >
+            {{ errorMessage }}
+          </p>
+          <p
+            v-if="successMessage"
+            class="publish-success"
+          >
+            {{ successMessage }}
+          </p>
 
           <div class="action-section">
-            <button class="btn btn-secondary" @click="saveDraft">{{ $t('ui.save_draft_4f25', 'Save draft') }}</button>
+            <button
+              class="btn btn-secondary"
+              @click="saveDraft"
+            >
+              {{ $t('ui.save_draft_4f25', 'Save draft') }}
+            </button>
             <button
               class="btn btn-primary"
               :disabled="(!postContent.trim() && !mediaItems.length) || publishing || (scheduleMode === 'later' && !scheduleAt)"
@@ -175,7 +427,9 @@
         </section>
 
         <aside class="preview-sidebar">
-          <h3 class="sidebar-title">{{ $t('ui.preview_f1fb', 'Preview') }}</h3>
+          <h3 class="sidebar-title">
+            {{ $t('ui.preview_f1fb', 'Preview') }}
+          </h3>
           <div class="preview-card">
             <p>{{ postContent || 'Your post will appear here...' }}</p>
           </div>
@@ -191,7 +445,7 @@ import { normalizeMediaFile, refreshDeviceMedia } from '~/utils/media-normalize'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { formatScheduleWhen, localPartsToIso, minScheduleAt, scheduleTimeZoneLabel, toLocalParts } from '~/utils/schedule'
 import { CORE_LANGUAGES, NO_LANGUAGE, OFFICIAL_LANGUAGES } from '~/shared/languages'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '~/stores/user'
 import { usePostsStore } from '~/stores/posts'
 import { useFileUpload } from '~/composables/use-file-upload'
@@ -206,7 +460,8 @@ import {
 } from '~/utils/post-media'
 
 interface CatalogTrack { id: string, title: string, artist: string, duration: number, artwork: string | null, stream_url: string }
-interface SelectedAudio { url: string, id?: string, file?: File }
+interface SelectedAudio { url: string, id?: string, file?: File, soundId?: string }
+interface ViorpSound { id: string, title: string, artist: string, artwork: string | null, duration: number, preview_url: string }
 
 interface ComposerMedia {
   file: File
@@ -215,6 +470,7 @@ interface ComposerMedia {
 }
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 const postsStore = usePostsStore()
 
@@ -304,7 +560,10 @@ const handleMediaSelect = async (event: Event) => {
 }
 
 const showMusic = ref(false)
-const musicTab = ref<'catalog' | 'device'>('catalog')
+const musicTab = ref<'catalog' | 'device' | 'viorp'>('catalog')
+const sounds = ref<ViorpSound[]>([])
+const soundsLoaded = ref(false)
+const soundTitleId = ref<string | null>(null)
 const musicQuery = ref('')
 const tracks = ref<CatalogTrack[]>([])
 const tracksError = ref('')
@@ -332,6 +591,26 @@ const releaseAudio = () => {
   trim.value = null
 }
 
+const loadSounds = async () => {
+  try {
+    sounds.value = (await $fetch<{ sounds: ViorpSound[] }>('/api/cinema/sounds', { query: { q: musicQuery.value || undefined } })).sounds
+  } catch {
+    sounds.value = []
+  } finally {
+    soundsLoaded.value = true
+  }
+}
+
+const openSounds = () => {
+  musicTab.value = 'viorp'
+  if (!soundsLoaded.value) void loadSounds()
+}
+
+const pickSound = (sound: ViorpSound) => {
+  releaseAudio()
+  selectedAudio.value = { url: sound.preview_url, soundId: sound.id }
+}
+
 const pickTrack = (track: CatalogTrack) => {
   releaseAudio()
   selectedAudio.value = { url: track.stream_url, id: track.id }
@@ -356,8 +635,11 @@ const mixAudio = async (mediaUrl: string): Promise<{ url: string, type: string }
   form.append('start', String(trim.value?.startTime ?? 0))
   form.append('duration', String(trim.value?.duration ?? 15))
   if (selectedAudio.value?.file) form.append('audio', selectedAudio.value.file, selectedAudio.value.file.name)
+  else if (selectedAudio.value?.soundId) form.append('sound_id', selectedAudio.value.soundId)
   else if (selectedAudio.value?.id) form.append('audius_id', selectedAudio.value.id)
-  return await $fetch<{ url: string, type: string }>('/api/media/mix', { method: 'POST', body: form })
+  const mixed = await $fetch<{ url: string, type: string, sound_title_id?: string | null }>('/api/media/mix', { method: 'POST', body: form })
+  soundTitleId.value = mixed.sound_title_id ?? null
+  return { url: mixed.url, type: mixed.type }
 }
 
 const removeMedia = (index: number) => {
@@ -412,7 +694,8 @@ const publishPost = async () => {
       media,
       style: quoteActive.value ? { type: 'quote', bg: quoteBg.value } : undefined,
       scheduledAt: scheduleAt.value || undefined,
-      languageTag: languageTag.value || undefined
+      languageTag: languageTag.value || undefined,
+      soundTitleId: selectedAudio.value?.soundId && soundTitleId.value ? soundTitleId.value : undefined
     }
     const response = await withRetry(() => $fetch<{ success: boolean, data?: { id: string } }>('/api/posts/create', { method: 'POST', body }))
 
@@ -452,6 +735,18 @@ const saveDraft = () => {
 
 onMounted(async () => {
   postsStore.loadDraft()
+  // "Use this sound" from a music video: preselect it; it applies once a photo or video is added.
+  const soundParam = String(route.query.sound ?? '')
+  if (/^[0-9a-f-]{36}$/i.test(soundParam)) {
+    const found = await $fetch<{ sounds: ViorpSound[] }>('/api/cinema/sounds', { query: { id: soundParam } }).catch(() => ({ sounds: [] }))
+    if (found.sounds[0]) {
+      sounds.value = found.sounds
+      soundsLoaded.value = true
+      musicTab.value = 'viorp'
+      showMusic.value = true
+      pickSound(found.sounds[0])
+    }
+  }
   if (!userStore.profile) await userStore.fetchProfile()
 })
 

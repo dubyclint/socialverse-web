@@ -31,7 +31,7 @@ export default defineEventHandler(async (event) => {
       set_access: t.access, price_pew: Number(t.price_pew), margin_pct: Number(t.margin_pct), auto_free_at: t.auto_free_at,
       poster_url: t.poster_url, plays: t.plays, completes: t.completes, likes: t.likes, shares: t.shares, unlocks: t.unlocks,
       completion_pct: t.plays ? Math.round(t.completes * 100 / t.plays) : 0, watch_hours: Math.round(t.watch_seconds / 36) / 100,
-      revenue_pew: Number(t.revenue_pew), held: sum('held', t.id), released: sum('released', t.id), created_at: t.created_at
+      revenue_pew: Number(t.revenue_pew), allow_sound_reuse: Boolean(t.allow_sound_reuse), hls_status: t.hls_status, held: sum('held', t.id), released: sum('released', t.id), created_at: t.created_at
     }))
   }
 })

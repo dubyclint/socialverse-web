@@ -159,6 +159,13 @@
             v-model="form.attest"
             type="checkbox"
           > {{ tr('attest', 'I confirm I hold the rights to publish this, and understand false claims lead to takedown, loss of earnings and account action.') }}</label>
+          <label
+            v-if="form.kind === 'music'"
+            class="cs-attest"
+          ><input
+            v-model="form.allow_sound_reuse"
+            type="checkbox"
+          > {{ tr('allow_sound', 'Let others use this sound in their posts (15-second clips, credited to you)') }}</label>
         </fieldset>
         <progress
           v-if="progress > 0 && progress < 100"
@@ -230,6 +237,14 @@
               {{ t.review_note }}
             </p>
             <p class="cs-note">
+              <button
+                v-if="t.kind === 'music'"
+                type="button"
+                class="cs-chip"
+                @click="toggleSound(t.id, !t.allow_sound_reuse)"
+              >
+                ♪ {{ t.allow_sound_reuse ? tr('sound_reuse_on', 'Sound reuse on') : tr('sound_reuse_off', 'Sound reuse off') }}
+              </button>
               ▶ {{ t.plays }} · ✓ {{ t.completion_pct }}% · ♥ {{ t.likes }} · ↗ {{ t.shares }} · 🔓 {{ t.unlocks }} · {{ t.watch_hours }} h · {{ t.revenue_pew.toFixed(2) }} PEW
             </p>
             <p class="cs-note">
@@ -282,7 +297,7 @@
 import { useFileUpload } from '~/composables/use-file-upload'
 
 type Settings = { margin_min_pct: number, margin_max_pct: number, movie_base_price_pew: number, music_base_price_pew: number, creator_share_pct: number, escrow_days: number, auto_free_min_months: number, auto_free_max_months: number }
-type Mine = { held: number, released: number, countries: { key: string, pct: number }[], devices: { key: string, pct: number }[], titles: { id: string, title: string, status: string, review_note: string | null, access: string, set_access: string, price_pew: number, auto_free_at: string | null, plays: number, completion_pct: number, likes: number, shares: number, unlocks: number, watch_hours: number, revenue_pew: number }[] }
+type Mine = { held: number, released: number, countries: { key: string, pct: number }[], devices: { key: string, pct: number }[], titles: { id: string, kind: string, allow_sound_reuse: boolean, title: string, status: string, review_note: string | null, access: string, set_access: string, price_pew: number, auto_free_at: string | null, plays: number, completion_pct: number, likes: number, shares: number, unlocks: number, watch_hours: number, revenue_pew: number }[] }
 
 const props = defineProps<{ kind: 'movie' | 'music' }>()
 const emit = defineEmits<{ close: [] }>()
@@ -298,7 +313,7 @@ const busy = ref(false); const msg = ref(''); const progress = ref(0)
 const file = ref<File | null>(null); const poster = ref<File | null>(null); const duration = ref(0)
 const form = reactive({
   kind: props.kind, title: '', credits: '', genres: '', language: (import.meta.client ? navigator.language : 'en').slice(0, 2), country: '', age_rating: 'all',
-  description: '', access: 'free', margin_pct: 0, auto_free_months: 0, attest: false,
+  description: '', access: 'free', margin_pct: 0, auto_free_months: 0, attest: false, allow_sound_reuse: false,
   rights: { type: 'own', owner: '', license_ref: '', proof_url: '', code: '', territories: '' }
 })
 
@@ -375,6 +390,9 @@ const loadMine = async () => {
     for (const t of mine.value.titles) months[t.id] ??= monthOptions.value[0] ?? 6
   } catch (e) { msg.value = errText(e) }
 }
+const toggleSound = async (id: string, allow: boolean) => {
+  try { await $fetch(`/api/cinema/titles/${id}/sound`, { method: 'POST', body: { allow } }); await loadMine() } catch (e) { msg.value = errText(e) }
+}
 const autoFree = async (id: string, action: 'reset' | 'extend' | 'never') => {
   try { await $fetch(`/api/cinema/titles/${id}`, { method: 'PATCH', body: { auto_free: { action, months: months[id] } } }); await loadMine() } catch (e) { msg.value = errText(e) }
 }
@@ -397,6 +415,7 @@ onMounted(async () => { settings.value = await $fetch<Settings>('/api/cinema/set
 .cs-rights label { flex-direction: row; align-items: center; gap: 8px; }
 .cs-rights input:not([type=radio]):not([type=checkbox]) { background: #1f2937; color: #fff; border: 0; border-radius: 8px; padding: 8px; }
 .cs-attest { align-items: flex-start !important; }
+.cs-chip { background: #1f2937; color: #fff; border: 0; border-radius: 999px; padding: 2px 10px; margin-right: 6px; }
 .cs-primary { background: #e11d48; color: #fff; border: 0; border-radius: 10px; padding: 10px; font-weight: 700; }
 .cs-primary:disabled { opacity: .6; }
 .cs-note { font-size: 12px; color: #aaa; margin: 2px 0; }

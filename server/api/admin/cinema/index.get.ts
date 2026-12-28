@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   const db = getServiceClient()
   const [settings, { data: queue }, { data: claims }, { data: live }, { data: held }] = await Promise.all([
     getCinemaSettings(),
-    db.from('media_titles' as never).select('id, creator_id, kind, title, credits, genres, language, access, price_pew, video_path, poster_url, rights, content_hash, created_at').eq('status', 'pending_review').order('created_at').limit(50),
+    db.from('media_titles' as never).select('id, creator_id, kind, title, credits, genres, language, access, price_pew, video_path, poster_url, rights, content_hash, created_at, hls_status, copyright_match').eq('status', 'pending_review').order('created_at').limit(50),
     db.from('media_claims' as never).select('id, title_id, claimant_id, reason, evidence_url, created_at, media_titles(title, kind, status)').eq('status', 'open').order('created_at').limit(50),
     db.from('media_titles' as never).select('id, title, kind, status, plays, unlocks, revenue_pew').in('status', ['published', 'taken_down']).order('revenue_pew', { ascending: false }).limit(50),
     db.from('media_earnings' as never).select('amount').eq('status', 'held')

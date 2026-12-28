@@ -711,7 +711,9 @@
     "your_kyc_is_under_review_f2a7": "Your KYC is under review.",
     "your_notifications_3f60": "Your Notifications",
     "your_wallet_balance_must_be_zero_265a": "Your wallet balance must be zero — withdraw or spend remaining PEW first.",
-    "kyc_low_balance_debt_7c21": "You can still verify: the fee is charged on approval, and any shortfall becomes a negative balance paid from your next deposit or gift."
+    "kyc_low_balance_debt_7c21": "You can still verify: the fee is charged on approval, and any shortfall becomes a negative balance paid from your next deposit or gift.",
+    "viorp_sounds": "Viorp sounds",
+    "no_viorp_sounds": "No music videos allow sound reuse yet"
   },
   "cinema": {
     "search_movies": "Search title, actor, genre",
@@ -816,7 +818,14 @@
     "status_published": "published",
     "status_rejected": "rejected",
     "status_taken_down": "taken down",
-    "proof_https": "Proof must be an https link"
+    "proof_https": "Proof must be an https link",
+    "use_sound": "Use this sound",
+    "quality": "Quality",
+    "quality_auto": "Auto",
+    "allow_sound": "Let others use this sound in their posts (15-second clips, credited to you)",
+    "sound_reuse_on": "Sound reuse on",
+    "sound_reuse_off": "Sound reuse off",
+    "sound_credit": "Sound"
   },
   "veep": {
     "tab_veep": "Veep",
