@@ -76,6 +76,20 @@
         rel="noopener"
         class="text-blue-400"
       >Proof</a>
+      <p class="text-zinc-400">
+        Streaming: {{ t.hls_status || 'pending' }} · Fingerprint: <template v-if="!t.copyright_match">
+          not checked yet
+        </template><template v-else>
+          {{ t.copyright_match.catalog.length ? '' : 'no Viorp catalogue match' }} · AcoustID {{ t.copyright_match.acoustid_status === 'not_configured' ? 'not configured (set ACOUSTID_API_KEY)' : t.copyright_match.acoustid_status }}
+        </template>
+      </p>
+      <p
+        v-for="m in [...(t.copyright_match?.catalog ?? []).map(c => `Sounds like Viorp title “${c.title}” (${Math.round(c.score * 100)}%)`), ...(t.copyright_match?.acoustid ?? []).map(c => `Matches “${c.title}” by ${c.artist || 'unknown'} (${Math.round(c.score * 100)}%)`)]"
+        :key="m"
+        class="text-amber-400"
+      >
+        ⚠ {{ m }}
+      </p>
       <video
         v-if="t.preview"
         :src="t.preview"
@@ -172,7 +186,7 @@ definePageMeta({ middleware: ['auth', 'route-guard'], layout: 'default' })
 type Rights = { type: string, owner?: string, code?: string, territories?: string, license_ref?: string, proof_url?: string }
 type Data = {
   settings: Record<string, number | boolean>, escrow_held: number
-  queue: { id: string, title: string, kind: string, username: string | null, access: string, price_pew: number, credits: string | null, genres: string[], language: string | null, rights: Rights, preview: string | null }[]
+  queue: { id: string, title: string, kind: string, username: string | null, access: string, price_pew: number, credits: string | null, genres: string[], language: string | null, rights: Rights, preview: string | null, hls_status?: string, copyright_match?: { catalog: { id: string, title: string, score: number }[], acoustid: { title: string, artist: string, score: number }[] | null, acoustid_status: string } | null }[]
   claims: { id: string, reason: string, evidence_url: string | null, created_at: string, media_titles: { title: string } | null }[]
   titles: { id: string, title: string, kind: string, status: string, plays: number, unlocks: number, revenue_pew: number }[]
 }

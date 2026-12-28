@@ -146,6 +146,7 @@ export default defineEventHandler(async (event): Promise<PostsResponse> => {
       pinned_at: row.pinned_at ?? null,
       comments_locked: row.comments_locked === true,
       post_style: row.post_style ?? null,
+      sound_title_id: (row as { sound_title_id?: string | null }).sound_title_id ?? null,
       views_count: row.views_count ?? 0,
       media: row.media_urls ?? [],
       hashtags: row.hashtags ?? [],

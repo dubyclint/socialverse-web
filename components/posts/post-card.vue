@@ -1,57 +1,207 @@
 <template>
-  <article ref="cardEl" class="post-card" :class="{ sponsored }">
-    <p v-if="post.repost_of" class="repost-banner">
-      <Icon name="refresh" size="14" />
-      <NuxtLink :to="authorLink" class="repost-author">{{ authorName }}</NuxtLink>
+  <article
+    ref="cardEl"
+    class="post-card"
+    :class="{ sponsored }"
+  >
+    <p
+      v-if="post.repost_of"
+      class="repost-banner"
+    >
+      <Icon
+        name="refresh"
+        size="14"
+      />
+      <NuxtLink
+        :to="authorLink"
+        class="repost-author"
+      >
+        {{ authorName }}
+      </NuxtLink>
       {{ $t('ui.reposted_de88', 'reposted') }}
     </p>
 
     <header class="post-header">
-      <span class="post-avatar-wrap" :class="{ 'status-ring': hasUnseen(post.author?.id) }">
-        <img :src="avatar" :alt="authorName" class="post-avatar" @click="hasUnseen(post.author?.id) ? navigateTo(`/status?u=${post.author?.id}`) : openAuthor()" />
-        <PresenceDot v-if="post.author?.type !== 'PAGE'" :user-id="post.author?.id" :size="11" />
+      <span
+        class="post-avatar-wrap"
+        :class="{ 'status-ring': hasUnseen(post.author?.id) }"
+      >
+        <img
+          :src="avatar"
+          :alt="authorName"
+          class="post-avatar"
+          @click="hasUnseen(post.author?.id) ? navigateTo(`/status?u=${post.author?.id}`) : openAuthor()"
+        >
+        <PresenceDot
+          v-if="post.author?.type !== 'PAGE'"
+          :user-id="post.author?.id"
+          :size="11"
+        />
       </span>
       <div class="post-identity">
         <span class="author-row">
-          <NuxtLink :to="authorLink" class="post-author">
+          <NuxtLink
+            :to="authorLink"
+            class="post-author"
+          >
             <span class="author-name">{{ authorName }}</span>
-            <VerifiedBadge v-if="post.author?.verified" :type="post.author?.verified_type" :size="16" />
+            <VerifiedBadge
+              v-if="post.author?.verified"
+              :type="post.author?.verified_type"
+              :size="16"
+            />
           </NuxtLink>
-          <SocialFollowButton v-if="!isMine && post.author?.id && post.author?.type !== 'PAGE'" :user-id="post.author.id" compact />
+          <SocialFollowButton
+            v-if="!isMine && post.author?.id && post.author?.type !== 'PAGE'"
+            :user-id="post.author.id"
+            compact
+          />
         </span>
         <span class="post-meta">
           <span class="handle">@{{ post.author?.username || 'unknown' }}</span>
           <span class="dot">·</span>
           <time :datetime="post.created_at">{{ formatTimeAgo(post.created_at) }}</time>
-          <span v-if="pinnedAt" class="pinned-tag"><Icon name="pin" size="11" /> {{ $t('ui.pinned_f931', 'Pinned') }}</span>
+          <span
+            v-if="pinnedAt"
+            class="pinned-tag"
+          ><Icon
+            name="pin"
+            size="11"
+          /> {{ $t('ui.pinned_f931', 'Pinned') }}</span>
         </span>
       </div>
       <div class="post-menu-wrap">
-        <button class="icon-btn" :aria-label="$t('ui.post_options_b14a', 'Post options')" @click="menuOpen = !menuOpen">
-          <Icon name="more-vertical" size="18" />
+        <button
+          class="icon-btn"
+          :aria-label="$t('ui.post_options_b14a', 'Post options')"
+          @click="menuOpen = !menuOpen"
+        >
+          <Icon
+            name="more-vertical"
+            size="18"
+          />
         </button>
-        <ul v-if="menuOpen" class="post-menu" @click="menuOpen = false">
-          <li v-if="isMine"><button type="button" @click="editing = true"><Icon name="edit" size="14" /> {{ $t('ui.edit_post_3de7', 'Edit post') }}</button></li>
-          <li v-if="isMine"><button type="button" @click="togglePin"><Icon name="pin" size="14" /> {{ pinnedAt ? 'Unpin from profile' : 'Pin to profile' }}</button></li>
-          <li v-if="canManageComments"><button type="button" @click="toggleCommentsLock"><Icon :name="commentsLocked ? 'unlock' : 'lock'" size="14" /> {{ commentsLocked ? 'Turn on commenting' : 'Turn off commenting' }}</button></li>
-          <li v-if="isMine"><button type="button" @click="onDelete"><Icon name="trash" size="14" /> {{ $t('ui.delete_post_388c', 'Delete post') }}</button></li>
-          <li><button type="button" @click="copyLink"><Icon name="copy" size="14" /> {{ $t('ui.copy_link_2f84', 'Copy link') }}</button></li>
-          <li v-if="!isMine"><button type="button" @click="report"><Icon name="flag" size="14" /> {{ $t('ui.report_ee45', 'Report') }}</button></li>
+        <ul
+          v-if="menuOpen"
+          class="post-menu"
+          @click="menuOpen = false"
+        >
+          <li v-if="isMine">
+            <button
+              type="button"
+              @click="editing = true"
+            >
+              <Icon
+                name="edit"
+                size="14"
+              /> {{ $t('ui.edit_post_3de7', 'Edit post') }}
+            </button>
+          </li>
+          <li v-if="isMine">
+            <button
+              type="button"
+              @click="togglePin"
+            >
+              <Icon
+                name="pin"
+                size="14"
+              /> {{ pinnedAt ? 'Unpin from profile' : 'Pin to profile' }}
+            </button>
+          </li>
+          <li v-if="canManageComments">
+            <button
+              type="button"
+              @click="toggleCommentsLock"
+            >
+              <Icon
+                :name="commentsLocked ? 'unlock' : 'lock'"
+                size="14"
+              /> {{ commentsLocked ? 'Turn on commenting' : 'Turn off commenting' }}
+            </button>
+          </li>
+          <li v-if="isMine">
+            <button
+              type="button"
+              @click="onDelete"
+            >
+              <Icon
+                name="trash"
+                size="14"
+              /> {{ $t('ui.delete_post_388c', 'Delete post') }}
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              @click="copyLink"
+            >
+              <Icon
+                name="copy"
+                size="14"
+              /> {{ $t('ui.copy_link_2f84', 'Copy link') }}
+            </button>
+          </li>
+          <li v-if="!isMine">
+            <button
+              type="button"
+              @click="report"
+            >
+              <Icon
+                name="flag"
+                size="14"
+              /> {{ $t('ui.report_ee45', 'Report') }}
+            </button>
+          </li>
         </ul>
       </div>
     </header>
 
-    <div v-if="content && quoteBackground" class="quote-card" :style="{ background: quoteBackground }">
+    <div
+      v-if="content && quoteBackground"
+      class="quote-card"
+      :style="{ background: quoteBackground }"
+    >
       <p>{{ content }}</p>
     </div>
-    <div v-else-if="content" class="post-body">
-      <p ref="textEl" class="post-text" :class="{ clamp: !textOpen, short: isShortText }">{{ content }}</p>
-      <button v-if="textLong" type="button" class="read-more" @click="textOpen = !textOpen">{{ textOpen ? 'Show less' : 'Read more' }}</button>
+    <div
+      v-else-if="content"
+      class="post-body"
+    >
+      <p
+        ref="textEl"
+        class="post-text"
+        :class="{ clamp: !textOpen, short: isShortText }"
+      >
+        {{ content }}
+      </p>
+      <button
+        v-if="textLong"
+        type="button"
+        class="read-more"
+        @click="textOpen = !textOpen"
+      >
+        {{ textOpen ? 'Show less' : 'Read more' }}
+      </button>
     </div>
 
-    <PostsPostMedia v-if="media.length" :media="media" :post-id="post.id" @open="openPost" />
+    <PostsPostMedia
+      v-if="media.length"
+      :media="media"
+      :post-id="post.id"
+      @open="openPost"
+    />
+    <NuxtLink
+      v-if="post.sound_title_id && media.length"
+      :to="`/veep?tab=music&title=${post.sound_title_id}`"
+      class="post-sound"
+    >
+      ♪ {{ $t('cinema.sound_credit', 'Sound') }}: {{ $t('cinema.original_track', 'original music video') }}
+    </NuxtLink>
 
-    <div v-if="post.repost_of" class="repost-source">
+    <div
+      v-if="post.repost_of"
+      class="repost-source"
+    >
       <div class="repost-source-head">
         <NuxtLink
           v-if="post.repost_of.author?.username"
@@ -62,64 +212,170 @@
             :src="post.repost_of.author?.avatar_url || '/default-avatar.svg'"
             :alt="post.repost_of.author?.full_name || 'User'"
             class="repost-avatar"
-          />
+          >
         </NuxtLink>
         <img
           v-else
           :src="post.repost_of.author?.avatar_url || '/default-avatar.svg'"
           alt=""
           class="repost-avatar"
-        />
+        >
         <span class="repost-source-name">
           {{ post.repost_of.author?.full_name || 'Unknown user' }}
-          <VerifiedBadge v-if="post.repost_of.author?.verified" :type="post.repost_of.author?.verified_type" :size="14" />
+          <VerifiedBadge
+            v-if="post.repost_of.author?.verified"
+            :type="post.repost_of.author?.verified_type"
+            :size="14"
+          />
         </span>
         <span class="repost-source-time">{{ formatTimeAgo(post.repost_of.created_at) }}</span>
       </div>
-      <p v-if="post.repost_of.content" class="post-text">{{ post.repost_of.content }}</p>
-      <PostsPostMedia v-if="post.repost_of.media?.length" :media="post.repost_of.media" />
+      <p
+        v-if="post.repost_of.content"
+        class="post-text"
+      >
+        {{ post.repost_of.content }}
+      </p>
+      <PostsPostMedia
+        v-if="post.repost_of.media?.length"
+        :media="post.repost_of.media"
+      />
     </div>
 
-    <div v-if="post.hashtags?.length" class="post-hashtags">
-      <NuxtLink v-for="tag in post.hashtags" :key="tag" :to="`/explore?tag=${tag}`" class="hashtag">
+    <div
+      v-if="post.hashtags?.length"
+      class="post-hashtags"
+    >
+      <NuxtLink
+        v-for="tag in post.hashtags"
+        :key="tag"
+        :to="`/explore?tag=${tag}`"
+        class="hashtag"
+      >
         #{{ tag }}
       </NuxtLink>
     </div>
 
 
-    <ul v-if="likersOpen" class="likers">
-      <li v-if="likersLoading" class="likers-state">{{ $t('ui.loading_b04b', 'Loading...') }}</li>
-      <li v-for="liker in likers" v-else :key="liker.id" class="liker">
-        <NuxtLink :to="liker.type === 'PAGE' ? `/pages/${liker.username}` : `/profile/${liker.username}`" class="liker-avatar-link">
-          <img :src="liker.avatar || '/default-avatar.svg'" :alt="liker.name" class="liker-avatar" />
+    <ul
+      v-if="likersOpen"
+      class="likers"
+    >
+      <li
+        v-if="likersLoading"
+        class="likers-state"
+      >
+        {{ $t('ui.loading_b04b', 'Loading...') }}
+      </li>
+      <li
+        v-for="liker in likers"
+        v-else
+        :key="liker.id"
+        class="liker"
+      >
+        <NuxtLink
+          :to="liker.type === 'PAGE' ? `/pages/${liker.username}` : `/profile/${liker.username}`"
+          class="liker-avatar-link"
+        >
+          <img
+            :src="liker.avatar || '/default-avatar.svg'"
+            :alt="liker.name"
+            class="liker-avatar"
+          >
         </NuxtLink>
-        <NuxtLink :to="liker.type === 'PAGE' ? `/pages/${liker.username}` : `/profile/${liker.username}`" class="liker-name">{{ liker.name }}<VerifiedBadge v-if="liker.verified" :type="liker.verifiedType" :size="13" /></NuxtLink>
+        <NuxtLink
+          :to="liker.type === 'PAGE' ? `/pages/${liker.username}` : `/profile/${liker.username}`"
+          class="liker-name"
+        >
+          {{ liker.name }}<VerifiedBadge
+            v-if="liker.verified"
+            :type="liker.verifiedType"
+            :size="13"
+          />
+        </NuxtLink>
       </li>
     </ul>
 
     <div class="post-actions">
       <span class="action-group">
-        <button type="button" class="action-btn" :class="{ active: liked }" :aria-label="$t('ui.like_c7e0', 'Like')" @click="onLike($event)">
-          <Icon name="heart" size="18" />
+        <button
+          type="button"
+          class="action-btn"
+          :class="{ active: liked }"
+          :aria-label="$t('ui.like_c7e0', 'Like')"
+          @click="onLike($event)"
+        >
+          <Icon
+            name="heart"
+            size="18"
+          />
         </button>
-        <button type="button" class="action-count" :disabled="!likesCount" :aria-label="$t('ui.see_who_liked_f483', 'See who liked')" @click="toggleLikers">{{ likesCount }}</button>
+        <button
+          type="button"
+          class="action-count"
+          :disabled="!likesCount"
+          :aria-label="$t('ui.see_who_liked_f483', 'See who liked')"
+          @click="toggleLikers"
+        >{{ likesCount }}</button>
       </span>
-      <button type="button" class="action-btn" :class="{ active: commentsOpen }" :aria-label="$t('ui.comments_fce0', 'Comments')" @click="toggleComments">
-        <Icon name="message-square" size="18" /> <span>{{ commentsCount }}</span>
+      <button
+        type="button"
+        class="action-btn"
+        :class="{ active: commentsOpen }"
+        :aria-label="$t('ui.comments_fce0', 'Comments')"
+        @click="toggleComments"
+      >
+        <Icon
+          name="message-square"
+          size="18"
+        /> <span>{{ commentsCount }}</span>
       </button>
-      <button type="button" class="action-btn" :disabled="reposting" :aria-label="$t('ui.repost_98dd', 'Repost')" @click="onRepost">
-        <Icon name="refresh" size="18" />
+      <button
+        type="button"
+        class="action-btn"
+        :disabled="reposting"
+        :aria-label="$t('ui.repost_98dd', 'Repost')"
+        @click="onRepost"
+      >
+        <Icon
+          name="refresh"
+          size="18"
+        />
       </button>
-      <button type="button" class="action-btn" :aria-label="$t('ui.share_09ca', 'Share')" @click="onShare">
-        <Icon name="share" size="18" /> <span>{{ sharesCount }}</span>
+      <button
+        type="button"
+        class="action-btn"
+        :aria-label="$t('ui.share_09ca', 'Share')"
+        @click="onShare"
+      >
+        <Icon
+          name="share"
+          size="18"
+        /> <span>{{ sharesCount }}</span>
       </button>
-      <ViorpViewsBadge :views="viewsCount" variant="pill" />
-      <button type="button" class="action-btn gift" :aria-label="$t('ui.send_a_gift_f868', 'Send a gift')" @click="$emit('pewgift', post)">
-        <Icon name="gift" size="18" /> <span>{{ post.gifts_count ?? 0 }}</span>
+      <ViorpViewsBadge
+        :views="viewsCount"
+        variant="pill"
+      />
+      <button
+        type="button"
+        class="action-btn gift"
+        :aria-label="$t('ui.send_a_gift_f868', 'Send a gift')"
+        @click="$emit('pewgift', post)"
+      >
+        <Icon
+          name="gift"
+          size="18"
+        /> <span>{{ post.gifts_count ?? 0 }}</span>
       </button>
     </div>
 
-    <p v-if="notice" class="post-notice">{{ notice }}</p>
+    <p
+      v-if="notice"
+      class="post-notice"
+    >
+      {{ notice }}
+    </p>
 
     <PostsPostComments
       v-if="commentsOpen"
@@ -627,6 +883,7 @@ const formatTimeAgo = (value: string) => {
 .liker-avatar-link, .repost-avatar-link { display: inline-flex; flex-shrink: 0; }
 .likers-state { font-size: 0.8rem; opacity: 0.7; }
 
+.post-sound { display: inline-block; margin: 6px 12px 0; font-size: 0.85rem; color: #93c5fd; text-decoration: none; }
 /* Compact action bar so the media keeps the space. */
 .post-actions {
   display: flex;

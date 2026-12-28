@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(MediaScanPlugin.class);
         registerPlugin(DevicePermissionsPlugin.class);
         registerPlugin(CallSessionPlugin.class);
+        registerPlugin(BackgroundMediaPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

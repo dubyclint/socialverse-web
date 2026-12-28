@@ -1,6 +1,7 @@
 import { requireUser } from '~/server/utils/auth'
 import { enforceRateLimit } from '~/server/utils/rate-limit'
 import { getServiceClient } from '~/server/utils/supabase-admin'
+import { enqueueCinemaProcessing } from '~/server/utils/cinema-process'
 import { CINEMA_BUCKET, autoFreeAt, getCinemaSettings, priceFor, requireCinemaCreator } from '~/server/utils/cinema'
 
 const RIGHTS = new Set(['own', 'licensed', 'public_domain'])
@@ -60,6 +61,7 @@ export default defineEventHandler(async (event) => {
     content_hash: hash,
     file_size: Math.max(0, Number(b.file_size) || 0) || null,
     access,
+    allow_sound_reuse: kind === 'music' && b.allow_sound_reuse === true,
     margin_pct: margin,
     price_pew: access === 'paid' ? price : 0,
     auto_free_at: access === 'free' ? null : autoFreeAt(s, b.auto_free_months),
@@ -70,5 +72,7 @@ export default defineEventHandler(async (event) => {
     }
   } as never).select('id').single()
   if (error) throw createError({ statusCode: 500, statusMessage: 'Not saved, try again' })
-  return { id: (data as { id: string }).id, status: 'pending_review' }
+  const id = (data as { id: string }).id
+  enqueueCinemaProcessing(id)
+  return { id, status: 'pending_review' }
 })

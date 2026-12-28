@@ -60,9 +60,10 @@ export interface TitleRow {
   auto_free_at: string | null, status: string, plays: number, completes: number, likes: number, shares: number
   unlocks: number, watch_seconds: number, revenue_pew: number, created_at: string, published_at: string | null
   review_note?: string | null, rights?: Record<string, unknown>
+  allow_sound_reuse?: boolean, hls_status?: string, hls_path?: string | null, sound_path?: string | null
 }
 
-export const TITLE_COLUMNS = 'id, creator_id, kind, title, description, credits, genres, language, country, age_rating, duration_s, video_path, poster_url, access, price_pew, margin_pct, auto_free_at, status, plays, completes, likes, shares, unlocks, watch_seconds, revenue_pew, created_at, published_at'
+export const TITLE_COLUMNS = 'id, creator_id, kind, title, description, credits, genres, language, country, age_rating, duration_s, video_path, poster_url, access, price_pew, margin_pct, auto_free_at, status, plays, completes, likes, shares, unlocks, watch_seconds, revenue_pew, created_at, published_at, allow_sound_reuse, hls_status, hls_path, sound_path'
 
 export const effectiveAccess = (t: Pick<TitleRow, 'access' | 'auto_free_at'>): CinemaAccess =>
   t.access !== 'free' && t.auto_free_at && new Date(t.auto_free_at).getTime() <= Date.now() ? 'free' : t.access
@@ -111,7 +112,8 @@ export const publicTitle = (t: TitleRow) => ({
   id: t.id, kind: t.kind, title: t.title, description: t.description, credits: t.credits, genres: t.genres,
   language: t.language, country: t.country, age_rating: t.age_rating, duration_s: t.duration_s, poster_url: t.poster_url,
   access: effectiveAccess(t), price_pew: Number(t.price_pew), auto_free_at: t.auto_free_at, creator_id: t.creator_id,
-  plays: t.plays, likes: t.likes, published_at: t.published_at
+  plays: t.plays, likes: t.likes, published_at: t.published_at,
+  sound_reusable: t.kind === 'music' && t.status === 'published' && Boolean(t.allow_sound_reuse && t.sound_path)
 })
 
 /** Movies and music uploads need completed KYC and the verified badge. */

@@ -163,7 +163,6 @@
         >
           <video
             ref="player"
-            :src="detail.playUrl"
             controls
             playsinline
             autoplay
@@ -171,7 +170,8 @@
             @loadedmetadata="resume"
             @timeupdate="onTime"
             @ended="onEnded"
-            @play="mediaSession"
+            @play="onPlay"
+            @pause="onPause"
           />
           <button
             v-if="detail.title.kind === 'music'"
@@ -181,6 +181,22 @@
           >
             {{ audioOnly ? tr('show_video', 'Show video') : tr('audio_only', 'Audio only') }}
           </button>
+          <label
+            v-if="levels.length > 1"
+            class="cin-quality"
+          >{{ tr('quality', 'Quality') }}
+            <select
+              v-model.number="quality"
+              @change="setQuality"
+            >
+              <option :value="-1">{{ tr('quality_auto', 'Auto') }}</option>
+              <option
+                v-for="(l, i) in levels"
+                :key="l"
+                :value="i"
+              >{{ l }}</option>
+            </select>
+          </label>
         </div>
         <img
           v-else-if="detail.title.poster_url"
@@ -259,6 +275,14 @@
             ↗ {{ tr('share', 'Share') }}
           </button>
           <button
+            v-if="detail.title.sound_reusable"
+            type="button"
+            class="cin-btn"
+            @click="useSound"
+          >
+            ♪ {{ tr('use_sound', 'Use this sound') }}
+          </button>
+          <button
             type="button"
             class="cin-btn"
             @click="claimOpen = !claimOpen"
@@ -317,7 +341,7 @@ import VeepCinemaStudio from '~/components/veep/cinema-studio.vue'
 
 type Title = { id: string, kind: 'movie' | 'music', title: string, description: string | null, credits: string | null, genres: string[], language: string | null, age_rating: string, duration_s: number | null, poster_url: string | null, access: 'free' | 'subscription' | 'paid', price_pew: number, auto_free_at: string | null, likes: number, position_s?: number }
 type Ad = { id: string, title: string, advertiser?: { name: string }, media?: { url: string, type: 'video' | 'image' }[] }
-type Detail = { title: Title & { status: string }, creator: { username: string } | null, access: string, entitled: boolean, reason: string, playUrl: string | null, position_s: number, subscription_price_pew: number, ad: Ad | null }
+type Detail = { title: Title & { status: string, sound_reusable?: boolean }, creator: { username: string } | null, access: string, entitled: boolean, reason: string, playUrl: string | null, hlsUrl?: string | null, position_s: number, subscription_price_pew: number, ad: Ad | null }
 
 const props = defineProps<{ kind: 'movie' | 'music' }>()
 const { $t } = useNuxtApp()
@@ -344,6 +368,85 @@ const adShowing = ref(false); const adLeft = ref(0)
 const claimOpen = ref(false); const claimReason = ref(''); const claimEvidence = ref('')
 const studioOpen = ref(false)
 const player = ref<HTMLVideoElement | null>(null)
+const levels = ref<string[]>([]); const quality = ref(-1)
+let hls: import('hls.js').default | null = null
+let usingFallback = false
+let mediaRecovered = false
+
+type BackgroundMediaPlugin = {
+  start: (o: { title: string, artist: string }) => Promise<void>
+  update: (o: { playing: boolean }) => Promise<void>
+  stop: () => Promise<void>
+  addListener: (e: 'action', cb: (d: { action: 'play' | 'pause' | 'stop' }) => void) => Promise<{ remove: () => Promise<void> }>
+}
+let bgMedia: BackgroundMediaPlugin | null = null
+let bgListener: { remove: () => Promise<void> } | null = null
+const nativeMedia = async (): Promise<BackgroundMediaPlugin | null> => {
+  if (bgMedia) return bgMedia
+  const { Capacitor, registerPlugin } = await import('@capacitor/core')
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BackgroundMedia')) return null
+  bgMedia = registerPlugin<BackgroundMediaPlugin>('BackgroundMedia')
+  bgListener = await bgMedia.addListener('action', ({ action }) => {
+    const v = player.value
+    if (!v) return
+    if (action === 'play') void v.play().catch(() => {})
+    else if (action === 'pause') v.pause()
+    else close()
+  }).catch(() => null)
+  return bgMedia
+}
+const stopBackground = () => { void bgMedia?.stop().catch(() => {}) }
+
+const destroyHls = () => { hls?.destroy(); hls = null; levels.value = []; quality.value = -1 }
+/** Original upload, resuming where the adaptive stream stopped. */
+const useOriginal = (v: HTMLVideoElement) => {
+  if (usingFallback || !detail.value?.playUrl) return
+  usingFallback = true
+  const at = v.currentTime
+  destroyHls()
+  v.src = detail.value.playUrl
+  if (at > 1) v.addEventListener('loadedmetadata', () => { v.currentTime = at }, { once: true })
+  void v.play().catch(() => {})
+}
+/** Adaptive HLS (smooth switching on slow networks) when ready; the original file otherwise or on error. */
+const attachSource = async (v: HTMLVideoElement) => {
+  const d = detail.value
+  if (!d?.playUrl) return
+  usingFallback = false
+  mediaRecovered = false
+  destroyHls()
+  v.onerror = () => { if (d.hlsUrl && v.src !== d.playUrl) useOriginal(v) }
+  if (d.hlsUrl) {
+    const { default: Hls } = await import('hls.js')
+    if (Hls.isSupported()) {
+      const h = new Hls({ capLevelToPlayerSize: true, abrEwmaDefaultEstimate: 400_000, maxBufferLength: 30, fragLoadingMaxRetry: 4, manifestLoadingMaxRetry: 2 })
+      hls = h
+      h.on(Hls.Events.MANIFEST_PARSED, (_e, data) => {
+        levels.value = data.levels.map(l => `${l.height}p`)
+        if (audioOnly.value) h.currentLevel = 0
+      })
+      h.on(Hls.Events.ERROR, (_e, data) => {
+        if (!data.fatal) return
+        if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRecovered) {
+          mediaRecovered = true
+          h.recoverMediaError()
+        }
+        else useOriginal(v)
+      })
+      h.loadSource(d.hlsUrl)
+      h.attachMedia(v)
+      return
+    }
+    if (v.canPlayType('application/vnd.apple.mpegurl')) {
+      v.src = d.hlsUrl
+      return
+    }
+  }
+  v.src = d.playUrl
+}
+const setQuality = () => { if (hls) hls.currentLevel = quality.value }
+watch(player, (v) => { if (v) void attachSource(v) })
+watch(audioOnly, (on) => { if (hls && quality.value === -1) hls.currentLevel = on ? 0 : -1 })
 let lastSent = 0
 let adTimer: ReturnType<typeof setInterval> | undefined
 
@@ -366,7 +469,7 @@ const open = async (id: string) => {
   lastSent = 0; adShowing.value = false; adLeft.value = 0; clearInterval(adTimer)
   try { detail.value = await $fetch<Detail>(`/api/cinema/titles/${id}`) } catch (e) { error.value = errText(e) }
 }
-const close = () => { player.value?.pause(); detail.value = null; playing.value = false; lastSent = 0; adShowing.value = false; adLeft.value = 0; clearInterval(adTimer) }
+const close = () => { player.value?.pause(); destroyHls(); stopBackground(); detail.value = null; playing.value = false; lastSent = 0; adShowing.value = false; adLeft.value = 0; clearInterval(adTimer) }
 
 const track = (event: string, seconds = 0) => {
   if (!detail.value) return
@@ -391,12 +494,32 @@ const onTime = () => {
   lastSent = v.currentTime
   track('progress', Math.floor(v.currentTime))
 }
-const onEnded = () => { lastSent = 0; track('complete', Math.floor(player.value?.duration || 0)) }
+const onEnded = () => { lastSent = 0; track('complete', Math.floor(player.value?.duration || 0)); stopBackground() }
 const mediaSession = () => {
   const t = detail.value?.title
   if (!t || !('mediaSession' in navigator)) return
   navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.credits || 'Viorp', artwork: t.poster_url ? [{ src: t.poster_url, sizes: '512x512' }] : [] })
+  const v = player.value
+  const set = (a: MediaSessionAction, fn: MediaSessionActionHandler) => { try { navigator.mediaSession.setActionHandler(a, fn) } catch { /* unsupported action */ } }
+  set('play', () => { void v?.play() })
+  set('pause', () => v?.pause())
+  set('seekbackward', () => { if (v) v.currentTime = Math.max(0, v.currentTime - 10) })
+  set('seekforward', () => { if (v) v.currentTime += 10 })
+  set('stop', () => close())
 }
+/** Keeps sound going after leaving the app: Android foreground media service (+ iOS audio background mode). */
+const onPlay = async () => {
+  mediaSession()
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'
+  const t = detail.value?.title
+  const bg = await nativeMedia().catch(() => null)
+  if (bg && t) await bg.start({ title: t.title, artist: t.credits || 'Viorp' }).catch(() => {})
+}
+const onPause = () => {
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'
+  void bgMedia?.update({ playing: false }).catch(() => {})
+}
+const useSound = () => { if (detail.value) navigateTo(`/posts/create?sound=${detail.value.title.id}`) }
 
 const after = async (fn: () => Promise<unknown>, ok: string) => {
   if (!detail.value) return
@@ -426,7 +549,7 @@ onMounted(() => {
   const id = String(useRoute().query.title ?? '')
   if (id) open(id)
 })
-onBeforeUnmount(() => clearInterval(adTimer))
+onBeforeUnmount(() => { clearInterval(adTimer); destroyHls(); stopBackground(); void bgListener?.remove() })
 </script>
 
 <style scoped>

@@ -272,8 +272,8 @@ export const rankPosts = async (
   const byId = new Map<string, CandidatePost>()
   for (const row of [
     ...publicPool,
-    ...((restricted ?? []) as CandidatePost[]),
-    ...((own ?? []) as CandidatePost[])
+    ...((restricted ?? []) as unknown as CandidatePost[]),
+    ...((own ?? []) as unknown as CandidatePost[])
   ]) {
     byId.set(row.id, row)
   }
@@ -383,6 +383,7 @@ export const rankPosts = async (
       views_count: row.views_count ?? 0,
       comments_locked: row.comments_locked === true,
       post_style: row.post_style ?? null,
+      sound_title_id: row.sound_title_id ?? null,
       liked_by_me: likedPostIds.has(row.id),
       repost_of: null,
       author: pageAuthor

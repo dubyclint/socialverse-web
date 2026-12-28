@@ -22,6 +22,8 @@ export interface FeedAuthor {
 
 export interface FeedPost {
   id: string
+  /** Viorp music video whose sound this post uses. */
+  sound_title_id?: string | null
   content: string
   created_at: string
   media: string[]

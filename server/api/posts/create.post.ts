@@ -36,6 +36,8 @@ interface CreatePostRequest {
   style?: unknown
   /** Client-generated post id, so a retried publish after a network/deploy error never creates a duplicate. */
   clientId?: string
+  /** Viorp music video whose sound was mixed into this post's media (credited, rights-checked). */
+  soundTitleId?: string
 }
 
 interface CreatePostResponse {
@@ -186,6 +188,16 @@ export default defineEventHandler(async (event): Promise<CreatePostResponse> => 
     }
 
     console.log('[Posts Create API] ✅ Post created successfully')
+
+    const soundTitleId = hasMedia && typeof body.soundTitleId === 'string' && /^[0-9a-f-]{36}$/i.test(body.soundTitleId) ? body.soundTitleId : null
+    if (soundTitleId) {
+      const admin = getServiceClient()
+      const { data: sound } = await admin.from('media_titles' as never).select('id').eq('id', soundTitleId).eq('kind', 'music').eq('status', 'published').eq('allow_sound_reuse', true).maybeSingle()
+      if (sound) {
+        await admin.from('posts').update({ sound_title_id: soundTitleId } as never).eq('id', post.id)
+        Object.assign(post, { sound_title_id: soundTitleId })
+      }
+    }
 
     if (!body.saveAsDraft && !scheduledAt && post.content) {
       const actorName = pageId

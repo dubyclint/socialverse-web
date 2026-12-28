@@ -2,6 +2,7 @@ import type { Server as SocketIOServer, Socket } from 'socket.io'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { sendPushAlert } from '../../utils/send-push-alert'
 import { contactRefusal, contactRefusalInRoom } from '../../utils/contact-controls'
+import { livekitAvailable, livekitToken, livekitUrl, reportLivekitFailure } from '../../utils/livekit'
 
 /** Everyone on a call, caller included. */
 export const MAX_CALL_PARTICIPANTS = 8
@@ -17,6 +18,8 @@ interface LiveCall {
   invited: Map<string, ReturnType<typeof setTimeout>>
   connected: boolean
   connectedAt?: number
+  /** Everyone on a call uses the same engine: LiveKit (SFU) or the mesh WebRTC fallback. */
+  provider: 'livekit' | 'webrtc'
   /** The call:incoming payload, replayed to an invitee whose app opens while it is still ringing. */
   /** What each pending invitee was rung with, so a replay never turns a voice invite into video. */
   ringPayloads?: Map<string, Record<string, unknown>>
@@ -178,6 +181,7 @@ const ring = async (ctx: CallContext, call: LiveCall, targets: string[], inviter
     room_id: call.chatId,
     host_id: inviterId,
     call_mode: call.mode,
+    provider: call.provider,
     callerName: inviter?.name,
     callerAvatar: inviter?.avatar,
     participants
@@ -264,12 +268,13 @@ export const registerCallHandlers = (ctx: CallContext) => {
       mode,
       joined: new Set([userId]),
       invited: new Map(),
-      connected: false
+      connected: false,
+      provider: livekitAvailable() ? 'livekit' : 'webrtc'
     }
     liveCalls.set(call.id, call)
     await ring(ctx, call, targets, userId)
 
-    ack?.({ success: true, call: { id: call.id }, invited: await lookupPeople(admin, targets) })
+    ack?.({ success: true, call: { id: call.id, provider: call.provider }, invited: await lookupPeople(admin, targets) })
   })
 
   socket.on('call:add', async (data: { callId?: string, userIds?: string[] }, ack?: (result: unknown) => void) => {
@@ -329,9 +334,45 @@ export const registerCallHandlers = (ctx: CallContext) => {
     for (const other of existing) {
       io.to(userRoom(other)).emit('call:participant-joined', { callId: call.id, person: joiner })
     }
-    socket.emit('call:accepted', { callId: call.id, participants: await lookupPeople(admin, existing) })
+    socket.emit('call:accepted', { callId: call.id, provider: call.provider, participants: await lookupPeople(admin, existing) })
     // The same account may be ringing on another device.
     socket.to(userRoom(userId)).emit('call:ended', { callId: call.id })
+  })
+
+  // Room token for someone who has joined (answered) a LiveKit call. The room name is the call id.
+  socket.on('call:livekit-token', async (data: { callId?: string }, ack?: (result: unknown) => void) => {
+    const userId = socket.userId
+    const call = data?.callId ? liveCalls.get(data.callId) : undefined
+    if (!userId || !call || !call.joined.has(userId)) return ack?.({ success: false, error: 'Not on this call' })
+    if (call.provider !== 'livekit' || !livekitAvailable()) return ack?.({ success: false, provider: call.provider, error: 'LiveKit unavailable' })
+    try {
+      const [me] = await lookupPeople(admin, [userId])
+      ack?.({ success: true, url: livekitUrl(), token: await livekitToken(call.id, userId, me?.name) })
+    } catch (err) {
+      reportLivekitFailure(String((err as Error)?.message ?? err))
+      ack?.({ success: false, error: 'LiveKit unavailable' })
+    }
+  })
+
+  // A client could not reach LiveKit (timeout, quota, network): the whole call moves to mesh WebRTC.
+  socket.on('call:fallback', (data: { callId?: string, reason?: string }) => {
+    const userId = socket.userId
+    const call = data?.callId ? liveCalls.get(data.callId) : undefined
+    if (!userId || !call || !call.joined.has(userId) || call.provider !== 'livekit') return
+    // The client's reason is untrusted: count it as one connection failure, never as a quota rejection.
+    console.warn('[livekit] client fallback:', String(data.reason ?? '').slice(0, 200))
+    reportLivekitFailure('client connection failure')
+    call.provider = 'webrtc'
+    for (const target of call.invited.keys()) {
+      const ringPayload = call.ringPayloads?.get(target)
+      if (ringPayload) ringPayload.provider = 'webrtc'
+    }
+    // Mesh needs one offer per pair: the lower user id offers, so no two offers cross.
+    const joined = [...call.joined]
+    for (const other of [...call.joined, ...call.invited.keys()]) {
+      const offerTo = call.joined.has(other) ? joined.filter(id => id > other) : []
+      io.to(userRoom(other)).emit('call:provider', { callId: call.id, provider: 'webrtc', offerTo })
+    }
   })
 
   socket.on('call:reject', async (data: { callId?: string }) => {

@@ -8,13 +8,20 @@
           :src="userAvatar" 
           :alt="userName" 
           class="user-avatar"
-        />
-        <div v-else class="user-avatar-placeholder">
+        >
+        <div
+          v-else
+          class="user-avatar-placeholder"
+        >
           {{ userInitials }}
         </div>
         <div class="user-info">
-          <div class="user-name">{{ userName }}</div>
-          <div class="user-handle">@{{ userHandle }}</div>
+          <div class="user-name">
+            {{ userName }}
+          </div>
+          <div class="user-handle">
+            @{{ userHandle }}
+          </div>
         </div>
       </div>
 
@@ -25,7 +32,7 @@
         class="post-textarea"
         rows="4"
         maxlength="2000"
-      ></textarea>
+      />
       
       <!-- Character Counter -->
       <div class="char-counter">
@@ -35,36 +42,145 @@
       </div>
 
       <!-- Media Preview with Upload Progress -->
-      <div v-if="previewUrl" class="media-preview">
-        <img :src="previewUrl" :alt="$t('ui.preview_f1fb', 'Preview')" class="preview-image" />
-        <button @click="removeMedia" class="remove-media">✕</button>
+      <div
+        v-if="previewUrl"
+        class="media-preview"
+      >
+        <img
+          :src="previewUrl"
+          :alt="$t('ui.preview_f1fb', 'Preview')"
+          class="preview-image"
+        >
+        <button
+          class="remove-media"
+          @click="removeMedia"
+        >
+          ✕
+        </button>
         
         <!-- Upload Progress Bar -->
-        <div v-if="uploading" class="upload-progress">
+        <div
+          v-if="uploading"
+          class="upload-progress"
+        >
           <div class="progress-bar">
-            <div class="progress-fill" :style="{ width: progressPercentage + '%' }"></div>
+            <div
+              class="progress-fill"
+              :style="{ width: progressPercentage + '%' }"
+            />
           </div>
           <span class="progress-text">{{ progressPercentage }}%</span>
         </div>
       </div>
 
       <!-- Music track + trimmer for photo/video posts -->
-      <div v-if="previewUrl && showMusic" class="music-panel">
+      <div
+        v-if="previewUrl && showMusic"
+        class="music-panel"
+      >
         <div class="music-tabs">
-          <button type="button" :class="{ on: musicTab === 'catalog' }" @click="musicTab = 'catalog'">{{ $t('ui.royalty_free_9897', 'Royalty-free') }}</button>
-          <button type="button" :class="{ on: musicTab === 'device' }" @click="musicTab = 'device'">{{ $t('ui.from_device_f831', 'From device') }}</button>
-          <button type="button" class="music-close" @click="clearMusic">{{ $t('ui.remove_music_17e5', 'Remove music') }}</button>
+          <button
+            type="button"
+            :class="{ on: musicTab === 'catalog' }"
+            @click="musicTab = 'catalog'"
+          >
+            {{ $t('ui.royalty_free_9897', 'Royalty-free') }}
+          </button>
+          <button
+            type="button"
+            :class="{ on: musicTab === 'device' }"
+            @click="musicTab = 'device'"
+          >
+            {{ $t('ui.from_device_f831', 'From device') }}
+          </button>
+          <button
+            type="button"
+            :class="{ on: musicTab === 'viorp' }"
+            @click="openSounds"
+          >
+            {{ $t('ui.viorp_sounds', 'Viorp sounds') }}
+          </button>
+          <button
+            type="button"
+            class="music-close"
+            @click="clearMusic"
+          >
+            {{ $t('ui.remove_music_17e5', 'Remove music') }}
+          </button>
         </div>
-        <div v-if="musicTab === 'catalog'" class="music-catalog">
-          <input v-model.trim="musicQuery" class="music-search" :placeholder="$t('ui.search_music_f985', 'Search music')" @keyup.enter="loadTracks" />
-          <p v-if="tracksError" class="error-message">{{ tracksError }}</p>
-          <button v-for="t in tracks" :key="t.id" type="button" class="music-track" :class="{ on: selectedAudio?.id === t.id }" @click="pickTrack(t)">
-            <img v-if="t.artwork" :src="t.artwork" alt="" />
+        <div
+          v-if="musicTab === 'catalog'"
+          class="music-catalog"
+        >
+          <input
+            v-model.trim="musicQuery"
+            class="music-search"
+            :placeholder="$t('ui.search_music_f985', 'Search music')"
+            @keyup.enter="loadTracks"
+          >
+          <p
+            v-if="tracksError"
+            class="error-message"
+          >
+            {{ tracksError }}
+          </p>
+          <button
+            v-for="t in tracks"
+            :key="t.id"
+            type="button"
+            class="music-track"
+            :class="{ on: selectedAudio?.id === t.id }"
+            @click="pickTrack(t)"
+          >
+            <img
+              v-if="t.artwork"
+              :src="t.artwork"
+              alt=""
+            >
             <span><strong>{{ t.title }}</strong><small>{{ t.artist }} · {{ Math.round(t.duration) }}s</small></span>
           </button>
         </div>
-        <label v-else class="music-device">
-          <input type="file" accept="audio/*" @change="pickDeviceAudio" />
+        <div
+          v-else-if="musicTab === 'viorp'"
+          class="music-catalog"
+        >
+          <input
+            v-model.trim="musicQuery"
+            class="music-search"
+            :placeholder="$t('ui.search_music_f985', 'Search music')"
+            @keyup.enter="loadSounds"
+          >
+          <p
+            v-if="soundsLoaded && !sounds.length"
+            class="upload-hint"
+          >
+            {{ $t('ui.no_viorp_sounds', 'No music videos allow sound reuse yet') }}
+          </p>
+          <button
+            v-for="t in sounds"
+            :key="t.id"
+            type="button"
+            class="music-track"
+            :class="{ on: selectedAudio?.soundId === t.id }"
+            @click="pickSound(t)"
+          >
+            <img
+              v-if="t.artwork"
+              :src="t.artwork"
+              alt=""
+            >
+            <span><strong>{{ t.title }}</strong><small>{{ t.artist }}</small></span>
+          </button>
+        </div>
+        <label
+          v-else
+          class="music-device"
+        >
+          <input
+            type="file"
+            accept="audio/*"
+            @change="pickDeviceAudio"
+          >
           <span>{{ selectedAudio?.file ? selectedAudio.file.name : 'Choose an audio file' }}</span>
         </label>
         <AudioTrimmer
@@ -77,59 +193,91 @@
       </div>
 
       <!-- Upload Error Message -->
-      <div v-if="uploadError" class="error-message">
+      <div
+        v-if="uploadError"
+        class="error-message"
+      >
         {{ uploadError }}
-        <button @click="clearUploadError" class="clear-error">✕</button>
+        <button
+          class="clear-error"
+          @click="clearUploadError"
+        >
+          ✕
+        </button>
       </div>
 
       <!-- Action Buttons -->
       <div class="post-actions">
         <div class="action-buttons">
-          <button @click="toggleEmojiPicker" class="action-btn" :title="$t('ui.add_emoji_826b', 'Add emoji')">
+          <button
+            class="action-btn"
+            :title="$t('ui.add_emoji_826b', 'Add emoji')"
+            @click="toggleEmojiPicker"
+          >
             😊
           </button>
           <button 
-            @click="triggerFileInput" 
             class="action-btn" 
-            :title="$t('ui.add_photo_video_d35c', 'Add photo/video')"
+            :title="$t('ui.add_photo_video_d35c', 'Add photo/video')" 
             :disabled="uploading"
+            @click="triggerFileInput"
           >
             🖼️
           </button>
-          <button v-if="previewUrl" type="button" class="action-btn" :title="$t('ui.add_music_634d', 'Add music')" @click="openMusic">
+          <button
+            v-if="previewUrl"
+            type="button"
+            class="action-btn"
+            :title="$t('ui.add_music_634d', 'Add music')"
+            @click="openMusic"
+          >
             🎵
           </button>
-          <button @click="addGif" class="action-btn" :title="$t('ui.add_gif_c609', 'Add GIF')">
+          <button
+            class="action-btn"
+            :title="$t('ui.add_gif_c609', 'Add GIF')"
+            @click="addGif"
+          >
             {{ $t('ui.gif_758f', 'GIF') }}
           </button>
-          <button @click="togglePrivacy" class="action-btn" :title="$t('ui.privacy_cf01', 'Privacy')">
+          <button
+            class="action-btn"
+            :title="$t('ui.privacy_cf01', 'Privacy')"
+            @click="togglePrivacy"
+          >
             {{ privacyIcon }}
           </button>
         </div>
         
         <button 
-          @click="publishPost" 
-          :disabled="!postContent.trim() || publishing || uploading"
+          :disabled="!postContent.trim() || publishing || uploading" 
           class="publish-btn"
+          @click="publishPost"
         >
           {{ mixing ? 'Adding music...' : publishing ? 'Publishing...' : 'Post' }}
         </button>
       </div>
       
       <!-- Emoji Picker -->
-      <div v-if="showEmojiPicker" class="emoji-picker">
+      <div
+        v-if="showEmojiPicker"
+        class="emoji-picker"
+      >
         <span 
           v-for="emoji in popularEmojis" 
           :key="emoji"
-          @click="insertEmoji(emoji)"
           class="emoji-option"
+          @click="insertEmoji(emoji)"
         >
           {{ emoji }}
         </span>
       </div>
       
       <!-- Privacy Selector -->
-      <div v-if="showPrivacy" class="privacy-selector">
+      <div
+        v-if="showPrivacy"
+        class="privacy-selector"
+      >
         <div 
           v-for="option in privacyOptions" 
           :key="option.value"
@@ -146,9 +294,9 @@
         ref="fileInputRef"
         type="file" 
         :accept="POST_MEDIA_ACCEPT"
-        @change="handleMediaUpload"
         class="file-input"
-      />
+        @change="handleMediaUpload"
+      >
     </div>
   </div>
 </template>
@@ -162,7 +310,8 @@ import { useFileUpload } from '~/composables/use-file-upload'
 import AudioTrimmer, { type TrimChange } from '~/components/AudioTrimmer.vue'
 
 interface CatalogTrack { id: string, title: string, artist: string, duration: number, artwork: string | null, stream_url: string }
-interface SelectedAudio { url: string, id?: string, file?: File }
+interface SelectedAudio { url: string, id?: string, file?: File, soundId?: string }
+interface ViorpSound { id: string, title: string, artist: string, artwork: string | null, duration: number, preview_url: string }
 
 // Props & Emits
 const emit = defineEmits(['postCreated'])
@@ -264,7 +413,10 @@ async function handleMediaUpload(event: Event) {
 }
 
 const showMusic = ref(false)
-const musicTab = ref<'catalog' | 'device'>('catalog')
+const musicTab = ref<'catalog' | 'device' | 'viorp'>('catalog')
+const sounds = ref<ViorpSound[]>([])
+const soundsLoaded = ref(false)
+const soundTitleId = ref<string | null>(null)
 const musicQuery = ref('')
 const tracks = ref<CatalogTrack[]>([])
 const tracksError = ref('')
@@ -292,6 +444,26 @@ function releaseAudio() {
   trim.value = null
 }
 
+async function loadSounds() {
+  try {
+    sounds.value = (await $fetch<{ sounds: ViorpSound[] }>('/api/cinema/sounds', { query: { q: musicQuery.value || undefined } })).sounds
+  } catch {
+    sounds.value = []
+  } finally {
+    soundsLoaded.value = true
+  }
+}
+
+function openSounds() {
+  musicTab.value = 'viorp'
+  if (!soundsLoaded.value) void loadSounds()
+}
+
+function pickSound(sound: ViorpSound) {
+  releaseAudio()
+  selectedAudio.value = { url: sound.preview_url, soundId: sound.id }
+}
+
 function pickTrack(track: CatalogTrack) {
   releaseAudio()
   selectedAudio.value = { url: track.stream_url, id: track.id }
@@ -316,8 +488,11 @@ async function mixAudio(mediaUrl: string): Promise<{ url: string, type: string }
   form.append('start', String(trim.value?.startTime ?? 0))
   form.append('duration', String(trim.value?.duration ?? 15))
   if (selectedAudio.value?.file) form.append('audio', selectedAudio.value.file, selectedAudio.value.file.name)
+  else if (selectedAudio.value?.soundId) form.append('sound_id', selectedAudio.value.soundId)
   else if (selectedAudio.value?.id) form.append('audius_id', selectedAudio.value.id)
-  return await $fetch<{ url: string, type: string }>('/api/media/mix', { method: 'POST', body: form })
+  const mixed = await $fetch<{ url: string, type: string, sound_title_id?: string | null }>('/api/media/mix', { method: 'POST', body: form })
+  soundTitleId.value = mixed.sound_title_id ?? null
+  return { url: mixed.url, type: mixed.type }
 }
 
 function removeMedia() {
@@ -367,7 +542,8 @@ async function publishPost() {
         content: postContent.value,
         privacy: selectedPrivacy.value,
         tags: hashtags,
-        media: mediaUrl ? [{ url: mediaUrl, type: mediaType }] : []
+        media: mediaUrl ? [{ url: mediaUrl, type: mediaType }] : [],
+        soundTitleId: mediaUrl && selectedAudio.value?.soundId && soundTitleId.value ? soundTitleId.value : undefined
       }
     })
 

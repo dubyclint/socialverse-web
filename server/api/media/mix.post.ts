@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { requireUser } from '~/server/utils/auth'
 import { getServiceClient } from '~/server/utils/supabase-admin'
+import { CINEMA_BUCKET } from '~/server/utils/cinema'
 
 const run = promisify(execFile)
 const MAX_MEDIA_BYTES = 100 * 1024 * 1024
@@ -62,7 +63,18 @@ export default defineEventHandler(async (event) => {
 
   const audioPart = parts.find(p => p.name === 'audio' && p.filename)
   const audiusId = fieldText(parts, 'audius_id')
-  if (!audioPart && !/^[A-Za-z0-9]{1,20}$/.test(audiusId)) {
+  const soundId = fieldText(parts, 'sound_id')
+  let soundUrl: string | null = null
+  if (!audioPart && /^[0-9a-f-]{36}$/i.test(soundId)) {
+    // A Viorp music video's sound: only while published and its creator allows reuse.
+    const db = getServiceClient()
+    const { data: s } = await db.from('media_titles' as never).select('sound_path').eq('id', soundId).eq('kind', 'music').eq('status', 'published').eq('allow_sound_reuse', true).maybeSingle()
+    const path = (s as { sound_path: string | null } | null)?.sound_path
+    if (!path) throw createError({ statusCode: 403, statusMessage: 'This sound is no longer available for reuse' })
+    soundUrl = (await db.storage.from(CINEMA_BUCKET).createSignedUrl(path, 600)).data?.signedUrl ?? null
+    if (!soundUrl) throw createError({ statusCode: 503, statusMessage: 'Sound unavailable, try again' })
+  }
+  if (!audioPart && !soundUrl && !/^[A-Za-z0-9]{1,20}$/.test(audiusId)) {
     throw createError({ statusCode: 400, statusMessage: 'Choose a track or upload an audio file' })
   }
   if (audioPart) {
@@ -82,7 +94,7 @@ export default defineEventHandler(async (event) => {
     await writeFile(mediaPath, media.data)
     // Catalog tracks are read by ffmpeg straight from Audius so only the
     // selected window is fetched, however long the track is.
-    let audioInput = `https://api.audius.co/v1/tracks/${audiusId}/stream?app_name=viorp`
+    let audioInput = soundUrl ?? `https://api.audius.co/v1/tracks/${audiusId}/stream?app_name=viorp`
     if (audioPart) {
       await writeFile(audioPath, audioPart.data)
       audioInput = audioPath
@@ -120,7 +132,7 @@ export default defineEventHandler(async (event) => {
     const storage = getServiceClient().storage.from('posts')
     const { error } = await storage.upload(path, output, { contentType: 'video/mp4', upsert: false, cacheControl: '31536000' })
     if (error) throw createError({ statusCode: 500, statusMessage: error.message })
-    return { url: storage.getPublicUrl(path).data.publicUrl, type: 'video/mp4' }
+    return { url: storage.getPublicUrl(path).data.publicUrl, type: 'video/mp4', sound_title_id: soundUrl ? soundId : null }
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
