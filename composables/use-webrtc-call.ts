@@ -485,6 +485,7 @@ export const useWebrtcCall = () => {
       socket?.emit('call:add', { callId: call.value.id, userIds }, (result: { success: boolean, invited?: CallPerson[], error?: string }) => {
         if (!result?.success) error.value = result?.error || 'Could not add people'
         for (const person of result?.invited ?? []) setParticipant(person.userId, { ...person, state: 'ringing' })
+        if (result?.invited?.length && call.value) reshareCallKey(call.value.id)
         resolve()
       })
     })
@@ -674,13 +675,15 @@ export const useWebrtcCall = () => {
   const onParticipantsInvited = (data: { callId: string, people: CallPerson[] }) => {
     if (!call.value || data.callId !== call.value.id) return
     for (const person of data.people) setParticipant(person.userId, { ...person, state: 'ringing' })
-    // Host: give the newly rung people the media key too; someone who can't decrypt moves the call to WebRTC.
-    if (provider.value === 'livekit' && callKeys.has(data.callId) && lkSelf) {
-      const id = data.callId
-      void shareCallKey(id, lkSelf, participants.value.map(p => p.userId)).then((ok) => {
-        if (!ok && call.value?.id === id) fallBackToMesh('a participant cannot use end-to-end encryption', 'e2ee')
-      })
-    }
+    reshareCallKey(data.callId)
+  }
+
+  /** Host: give newly rung people the media key too; someone who can't decrypt moves the call to WebRTC. */
+  const reshareCallKey = (id: string) => {
+    if (provider.value !== 'livekit' || !callKeys.has(id) || !lkSelf) return
+    void shareCallKey(id, lkSelf, participants.value.map(p => p.userId)).then((ok) => {
+      if (!ok && call.value?.id === id) fallBackToMesh('a participant cannot use end-to-end encryption', 'e2ee')
+    })
   }
 
   const onE2eeKey = (data: KeyBox & { callId: string }) => {
