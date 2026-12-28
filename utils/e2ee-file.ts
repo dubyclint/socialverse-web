@@ -22,21 +22,10 @@ export const sealFile = async (blob: Blob) => {
 }
 
 const opened = new Map<string, Promise<string>>()
-const MAX_OPEN = 40
-/** Keeps the most recently used decrypted files; older object URLs are released. */
-const remember = (url: string, p: Promise<string>) => {
-  opened.delete(url)
-  opened.set(url, p)
-  while (opened.size > MAX_OPEN) {
-    const [oldest, old] = opened.entries().next().value!
-    opened.delete(oldest)
-    void old.then(u => URL.revokeObjectURL(u)).catch(() => {})
-  }
-}
 
 /** The sender already has the plain file: show it without downloading. */
 export const rememberFile = (url: string, blob: Blob) => {
-  remember(url, Promise.resolve(URL.createObjectURL(blob)))
+  opened.set(url, Promise.resolve(URL.createObjectURL(blob)))
 }
 
 /** Downloads, decrypts and returns a local object URL for the file (cached per URL). */
@@ -50,10 +39,8 @@ export const openFile = (f: E2eeFile): Promise<string> => {
       const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(f.iv) as BufferSource }, key, await res.arrayBuffer())
       return URL.createObjectURL(new Blob([plain], { type: f.mime || 'application/octet-stream' }))
     })()
-    remember(f.url, p)
+    opened.set(f.url, p)
     p.catch(() => opened.delete(f.url))
-  } else {
-    remember(f.url, p)
   }
   return p
 }
