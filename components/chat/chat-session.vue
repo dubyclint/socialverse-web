@@ -1105,7 +1105,8 @@ const selectedMessages = computed(() => props.messages.filter(m => selectedIds.v
 const isGone = m => Boolean(m?.deleted ?? m?.isDeleted)
 const singleSelected = computed(() => (selectedMessages.value.length === 1 ? selectedMessages.value[0] : null))
 const copyableSelected = computed(() => selectedMessages.value.filter(m => !isGone(m) && (m.content || m.attachments?.length)))
-const forwardableSelected = computed(() => copyableSelected.value.filter(m => !m.gift))
+// Encrypted files can't be forwarded: their keys belong to this chat's encrypted message.
+const forwardableSelected = computed(() => copyableSelected.value.filter(m => !m.gift && !m.e2eeFiles?.length && !(m.e2ee && m.attachments?.length)))
 const canEditSelected = computed(() => {
   const m = singleSelected.value
   return Boolean(m && !isGone(m) && !m.gift && !m.e2ee && m.senderId === props.currentUser?.id && Date.now() - new Date(m.timestamp).getTime() < EDIT_WINDOW_MS)
