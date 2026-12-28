@@ -359,7 +359,9 @@ export const registerCallHandlers = (ctx: CallContext) => {
     const userId = socket.userId
     const call = data?.callId ? liveCalls.get(data.callId) : undefined
     if (!userId || !call || !call.joined.has(userId) || call.provider !== 'livekit') return
-    reportLivekitFailure(String(data.reason ?? '').slice(0, 300))
+    // The client's reason is untrusted: count it as one connection failure, never as a quota rejection.
+    console.warn('[livekit] client fallback:', String(data.reason ?? '').slice(0, 200))
+    reportLivekitFailure('client connection failure')
     call.provider = 'webrtc'
     for (const target of call.invited.keys()) {
       const ringPayload = call.ringPayloads?.get(target)
