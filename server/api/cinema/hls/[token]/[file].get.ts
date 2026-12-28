@@ -23,8 +23,11 @@ export default defineEventHandler(async (event) => {
   if (file !== 'master.m3u8') {
     const segments = [...new Set(text.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')))]
     const ttl = Math.max(60, access.expiresAt - Math.floor(Date.now() / 1000))
-    const { data: signed } = await db.storage.from(CINEMA_BUCKET).createSignedUrls(segments.map(s => `${prefix}/${s}`), ttl)
-    const urls = new Map((signed ?? []).filter(s => s.signedUrl).map(s => [String(s.path).slice(prefix.length + 1), s.signedUrl]))
+    // Storage signs at most 1,000 paths per request; long movies have more segments.
+    const batches: string[][] = []
+    for (let i = 0; i < segments.length; i += 1000) batches.push(segments.slice(i, i + 1000).map(s => `${prefix}/${s}`))
+    const signed = (await Promise.all(batches.map(b => db.storage.from(CINEMA_BUCKET).createSignedUrls(b, ttl)))).flatMap(r => r.data ?? [])
+    const urls = new Map(signed.filter(s => s.signedUrl).map(s => [String(s.path).slice(prefix.length + 1), s.signedUrl]))
     if (urls.size !== segments.length) throw createError({ statusCode: 503, statusMessage: 'Stream not ready' })
     text = text.split('\n').map(l => urls.get(l.trim()) ?? l).join('\n')
   }
