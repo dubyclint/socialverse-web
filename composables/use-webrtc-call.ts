@@ -149,6 +149,10 @@ const loadIceConfig = async (): Promise<RTCConfiguration> => {
 }
 
 const call = ref<ActiveCall | null>(null)
+/** Engine for the current call, chosen by the server: LiveKit (SFU) or mesh WebRTC (fallback). */
+const provider = ref<'livekit' | 'webrtc'>('webrtc')
+let livekit: import('~/utils/livekit-call').LivekitCall | null = null
+let livekitJoining: string | null = null
 // Shallow: a reactive proxy around a MediaStream is rejected by `srcObject`
 // and breaks its native methods.
 const localStream = shallowRef<MediaStream | null>(null)
@@ -395,6 +399,10 @@ export const useWebrtcCall = () => {
     connectedAt.value = null
     localStream.value?.getTracks().forEach(track => track.stop())
     for (const userId of [...peers.keys()]) closePeer(userId)
+    void livekit?.disconnect().catch(() => undefined)
+    livekit = null
+    livekitJoining = null
+    provider.value = 'webrtc'
     localStream.value = null
     participants.value = []
     call.value = null
@@ -420,7 +428,7 @@ export const useWebrtcCall = () => {
     socket?.emit(
       'call:invite',
       { chatId: params.chatId, targetUserIds: params.targetUserIds, callType },
-      (result: { success: boolean, call?: { id: string }, invited?: CallPerson[], error?: string }) => {
+      (result: { success: boolean, call?: { id: string, provider?: 'livekit' | 'webrtc' }, invited?: CallPerson[], error?: string }) => {
         if (!result?.success || !result.call) {
           error.value = result?.error || 'Failed to start call'
           cleanup()
@@ -428,6 +436,7 @@ export const useWebrtcCall = () => {
         }
 
         const invited = result.invited ?? []
+        provider.value = result.call.provider === 'livekit' ? 'livekit' : 'webrtc'
         call.value = {
           id: result.call.id,
           chatId: params.chatId,
@@ -511,6 +520,7 @@ export const useWebrtcCall = () => {
       const track = fresh.getVideoTracks()[0]
       if (!track) return
       track.enabled = !isVideoOff.value
+      if (livekit) await livekit.replaceVideo(track)
       for (const { pc } of peers.values()) {
         const sender = pc.getSenders().find(s => s.track?.kind === 'video' || s.track === current)
         await sender?.replaceTrack(track)
@@ -548,6 +558,10 @@ export const useWebrtcCall = () => {
       localStream.value = next
       isVideoOff.value = false
       call.value = { ...call.value, callType: 'video' }
+      if (livekit) {
+        await livekit.publish(track)
+        for (const p of participants.value) signal(p.userId, 'video-upgrade', { on: true })
+      }
       for (const [userId, peer] of peers) {
         const idle = peer.pc.getTransceivers().find(t => t.receiver.track?.kind === 'video' && !t.sender.track)
         if (idle) {
@@ -571,6 +585,7 @@ export const useWebrtcCall = () => {
     room_id: string
     host_id: string
     call_mode: string
+    provider?: 'livekit' | 'webrtc'
     callerName?: string
     callerAvatar?: string
     participants?: CallPerson[]
@@ -590,6 +605,7 @@ export const useWebrtcCall = () => {
       isIncoming: true,
       isActive: false
     }
+    provider.value = data.provider === 'livekit' ? 'livekit' : 'webrtc'
     participants.value = (data.participants ?? []).map(person => ({ ...person, state: 'connected', stream: null }))
     clearRing()
     ringtone.ring('incoming', String(useUserSettings().settings.value.notifications?.callTone || 'system'))
@@ -604,10 +620,16 @@ export const useWebrtcCall = () => {
   }
 
   // We just joined: offer to everyone already on the call.
-  const onAccepted = async (data: { callId: string, participants?: CallPerson[] }) => {
+  const onAccepted = async (data: { callId: string, provider?: 'livekit' | 'webrtc', participants?: CallPerson[] }) => {
     if (!call.value || data.callId !== call.value.id) return
     clearRing()
     call.value = { ...call.value, isActive: true }
+    if (data.provider) provider.value = data.provider
+    if (provider.value === 'livekit') {
+      for (const person of data.participants ?? []) setParticipant(person.userId, { ...person, state: 'ringing' })
+      void joinLivekit()
+      return
+    }
     for (const person of data.participants ?? []) {
       setParticipant(person.userId, { ...person, state: 'ringing' })
       try {
@@ -626,6 +648,7 @@ export const useWebrtcCall = () => {
     ringtone.stop()
     call.value = { ...call.value, isActive: true }
     setParticipant(data.person.userId, { ...data.person, state: 'ringing' })
+    if (provider.value === 'livekit') void joinLivekit()
   }
 
   const onParticipantsInvited = (data: { callId: string, people: CallPerson[] }) => {
@@ -696,6 +719,87 @@ export const useWebrtcCall = () => {
     }
   }
 
+  /** LiveKit failed for someone on the call: everyone moves to mesh WebRTC; we offer to the ids the server picked. */
+  const onProvider = async (data: { callId: string, provider: 'livekit' | 'webrtc', offerTo?: string[] }) => {
+    if (!call.value || data.callId !== call.value.id || data.provider !== 'webrtc' || provider.value === 'webrtc') return
+    provider.value = 'webrtc'
+    livekitJoining = null
+    const lk = livekit
+    livekit = null
+    await lk?.disconnect().catch(() => undefined)
+    if (!call.value?.isActive) return
+    for (const userId of data.offerTo ?? []) {
+      setParticipant(userId, { state: connectedAt.value ? 'reconnecting' : 'ringing' })
+      try {
+        await sendOffer(userId)
+      } catch {
+        closePeer(userId)
+      }
+    }
+  }
+
+  const fallBackToMesh = (reason: string) => {
+    if (!call.value || provider.value !== 'livekit') return
+    console.warn('[call] LiveKit unavailable, switching to WebRTC:', reason)
+    socket?.emit('call:fallback', { callId: call.value.id, reason })
+  }
+
+  const joinLivekit = async () => {
+    const current = call.value
+    if (!current || livekit || livekitJoining === current.id) return
+    livekitJoining = current.id
+    const stillHere = () => call.value?.id === current.id && provider.value === 'livekit' && livekitJoining === current.id
+    const access = await new Promise<{ success: boolean, url?: string, token?: string, error?: string }>(resolve => {
+      const timer = setTimeout(() => resolve({ success: false, error: 'token timeout' }), 5000)
+      socket?.emit('call:livekit-token', { callId: current.id }, (res: { success: boolean, url?: string, token?: string, error?: string }) => {
+        clearTimeout(timer)
+        resolve(res ?? { success: false })
+      })
+    })
+    if (!stillHere()) return
+    if (!access.success || !access.url || !access.token) {
+      livekitJoining = null
+      return fallBackToMesh(`token ${access.error ?? ''}`)
+    }
+    try {
+      const { connectLivekit } = await import('~/utils/livekit-call')
+      const lk = await connectLivekit(access.url, access.token, localStream.value, {
+        onTracks: (userId, tracks) => {
+          if (tracks.some(t => t.kind === 'video') && call.value && call.value.callType !== 'video') {
+            call.value = { ...call.value, callType: 'video' }
+            if (!localStream.value?.getVideoTracks().length) isVideoOff.value = true
+          }
+          setParticipant(userId, { stream: markRaw(new MediaStream(tracks)), state: 'connected' })
+          markConnected()
+        },
+        onJoined: (userId) => {
+          setParticipant(userId, { state: 'connected' })
+          markConnected()
+        },
+        onReconnecting: () => {
+          participants.value = participants.value.map(p => (p.state === 'connected' ? { ...p, state: 'reconnecting' } : p))
+        },
+        onReconnected: () => {
+          participants.value = participants.value.map(p => (p.state === 'reconnecting' ? { ...p, state: 'connected' } : p))
+        },
+        onLost: (reason) => {
+          if (livekit !== lk) return
+          livekit = null
+          fallBackToMesh(reason)
+        }
+      })
+      if (!stillHere()) {
+        await lk.disconnect()
+        return
+      }
+      livekit = lk
+    } catch (err) {
+      if (stillHere()) fallBackToMesh(String((err as Error)?.message ?? err))
+    } finally {
+      if (livekitJoining === current.id) livekitJoining = null
+    }
+  }
+
   const onEnded = (data?: { callId?: string }) => {
     if (!call.value || (data?.callId && data.callId !== call.value.id)) return
     cleanup()
@@ -710,6 +814,7 @@ export const useWebrtcCall = () => {
     socket.on('call:participants-invited', onParticipantsInvited)
     socket.on('call:participant-left', onParticipantLeft)
     socket.on('call:ended', onEnded)
+    socket.on('call:provider', onProvider)
     if (typeof window !== 'undefined') {
       window.addEventListener('viorp:answer-call', onAnswerFromNotification)
       watch(isInCall, on => void keepAwake(on, call.value?.peerName ? `Call with ${call.value.peerName}` : 'Viorp call'))
@@ -741,6 +846,7 @@ export const useWebrtcCall = () => {
 
   return {
     call,
+    provider,
     isInCall,
     connectedAt,
     localStream,
